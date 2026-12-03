@@ -7,6 +7,7 @@ const { draftReview } = require('./model-gateway');
 const files = {
   '/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js',
   '/workflow.js': 'workflow.js', '/review-agent.js': 'review-agent.js', '/style.css': 'style.css',
+  '/handoff.js': 'handoff.js',
   '/docs/fieldwork.html': 'docs/fieldwork.html'
 };
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };

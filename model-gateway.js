@@ -38,7 +38,7 @@ async function draftReview(snapshot, { fetchModel = fetch, engine = process.env.
     const content = compatible ? completion.choices?.[0]?.message?.content : completion.message?.content;
     const selection = JSON.parse(content);
     if (!selection || Object.keys(selection).length !== 1) throw Error('模型输出结构无效');
-    if (options.some(option => option.id === 'P02') && selection.action !== 'P02') {
+    if (ReviewAgent.requiresMediaPriority(sources) && selection.action !== 'P02') {
       throw Error('存储介质缺失时须优先执行 P02');
     }
     const draft = ReviewAgent.validateDraft(ReviewAgent.modelDraft(snapshot, selection.action, sources), sources);

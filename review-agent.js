@@ -70,6 +70,10 @@ const ReviewAgent = (() => {
     return { handoff: draft.handoff.trim(), citations: draft.citations };
   }
 
-  return { evidence, retrieve, ruleDraft, actionOptions, modelDraft, validateDraft };
+  function requiresMediaPriority(sources) {
+    return sources.some(source => source.id === 'P02');
+  }
+
+  return { evidence, retrieve, ruleDraft, actionOptions, modelDraft, validateDraft, requiresMediaPriority };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = ReviewAgent;

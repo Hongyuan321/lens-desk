@@ -7,3 +7,13 @@
 .draft-choice { display: flex; align-items: center; gap: .45rem; font-weight: 600; }
 .draft-choice input { width: auto; margin: 0; }
 .draft-record { border-left: 3px solid #b6c8e4; padding-left: .6rem; }
+
+.handoff { margin-bottom: 18px; }
+#handoff-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); list-style: none; margin: .8rem 0 0; padding: 0; gap: .6rem; }
+.handoff-item { display: grid; align-content: start; justify-items: start; gap: .3rem; width: 100%; height: 100%; text-align: left; color: inherit; font: inherit; padding: .65rem .8rem; background: #f5f7f0; border: 1px solid #d6ded2; border-radius: 8px; cursor: pointer; }
+.handoff-item:hover { border-color: #53715c; }
+.handoff-item .meta { margin: 0; }
+.handoff-tag { background: #e6ebdf; color: #3c5747; border-radius: 5px; padding: .08rem .45rem; font-size: .77rem; }
+.handoff-tag.overdue, .handoff-tag.missing { background: #fae9cf; color: #80501d; }
+.handoff-tag.media { background: #f8ded7; color: #7b2d20; }
+.detail:focus-visible { outline: 3px solid #386fbb; outline-offset: 2px; }
