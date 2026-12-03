@@ -43,7 +43,7 @@ flowchart LR
 | 当前借用 | `borrower`, `due`, `started` | 缺件时持续保留，齐套后从活跃记录清除 |
 | 累计实收 | `received[]` | 待复核时按清单顺序保存，复核提交不可减少累计数 |
 | 交接事件 | `time`, `actor`, `title`, `detail`, `draft?` | 保存状态的同一事务追加事件，建议附在人工勾选的复核事件上 |
-| 已核对建议 | `mode`, `model?`, `requestId?`, `citations[]`, `handoff` | 随事件保留当时草稿、引用编号和可用的模型元数据 |
+| 已核对建议 | `mode`, `model?`, `requestId?`, `citations[]`, `handoff`, `decision?`, `decisionNote?` | 随事件保留草稿、引用、模型元数据和人工处置。不采纳时保存原因，旧记录仍可查看。 |
 
 `POST /api/review` 只接收 `application/json`，正文为 `{"missing":[{"part":"SD 存储卡","expected":1,"received":0}]}`。服务验证配件组合及数量符合一套演示清单，并按配件类别选取通用规程 P01、P05 和相关专项规程。返回 HTTP 200 时包含 `mode`、`handoff`、`citations`、`sources` 与 `requestId`。模型成功时带 `model` 和调用统计，回退时带 `reason`。输入、来源、媒体类型和大小异常分别返回 400、403、415、413。
 

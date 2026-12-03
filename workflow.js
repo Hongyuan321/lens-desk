@@ -54,12 +54,16 @@ const LensDesk = (() => {
       const summary = kit.parts.map((p,i) => p.name + ' ' + counts[i] + '/' + p.qty).join('，');
       log(action.type === 'review' ? '缺件复核' : '归还清点', kit.loan.borrower + ' · ' + summary + (note ? ' · ' + note : '') + (missing.length ? ' · 待补：' + missing.join('、') : ' · 齐套入库'));
       if (action.type === 'review' && action.draft) {
+        const { decision, decisionNote } = action.draft;
+        if (decision !== undefined && !['accept', 'reject'].includes(decision)) throw Error('请选择有效的建议处置');
         kit.events.at(-1).draft = {
           mode: action.draft.mode === 'model' ? 'model' : 'rules',
           model: action.draft.model,
           requestId: action.draft.requestId,
           citations: [...action.draft.citations],
-          handoff: action.draft.handoff
+          handoff: action.draft.handoff,
+          ...(decision && { decision }),
+          ...(decision === 'reject' && { decisionNote: text(decisionNote, '不采纳原因') })
         };
       }
       kit.state = missing.length ? 'review' : 'ready';

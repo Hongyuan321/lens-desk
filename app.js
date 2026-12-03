@@ -70,7 +70,7 @@ function form(k) {
 function draftPanel() {
   return '<section class="draftbox" aria-label="交接建议"><div class="row"><h3>交接建议</h3>' +
     '<button type="button" id="generate-draft">生成交接建议</button></div>' +
-    '<p class="meta" id="draft-status" role="status">基于已登记的缺件和处置规程。核对草稿后可随本次复核留档。</p>' +
+    '<p class="meta" id="draft-status" role="status">基于已登记的缺件和处置规程。可随本次复核记录采纳结果。</p>' +
     '<div id="draft-body"></div></section>';
 }
 function bindDraft(k, form) {
@@ -102,21 +102,41 @@ function bindDraft(k, form) {
     const citations = sources.filter(source => draft.citations.includes(source.id));
     body.innerHTML = '<p>' + escapeHtml(draft.handoff) + '</p><ul>' + citations.map(source =>
       '<li><b>' + source.id + '</b> ' + escapeHtml(source.text) + '</li>').join('') +
-      '</ul><label class="draft-choice"><input type="checkbox"> 已核对并留档此建议</label>';
+      '</ul><fieldset class="draft-decisions"><legend>建议处置</legend>' +
+      '<label class="draft-choice"><input type="radio" name="draft-decision" value="skip" checked> 本次不留档</label>' +
+      '<label class="draft-choice"><input type="radio" name="draft-decision" value="accept"> 采纳并留档</label>' +
+      '<label class="draft-choice"><input type="radio" name="draft-decision" value="reject"> 不采纳并留档</label>' +
+      '<label id="draft-reason-label" hidden>不采纳原因<textarea id="draft-reason" form="action" maxlength="80" rows="2" disabled required></textarea></label></fieldset>';
+    body.querySelector('fieldset').addEventListener('change', event => {
+      if (event.target.name !== 'draft-decision') return;
+      const rejecting = event.target.value === 'reject';
+      $('draft-reason-label').hidden = !rejecting;
+      $('draft-reason').disabled = !rejecting;
+    });
+    $('draft-reason').addEventListener('input', event => {
+      const reason = event.target;
+      reason.setCustomValidity(reason.value.trim() ? '' : '请填写不采纳原因');
+    });
     button.disabled = false;
   });
   return () => {
-    const confirm = body.querySelector('input');
-    return confirm?.checked && form.isConnected ? draft : undefined;
+    const decision = body.querySelector('input[name="draft-decision"]:checked')?.value;
+    if (!form.isConnected || !draft || !decision || decision === 'skip') return undefined;
+    return { ...draft, decision, decisionNote: decision === 'reject' ? $('draft-reason').value : undefined };
   };
+}
+function draftRecord(draft) {
+  const label = { accept: '已采纳建议', reject: '未采纳建议' }[draft.decision] || '已核对建议';
+  return '<p class="draft-record"><b>' + label + ' · ' + escapeHtml(draft.model || '规则') + '</b> ' + escapeHtml(draft.handoff) +
+    (draft.decisionNote ? ' <small>不采纳原因 ' + escapeHtml(draft.decisionNote) + '</small>' : '') +
+    ' <small>规程 ' + escapeHtml(draft.citations.join('、')) + (draft.requestId ? ' · 请求 ' + escapeHtml(draft.requestId) : '') + '</small></p>';
 }
 function detail(k) {
   const parts = k.parts.map((p,i) => '<li class="row"><span>'+escapeHtml(p.name)+'</span><span>'+
     (k.received ? '实收 '+k.received[i]+' / 应有 '+p.qty : '× '+p.qty)+'</span></li>').join('');
   const events = [...k.events].reverse().map(e => '<li><strong>'+escapeHtml(e.title)+'</strong><small>'+
     escapeHtml(new Date(e.time).toLocaleString('zh-CN',{hour12:false}))+' · '+escapeHtml(e.actor)+'</small><p>'+escapeHtml(e.detail)+'</p>'+
-    (e.draft ? '<p class="draft-record"><b>已核对建议 · '+escapeHtml(e.draft.model || '规则')+'</b> '+escapeHtml(e.draft.handoff)+
-      ' <small>规程 '+escapeHtml(e.draft.citations.join('、'))+(e.draft.requestId ? ' · 请求 '+escapeHtml(e.draft.requestId) : '')+'</small></p>' : '')+'</li>').join('');
+    (e.draft ? draftRecord(e.draft) : '')+'</li>').join('');
   return '<div class="row"><div><div class="code">'+k.id+' / '+escapeHtml(k.category)+'</div><h2>'+escapeHtml(k.name)+
     '</h2></div>'+badge(k)+'</div><p class="meta">'+dueInfo(k)+'</p><h3>套装清单</h3><ul class="parts">'+parts+
     '</ul>'+(k.state === 'review' ? draftPanel() : '')+form(k)+'<h3>交接记录</h3><ol class="events">'+events+'</ol>';

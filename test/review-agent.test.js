@@ -74,6 +74,29 @@ test('采纳建议只附到人工复核事件，清点决定是否恢复可借',
   assert.equal(done.events.at(-2).draft.requestId, 'test-request');
 });
 
+test('不采纳时保留原建议、模型请求编号和人工原因，齐套仍取决于清点', () => {
+  const draft = { ...sample, mode: 'model', model: 'test-model', requestId: 'test-request', decision: 'reject' };
+  const review = { type: 'review', actor: '值班 B', note: '按套装清单复点', counts: [1, 1, 2, 0] };
+  const rejected = change(camera, { ...review, draft: { ...draft, decisionNote: '值班员改为先联系借用组' } }, now);
+  assert.equal(rejected.state, 'review');
+  assert.deepEqual(rejected.events.at(-1).draft, { ...draft, decisionNote: '值班员改为先联系借用组' });
+  const completed = change(camera, { ...review, counts: [1, 1, 2, 1], draft: { ...draft, decisionNote: '已找到 SD 卡，无需继续查找' } }, now);
+  assert.equal(completed.state, 'ready');
+  assert.equal(completed.events.at(-1).draft.decision, 'reject');
+});
+
+test('拒绝空原因和未知处置，采纳时仅留存采纳决定', () => {
+  const draft = { ...sample, mode: 'rules', decision: 'reject' };
+  const review = { type: 'review', actor: '值班 B', note: '按套装清单复点', counts: [1, 1, 2, 0] };
+  const eventCount = camera.events.length;
+  assert.throws(() => change(camera, { ...review, draft: { ...draft, decisionNote: ' ' } }, now), /不采纳原因/);
+  assert.throws(() => change(camera, { ...review, draft: { ...draft, decision: 'other' } }, now), /建议处置/);
+  assert.equal(camera.events.length, eventCount);
+  const accepted = change(camera, { ...review, draft: { ...draft, decision: 'accept', decisionNote: '未采用的输入' } }, now);
+  assert.equal(accepted.events.at(-1).draft.decision, 'accept');
+  assert.equal(accepted.events.at(-1).draft.decisionNote, undefined);
+});
+
 test('HTTP 接口可读静态页，拒绝无效、跨站和超限请求', async t => {
   const server = createServer({ analyze: payload => draftReview(payload, { fetchModel: async () => modelResult() }) });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
