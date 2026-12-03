@@ -118,7 +118,18 @@ function detail(k) {
     '</h2></div>'+badge(k)+'</div><p class="meta">'+dueInfo(k)+'</p><h3>套装清单</h3><ul class="parts">'+parts+
     '</ul>'+(k.state === 'review' ? draftPanel() : '')+form(k)+'<h3>交接记录</h3><ol class="events">'+events+'</ol>';
 }
+function drawHandoff() {
+  const items = HandoffQueue.list(kits);
+  $('handoff-count').textContent = `${items.length} 项待处理`;
+  $('handoff-list').innerHTML = items.length ? items.map(item =>
+    `<li><button type="button" data-handoff="${escapeHtml(item.id)}" class="handoff-item">
+      <span class="handoff-tag ${item.key}">${item.label}</span>
+      <strong>${escapeHtml(item.name)}</strong>
+      <span class="meta">${escapeHtml(item.detail)} · ${item.action}</span>
+      </button></li>`).join('') : '<li class="empty">当前没有到期或待复核的器材。</li>';
+}
 function draw() {
+  drawHandoff();
   $('metrics').innerHTML = Object.entries(labels).map(([state,label]) => '<div class="metric '+state+'"><div class="statsline"><span>'+
     label+'</span><b>'+kits.filter(k=>k.state===state).length+'</b></div></div>').join('');
   const visible = kits.filter(k => !$('filter').value || k.state === $('filter').value);
@@ -150,6 +161,15 @@ function draw() {
   });
 }
 $('filter').addEventListener('change',draw);
+$('handoff-list').addEventListener('click', event => {
+  const item = event.target.closest('[data-handoff]');
+  if (!item) return;
+  selected = item.dataset.handoff;
+  $('filter').value = '';
+  $('message').textContent = '';
+  draw();
+  $('detail').focus();
+});
 $('list').addEventListener('click',event => {
   const item = event.target.closest('[data-kit]');
   if (item) { selected=item.dataset.kit; $('message').textContent=''; draw(); }

@@ -1,0 +1,54 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { list } = require('../handoff');
+const { seed, change, localDate } = require('../workflow');
+
+const now = new Date(2026, 11, 3, 10);
+const [camera, overdue, missing] = seed(now);
+
+function lend(kit, due) {
+  return change(kit, { type: 'lend', actor: '甲', borrower: '演示组', due }, now);
+}
+
+function receive(kit, counts, time = now) {
+  return change(kit, { type: 'receive', actor: '乙', counts }, time);
+}
+
+test('存储介质、逾期、普通缺件和今日应还按明示顺序排列', () => {
+  const media = receive(lend(camera, localDate(now)), [1, 1, 1, 0]);
+  const today = lend({ ...camera, id: 'CAM-02' }, localDate(now));
+  const queue = list([missing, today, overdue, media], now);
+  assert.deepEqual(queue.map(item => item.key), ['media', 'overdue', 'missing', 'today']);
+  assert.equal(queue[0].detail, '电池缺 1 件、SD 存储卡缺 1 件');
+  assert.equal(queue[2].id, 'LGT-03');
+});
+
+test('远期借出和已齐套器材不进入待办，过零点后今日应还变为逾期', () => {
+  const tomorrow = new Date(2026, 11, 4, 0, 1);
+  const upcoming = lend(camera, localDate(tomorrow));
+  assert.deepEqual(list([camera, upcoming], now), []);
+  assert.equal(list([upcoming], tomorrow)[0].key, 'today');
+  assert.equal(list([upcoming], new Date(2026, 11, 5))[0].key, 'overdue');
+});
+
+test('部分补件只显示剩余缺项，结案移出待办，历史事件仍可查看', () => {
+  const media = receive(lend(camera, localDate(now)), [1, 1, 0, 0]);
+  const review = { type: 'review', actor: '丙', note: '按清点单复核' };
+  const partial = change(media, { ...review, counts: [1, 1, 0, 1] }, now);
+  const [remaining] = list([partial], now);
+  assert.equal(remaining.key, 'missing');
+  assert.equal(remaining.detail, '电池缺 2 件');
+  const done = change(partial, { ...review, counts: [1, 1, 2, 1] }, now);
+  assert.equal(list([done], now).length, 0);
+  assert.deepEqual(done.events.slice(-3).map(event => event.title), ['归还清点', '缺件复核', '缺件复核']);
+});
+
+test('同级待办按本次最初清点时间排序，复核不会把已积压事项排到末尾', () => {
+  const firstLoan = lend(camera, localDate(now));
+  const secondLoan = lend({ ...camera, id: 'CAM-02' }, localDate(now));
+  const first = receive(firstLoan, [1, 1, 0, 1], now);
+  const second = receive(secondLoan, [1, 1, 0, 1], new Date(2026, 11, 3, 10, 5));
+  const checked = change(first, { type: 'review', actor: '丙', counts: [1, 1, 1, 1], note: '找到一块电池' }, new Date(2026, 11, 3, 10, 10));
+  assert.deepEqual(list([second, checked], now).map(item => item.id), ['CAM-01', 'CAM-02']);
+});
