@@ -1,0 +1,205 @@
+[
+  {
+    "case": "相机缺 SD 存储卡",
+    "input": {
+      "missing": [
+        {
+          "part": "SD 存储卡",
+          "expected": 1,
+          "received": 0
+        }
+      ]
+    },
+    "expectedActions": [
+      "P02"
+    ],
+    "acceptsPriorityFallback": false,
+    "httpStatus": 200,
+    "passed": true,
+    "result": {
+      "handoff": "待跟进：SD 存储卡缺 1 件。优先按清点顺序检查卡槽和收纳袋，仍找不到时联系素材管理负责人。核对累计实收和复核依据，再由值班员确认是否齐套。",
+      "citations": [
+        "P01",
+        "P02"
+      ],
+      "selectedAction": "P02",
+      "sources": [
+        {
+          "id": "P01",
+          "text": "逐项核对累计实收。仍缺任一配件时保持待复核，齐套和重新出借由值班员确认。"
+        },
+        {
+          "id": "P02",
+          "text": "优先检查卡槽和收纳袋。发现疑似遗失时，按学校素材管理流程联系负责人，避免传送素材。"
+        },
+        {
+          "id": "P05",
+          "text": "核对借出和首次清点记录，登记复核依据及经办人，把仍缺的配件交接给下一班。"
+        }
+      ],
+      "mode": "model",
+      "engine": "llama.cpp",
+      "model": "qwen2.5:0.5b",
+      "requestId": "48f6733f-1b58-4ae7-94b6-ce0e8737e976",
+      "elapsedMs": 361,
+      "outputTokens": 8
+    }
+  },
+  {
+    "case": "补光套装缺适配器",
+    "input": {
+      "missing": [
+        {
+          "part": "电源适配器",
+          "expected": 2,
+          "received": 1
+        }
+      ]
+    },
+    "expectedActions": [
+      "P03"
+    ],
+    "acceptsPriorityFallback": false,
+    "httpStatus": 200,
+    "passed": true,
+    "result": {
+      "handoff": "待跟进：电源适配器缺 1 件。优先请上一班检查充电点，补件入账前核对型号和标签。核对累计实收和复核依据，再由值班员确认是否齐套。",
+      "citations": [
+        "P01",
+        "P03"
+      ],
+      "selectedAction": "P03",
+      "sources": [
+        {
+          "id": "P01",
+          "text": "逐项核对累计实收。仍缺任一配件时保持待复核，齐套和重新出借由值班员确认。"
+        },
+        {
+          "id": "P03",
+          "text": "核对电源件规格和标签，联系上一班检查充电点，型号核对后再计入已补件。"
+        },
+        {
+          "id": "P05",
+          "text": "核对借出和首次清点记录，登记复核依据及经办人，把仍缺的配件交接给下一班。"
+        }
+      ],
+      "mode": "model",
+      "engine": "llama.cpp",
+      "model": "qwen2.5:0.5b",
+      "requestId": "39470a1e-6a53-4e87-a5ce-dd9c5f210d35",
+      "elapsedMs": 313,
+      "outputTokens": 8
+    }
+  },
+  {
+    "case": "相机缺 SD 存储卡和电池",
+    "input": {
+      "missing": [
+        {
+          "part": "SD 存储卡",
+          "expected": 1,
+          "received": 0
+        },
+        {
+          "part": "电池",
+          "expected": 2,
+          "received": 1
+        }
+      ]
+    },
+    "expectedActions": [
+      "P02"
+    ],
+    "acceptsPriorityFallback": true,
+    "httpStatus": 200,
+    "passed": true,
+    "result": {
+      "handoff": "待跟进：SD 存储卡缺 1 件、电池缺 1 件。优先检查卡槽和收纳袋。发现疑似遗失时，按学校素材管理流程联系负责人，避免传送素材。核对电源件规格和标签，联系上一班检查充电点，型号核对后再计入已补件。核对借出和首次清点记录，登记复核依据及经办人，把仍缺的配件交接给下一班。",
+      "citations": [
+        "P01",
+        "P02",
+        "P03",
+        "P05"
+      ],
+      "sources": [
+        {
+          "id": "P01",
+          "text": "逐项核对累计实收。仍缺任一配件时保持待复核，齐套和重新出借由值班员确认。"
+        },
+        {
+          "id": "P02",
+          "text": "优先检查卡槽和收纳袋。发现疑似遗失时，按学校素材管理流程联系负责人，避免传送素材。"
+        },
+        {
+          "id": "P03",
+          "text": "核对电源件规格和标签，联系上一班检查充电点，型号核对后再计入已补件。"
+        },
+        {
+          "id": "P05",
+          "text": "核对借出和首次清点记录，登记复核依据及经办人，把仍缺的配件交接给下一班。"
+        }
+      ],
+      "mode": "rules",
+      "reason": "invalid_output",
+      "requestId": "47cd2f26-7746-4b21-95e5-487cc93be3d5",
+      "elapsedMs": 119
+    }
+  },
+  {
+    "case": "相机缺镜头和电池",
+    "input": {
+      "missing": [
+        {
+          "part": "标准变焦镜头",
+          "expected": 1,
+          "received": 0
+        },
+        {
+          "part": "电池",
+          "expected": 2,
+          "received": 1
+        }
+      ]
+    },
+    "expectedActions": [
+      "P03",
+      "P04"
+    ],
+    "acceptsPriorityFallback": false,
+    "httpStatus": 200,
+    "passed": true,
+    "result": {
+      "handoff": "待跟进：标准变焦镜头缺 1 件、电池缺 1 件。优先根据领用清单查找同套装附件，找回后核对套装标签。随后请上一班检查充电点，补件入账前核对型号和标签。核对累计实收和复核依据，再由值班员确认是否齐套。",
+      "citations": [
+        "P01",
+        "P04",
+        "P03"
+      ],
+      "selectedAction": "P04",
+      "sources": [
+        {
+          "id": "P01",
+          "text": "逐项核对累计实收。仍缺任一配件时保持待复核，齐套和重新出借由值班员确认。"
+        },
+        {
+          "id": "P03",
+          "text": "核对电源件规格和标签，联系上一班检查充电点，型号核对后再计入已补件。"
+        },
+        {
+          "id": "P04",
+          "text": "按领用清单查找同套装附件，核对套装标签后再计入已补件。"
+        },
+        {
+          "id": "P05",
+          "text": "核对借出和首次清点记录，登记复核依据及经办人，把仍缺的配件交接给下一班。"
+        }
+      ],
+      "mode": "model",
+      "engine": "llama.cpp",
+      "model": "qwen2.5:0.5b",
+      "requestId": "c217a333-f106-40f2-9bac-4b9be5cd2e23",
+      "elapsedMs": 119,
+      "outputTokens": 8
+    }
+  }
+]

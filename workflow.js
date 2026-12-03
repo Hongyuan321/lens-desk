@@ -53,6 +53,15 @@ const LensDesk = (() => {
       const missing = kit.parts.map((p,i) => p.qty > counts[i] ? p.name + ' × ' + (p.qty-counts[i]) : '').filter(Boolean);
       const summary = kit.parts.map((p,i) => p.name + ' ' + counts[i] + '/' + p.qty).join('，');
       log(action.type === 'review' ? '缺件复核' : '归还清点', kit.loan.borrower + ' · ' + summary + (note ? ' · ' + note : '') + (missing.length ? ' · 待补：' + missing.join('、') : ' · 齐套入库'));
+      if (action.type === 'review' && action.draft) {
+        kit.events.at(-1).draft = {
+          mode: action.draft.mode === 'model' ? 'model' : 'rules',
+          model: action.draft.model,
+          requestId: action.draft.requestId,
+          citations: [...action.draft.citations],
+          handoff: action.draft.handoff
+        };
+      }
       kit.state = missing.length ? 'review' : 'ready';
       kit.received = missing.length ? [...counts] : null;
       if (!missing.length) kit.loan = null;
@@ -61,6 +70,10 @@ const LensDesk = (() => {
     }
     return kit;
   }
-  return { seed, change, labels, localDate };
+  function matchesKit(parts) {
+    return kits.some(([, , , configured]) => parts.every(({ name, qty }) =>
+      configured.some(([part, expected]) => name === part && qty === expected)));
+  }
+  return { seed, change, labels, localDate, matchesKit };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = LensDesk;

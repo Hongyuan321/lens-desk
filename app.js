@@ -64,14 +64,59 @@ function form(k) {
     (review?'<p class="notice">填写累计实收数。所有配件点齐后，套装才会恢复可借。</p>':'')+
     '<div class="fields">'+fields+'</div><button class="primary" type="submit">保存'+title+'</button></form>';
 }
+function draftPanel() {
+  return '<section class="draftbox" aria-label="交接建议"><div class="row"><h3>交接建议</h3>' +
+    '<button type="button" id="generate-draft">生成交接建议</button></div>' +
+    '<p class="meta" id="draft-status" role="status">基于已登记的缺件和处置规程。核对草稿后可随本次复核留档。</p>' +
+    '<div id="draft-body"></div></section>';
+}
+function bindDraft(k, form) {
+  const button = $('generate-draft');
+  const body = $('draft-body');
+  const status = $('draft-status');
+  let draft;
+  button.addEventListener('click', async () => {
+    draft = undefined;
+    body.replaceChildren();
+    status.textContent = '正在整理缺件和规程…';
+    button.disabled = true;
+    const snapshot = ReviewAgent.evidence(k);
+    const sources = ReviewAgent.retrieve(snapshot);
+    try {
+      if (location.hostname === '127.0.0.1' && location.port === '4173') {
+        const response = await fetch('api/review', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(snapshot), signal: AbortSignal.timeout(30000)
+        });
+        if (!response.ok) throw Error('接口不可用');
+        const result = await response.json();
+        draft = { ...result, ...ReviewAgent.validateDraft(result, sources) };
+      }
+    } catch { draft = undefined; }
+    draft ||= { handoff: ReviewAgent.ruleDraft(snapshot, sources), citations: sources.map(source => source.id), mode: 'rules' };
+    const label = draft.mode === 'model' ? `本地模型 · ${draft.model}` : '规则建议';
+    status.textContent = draft.reason ? `${label} · 模型未生成可用草稿` : label;
+    const citations = sources.filter(source => draft.citations.includes(source.id));
+    body.innerHTML = '<p>' + escapeHtml(draft.handoff) + '</p><ul>' + citations.map(source =>
+      '<li><b>' + source.id + '</b> ' + escapeHtml(source.text) + '</li>').join('') +
+      '</ul><label class="draft-choice"><input type="checkbox"> 已核对并留档此建议</label>';
+    button.disabled = false;
+  });
+  return () => {
+    const confirm = body.querySelector('input');
+    return confirm?.checked && form.isConnected ? draft : undefined;
+  };
+}
 function detail(k) {
   const parts = k.parts.map((p,i) => '<li class="row"><span>'+escapeHtml(p.name)+'</span><span>'+
     (k.received ? '实收 '+k.received[i]+' / 应有 '+p.qty : '× '+p.qty)+'</span></li>').join('');
   const events = [...k.events].reverse().map(e => '<li><strong>'+escapeHtml(e.title)+'</strong><small>'+
-    escapeHtml(new Date(e.time).toLocaleString('zh-CN',{hour12:false}))+' · '+escapeHtml(e.actor)+'</small><p>'+escapeHtml(e.detail)+'</p></li>').join('');
+    escapeHtml(new Date(e.time).toLocaleString('zh-CN',{hour12:false}))+' · '+escapeHtml(e.actor)+'</small><p>'+escapeHtml(e.detail)+'</p>'+
+    (e.draft ? '<p class="draft-record"><b>已核对建议 · '+escapeHtml(e.draft.model || '规则')+'</b> '+escapeHtml(e.draft.handoff)+
+      ' <small>规程 '+escapeHtml(e.draft.citations.join('、'))+(e.draft.requestId ? ' · 请求 '+escapeHtml(e.draft.requestId) : '')+'</small></p>' : '')+'</li>').join('');
   return '<div class="row"><div><div class="code">'+k.id+' / '+escapeHtml(k.category)+'</div><h2>'+escapeHtml(k.name)+
     '</h2></div>'+badge(k)+'</div><p class="meta">'+dueInfo(k)+'</p><h3>套装清单</h3><ul class="parts">'+parts+
-    '</ul>'+form(k)+'<h3>交接记录</h3><ol class="events">'+events+'</ol>';
+    '</ul>'+(k.state === 'review' ? draftPanel() : '')+form(k)+'<h3>交接记录</h3><ol class="events">'+events+'</ol>';
 }
 function draw() {
   $('metrics').innerHTML = Object.entries(labels).map(([state,label]) => '<div class="metric '+state+'"><div class="statsline"><span>'+
@@ -83,12 +128,16 @@ function draw() {
     (item.id===selected)+'"><span class="row"><span class="code">'+item.id+'</span>'+badge(item)+'</span><strong>'+
     escapeHtml(item.name)+'</strong><br><small>'+dueInfo(item)+'</small></button>').join('') || '<p class="empty">当前状态下没有套装。</p>';
   $('detail').innerHTML = k ? detail(k) : '<p class="empty">选择其他状态查看器材。</p>';
-  if (k) $('action').addEventListener('submit', async event => {
+  if (!k) return;
+  const actionForm = $('action');
+  const getDraft = k.state === 'review' ? bindDraft(k, actionForm) : () => undefined;
+  actionForm.addEventListener('submit', async event => {
     event.preventDefault();
     const f = event.currentTarget, values = new FormData(f);
     const action = Object.fromEntries(values);
     action.type = {ready:'lend',out:'receive',review:'review'}[k.state];
     if (k.state !== 'ready') action.counts = k.parts.map((_,i) => Number(values.get('count'+i)));
+    action.draft = getDraft();
     f.querySelector('button').disabled = true;
     try {
       await saveAction(k.id,k.events.length,action);
