@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { list } = require('../handoff');
+const { list, toText } = require('../handoff');
 const { seed, change, localDate } = require('../workflow');
 
 const now = new Date(2026, 11, 3, 10);
@@ -51,4 +51,22 @@ test('同级待办按本次最初清点时间排序，复核不会把已积压�
   const second = receive(secondLoan, [1, 1, 0, 1], new Date(2026, 11, 3, 10, 5));
   const checked = change(first, { type: 'review', actor: '丙', counts: [1, 1, 1, 1], note: '找到一块电池' }, new Date(2026, 11, 3, 10, 10));
   assert.deepEqual(list([second, checked], now).map(item => item.id), ['CAM-01', 'CAM-02']);
+});
+
+test('交接清单沿用优先级，包含器材和剩余缺项，省略借用与复核人信息', () => {
+  const out = change(camera, { type: 'lend', actor: '借出人甲', borrower: '内部团队甲', due: localDate(now) }, now);
+  const pending = receive(out, [1, 1, 0, 0]);
+  const checked = change(pending, { type: 'review', actor: '复核人乙', counts: [1, 1, 1, 0], note: '内部备注甲' }, now);
+  const text = toText(list([overdue, checked], now), now);
+  assert.match(text, /生成时间 2026-12-03 10:00/);
+  assert.match(text, /待处理 2 项/);
+  assert.match(text, /1\. CAM-01 活动摄影套装 · 存储介质缺失\n   电池缺 1 件、SD 存储卡缺 1 件/);
+  assert.match(text, /2\. AUD-02 .*逾期未还/);
+  assert.doesNotMatch(text, /借出人甲|复核人乙|内部团队甲|内部备注甲|校刊采访组/);
+});
+
+test('没有待办也可生成带时间的空清单', () => {
+  const text = toText(list([camera], now), now);
+  assert.match(text, /待处理 0 项/);
+  assert.match(text, /当前没有到期或待复核的器材/);
 });

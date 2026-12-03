@@ -31,12 +31,15 @@ function saveAction(id, version, action) {
     tx.onabort = () => reject(reason || tx.error || Error('保存中断'));
   });
 }
-async function refresh() {
-  kits = await new Promise((resolve,reject) => {
+function readLedger() {
+  return new Promise((resolve,reject) => {
     const req = db.transaction('kits').objectStore('kits').getAll();
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
+}
+async function refresh() {
+  kits = await readLedger();
   draw();
 }
 function badge(k) { return '<span class="badge '+k.state+'">'+labels[k.state]+'</span>'; }
@@ -128,6 +131,30 @@ function drawHandoff() {
       <span class="meta">${escapeHtml(item.detail)} · ${item.action}</span>
       </button></li>`).join('') : '<li class="empty">当前没有到期或待复核的器材。</li>';
 }
+async function downloadHandoff() {
+  const button = $('download-handoff');
+  const status = $('handoff-export-status');
+  button.disabled = true;
+  try {
+    const savedKits = await readLedger();
+    const now = new Date();
+    const items = HandoffQueue.list(savedKits, now);
+    const file = new Blob([HandoffQueue.toText(items, now)], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(file);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `映务台-换班交接-${localDate(now)}.txt`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    status.textContent = `已生成交接清单，含 ${items.length} 项待办。`;
+  } catch {
+    status.textContent = '无法生成交接清单，请刷新台账后重试。';
+  } finally {
+    button.disabled = false;
+  }
+}
 function draw() {
   drawHandoff();
   $('metrics').innerHTML = Object.entries(labels).map(([state,label]) => '<div class="metric '+state+'"><div class="statsline"><span>'+
@@ -161,6 +188,7 @@ function draw() {
   });
 }
 $('filter').addEventListener('change',draw);
+$('download-handoff').addEventListener('click', downloadHandoff);
 $('handoff-list').addEventListener('click', event => {
   const item = event.target.closest('[data-handoff]');
   if (!item) return;
@@ -175,6 +203,6 @@ $('list').addEventListener('click',event => {
   if (item) { selected=item.dataset.kit; $('message').textContent=''; draw(); }
 });
 (async () => {
-  try { db = await openLedger(); await refresh(); }
+  try { db = await openLedger(); await refresh(); $('download-handoff').disabled = false; }
   catch(error) { $('message').textContent = '无法打开本地台账，请允许浏览器保存站点数据，或按 README 使用本地服务打开。'; }
 })();

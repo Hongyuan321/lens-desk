@@ -35,6 +35,17 @@ const HandoffQueue = (() => {
     }).sort((a, b) => a.rank - b.rank || a.since.localeCompare(b.since) || a.id.localeCompare(b.id));
   }
 
-  return { list };
+  function toText(items, now = new Date()) {
+    const clock = [now.getHours(), now.getMinutes()].map(value => String(value).padStart(2, '0')).join(':');
+    const lines = ['映务台换班交接清单', `生成时间 ${workflow.localDate(now)} ${clock}（本地时间）`, `待处理 ${items.length} 项`, ''];
+    if (!items.length) lines.push('当前没有到期或待复核的器材。');
+    for (const [index, item] of items.entries()) {
+      lines.push(`${index + 1}. ${item.id} ${item.name} · ${item.label}`, `   ${item.detail} · ${item.action}`);
+    }
+    lines.push('', '按生成时的台账整理。后续处理时请核对当前状态。');
+    return lines.join('\n') + '\n';
+  }
+
+  return { list, toText };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = HandoffQueue;
