@@ -1,13 +1,8 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const key = 'course-review-room-v1';
-const initial = { bookings: [
-  { id: 'R01', title: '辩论赛彩排', room: '研讨室 A', start: '09:00', end: '10:00' },
-  { id: 'R02', title: '校刊采访培训', room: '研讨室 A', start: '09:40', end: '10:20' },
-  { id: 'R03', title: '志愿者签到培训', room: '研讨室 A', start: '10:20', end: '11:00' },
-  { id: 'R04', title: '设备点检', room: '研讨室 B', start: '08:30', end: '09:30' }
-], log: [] };
-const rooms = ['研讨室 A', '研讨室 B'];
+const initial = { bookings: RoomReview.sampleBookings(), log: [] };
+const { rooms } = RoomReview;
 const form = $('move');
 const show = booking => `${booking.room} ${booking.start}–${booking.end}`;
 let state = CourseReview.load(key, initial);

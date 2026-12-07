@@ -1,17 +1,11 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const key = 'course-review-data-v1';
-const sample = 'sample_id,score,group\nS-01,91,A\nS-01,87,B\nS-02,150,B\nS-03,76,B';
+const { sample, fingerprint } = DataReview;
 const initial = { source: sample, decisions: {}, log: [] };
 let state = CourseReview.load(key, initial);
 let rows = DataReview.parseCsv(state.source);
 const form = $('review');
-
-function fingerprint(source) {
-  let hash = 2166136261;
-  for (let i = 0; i < source.length; i++) hash = Math.imul(hash ^ source.charCodeAt(i), 16777619);
-  return (hash >>> 0).toString(16).padStart(8, '0');
-}
 
 function render(preferred) {
   const esc = CourseReview.esc;
@@ -28,7 +22,13 @@ function render(preferred) {
 }
 
 function currentLog() {
-  return state.log.filter(entry => entry.before.source === fingerprint(state.source) && entry.before.example === (state.source === sample));
+  return logsFor(state.source, rows, state.log);
+}
+
+function logsFor(source, parsed, log) {
+  const id = fingerprint(source);
+  return log.filter(({ before }) => before.source === id && before.example === (source === sample) &&
+    JSON.stringify(before.cells) === JSON.stringify(parsed[before.index]));
 }
 
 $('input').value = state.source;
@@ -38,7 +38,9 @@ $('scan').addEventListener('submit', event => {
     const source = $('input').value;
     const parsed = DataReview.parseCsv(source);
     const fresh = CourseReview.load(key, initial);
-    const next = { source, decisions: source === fresh.source ? fresh.decisions : {}, log: fresh.log };
+    const decisions = source === fresh.source ? fresh.decisions : Object.fromEntries(logsFor(source, parsed, fresh.log)
+      .map(entry => [entry.before.index, entry.after.decision]));
+    const next = { source, decisions, log: fresh.log };
     CourseReview.save(key, next);
     state = next;
     rows = parsed;
@@ -50,6 +52,7 @@ $('scan').addEventListener('submit', event => {
 form.addEventListener('submit', event => {
   event.preventDefault();
   try {
+    if ($('input').value !== state.source) throw Error('输入有改动，请先点击检查数据');
     const fields = Object.fromEntries(new FormData(form));
     const index = Number(fields.selected);
     const fresh = CourseReview.load(key, initial);

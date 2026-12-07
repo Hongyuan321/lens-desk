@@ -1,0 +1,6 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>复核记录回放</title><link rel="stylesheet" href="../style.css"><script defer src="../review.js"></script><script defer src="../room/logic.js"></script><script defer src="../data/logic.js"></script><script defer src="logic.js"></script><script defer src="app.js"></script></head><body><main>
+<nav><a href="../index.html">作品目录</a><a href="../room/index.html">场地冲突复核</a><a href="../data/index.html">实验数据质检</a></nav>
+<header class="hero"><p class="label">独立核验</p><h1>复核记录回放</h1><p>导入两项工具生成的复核 JSON，逐条检查原状态、人工决定和变化是否符合当时的规则。</p></header>
+<section class="panel"><form id="verify"><div class="fields"><label class="wide">复核记录 JSON<input type="file" id="record-file" accept=".json,application/json" required></label><label class="wide">原始 CSV（自带数据时填写）<textarea id="source" rows="4" maxlength="100000"></textarea></label></div><p class="muted">使用场地工具或内置数据样例时，原始 CSV 可留空。文件在当前浏览器核验。</p><div class="toolbar"><button type="submit" class="primary" id="run-check">回放并核验</button></div><p id="status" role="status" class="status"></p></form></section>
+<section id="result" class="panel" hidden><h2>逐条结果</h2><ol id="steps" class="list"></ol></section>
+</main></body></html>

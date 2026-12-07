@@ -1,6 +1,13 @@
 'use strict';
 const DataReview = (() => {
   const header = ['sample_id', 'score', 'group'];
+  const sample = 'sample_id,score,group\nS-01,91,A\nS-01,87,B\nS-02,150,B\nS-03,76,B';
+
+  function fingerprint(source) {
+    let hash = 2166136261;
+    for (let i = 0; i < source.length; i++) hash = Math.imul(hash ^ source.charCodeAt(i), 16777619);
+    return (hash >>> 0).toString(16).padStart(8, '0');
+  }
 
   function parseCsv(input) {
     const source = input.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
@@ -51,6 +58,6 @@ const DataReview = (() => {
     return [header, ...kept].map(row => row.join(',')).join('\r\n') + '\r\n';
   }
 
-  return { parseCsv, issues, clean };
+  return { sample, fingerprint, parseCsv, issues, clean };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = DataReview;
