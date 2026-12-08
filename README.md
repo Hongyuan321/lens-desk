@@ -10,6 +10,8 @@
 
 **量化实验** · [时序验算](showcase/quant-clock/) · [在线回测](https://hongyuan321.github.io/lens-desk/showcase/quant-clock/)
 
+**同学互评** · [原稿与三份项目复测稿](docs/peer-review/)
+
 ## 运行
 
 在线工作台支持借出、归还、缺件复核和规则建议。要在本机运行工作台或使用本地模型，请安装 Node.js 22 或以上版本，然后在项目目录运行以下命令。无需安装第三方 Node 包。
