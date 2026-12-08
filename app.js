@@ -3,6 +3,8 @@ const $ = id => document.getElementById(id);
 const escapeHtml = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const {labels, localDate} = LensDesk;
 let db, kits = [], selected = 'CAM-01';
+let incomingHandoff = null;
+let packageRevision = 0;
 
 function openLedger() {
   return new Promise((resolve,reject) => {
@@ -41,6 +43,7 @@ function readLedger() {
 async function refresh() {
   kits = await readLedger();
   draw();
+  drawHandoffComparison(HandoffQueue.list(kits));
 }
 function badge(k) { return '<span class="badge '+k.state+'">'+labels[k.state]+'</span>'; }
 function dueInfo(k) {
@@ -151,28 +154,70 @@ function drawHandoff() {
       <span class="meta">${escapeHtml(item.detail)} · ${item.action}</span>
       </button></li>`).join('') : '<li class="empty">当前没有到期或待复核的器材。</li>';
 }
-async function downloadHandoff() {
-  const button = $('download-handoff');
+
+function drawHandoffComparison(localItems) {
+  const panel = $('handoff-comparison');
+  panel.hidden = !incomingHandoff;
+  if (!incomingHandoff) return;
+  const rows = HandoffQueue.compare(incomingHandoff, localItems);
+  const labels = { same: '一致', changed: '有差异', incoming: '仅交接包有', local: '仅本机有' };
+  const same = rows.filter(row => row.status === 'same').length;
+  $('handoff-package-time').textContent = '交接包生成于 ' +
+    new Date(incomingHandoff.generatedAt).toLocaleString('zh-CN', { hour12: false });
+  $('handoff-comparison-summary').textContent = rows.length ?
+    `${same} 项一致，${rows.length - same} 项需人工核对。此处仅比较待办。` : '两边当前均无待办。';
+  $('handoff-comparison-rows').innerHTML = rows.map(({ incoming, current, status }) => {
+    const kit = incoming || current;
+    const show = item => item ? escapeHtml(item.label + ' · ' + item.detail) : '无对应待办';
+    return `<li class="handoff-compare-row">
+      <div class="row"><strong>${escapeHtml(kit.id + ' · ' + kit.name)}</strong><span class="handoff-tag ${status}">${labels[status]}</span></div>
+      <dl><div><dt>交接包</dt><dd>${show(incoming)}</dd></div><div><dt>本机台账</dt><dd>${show(current)}</dd></div></dl>
+    </li>`;
+  }).join('');
+}
+
+async function downloadHandoff(format) {
+  const structured = format === 'snapshot';
+  const button = $(structured ? 'export-handoff-package' : 'download-handoff');
   const status = $('handoff-export-status');
   button.disabled = true;
   try {
     const savedKits = await readLedger();
     const now = new Date();
     const items = HandoffQueue.list(savedKits, now);
-    const file = new Blob([HandoffQueue.toText(items, now)], { type: 'text/plain;charset=utf-8' });
+    const file = structured ?
+      new Blob([HandoffQueue.toSnapshot(items, now)], { type: 'application/json;charset=utf-8' }) :
+      new Blob([HandoffQueue.toText(items, now)], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(file);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `映务台-换班交接-${localDate(now)}.txt`;
+    link.download = structured ? `映务台-核对包-${localDate(now)}.json` : `映务台-换班交接-${localDate(now)}.txt`;
     document.body.append(link);
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    status.textContent = `已生成交接清单，含 ${items.length} 项待办。`;
+    status.textContent = `已生成${structured ? '核对包' : '交接清单'}，含 ${items.length} 项待办。`;
   } catch {
     status.textContent = '无法生成交接清单，请刷新台账后重试。';
   } finally {
     button.disabled = false;
+  }
+}
+
+async function importHandoff(file) {
+  if (!file) return;
+  const revision = ++packageRevision;
+  const status = $('handoff-import-status');
+  try {
+    if (file.size > HandoffQueue.snapshotLimit) throw Error('核对包不能超过 16 KB。');
+    const snapshot = HandoffQueue.fromSnapshot(await file.text());
+    const current = HandoffQueue.list(await readLedger());
+    if (revision !== packageRevision) return;
+    incomingHandoff = snapshot;
+    drawHandoffComparison(current);
+    status.textContent = '核对包已打开。本机台账保持原有记录。';
+  } catch (error) {
+    if (revision === packageRevision) status.textContent = '打开失败 · ' + error.message;
   }
 }
 function draw() {
@@ -208,7 +253,33 @@ function draw() {
   });
 }
 $('filter').addEventListener('change',draw);
-$('download-handoff').addEventListener('click', downloadHandoff);
+$('download-handoff').addEventListener('click', () => downloadHandoff('text'));
+$('export-handoff-package').addEventListener('click', () => downloadHandoff('snapshot'));
+$('open-handoff-package').addEventListener('click', () => $('handoff-package-file').click());
+$('handoff-package-file').addEventListener('change', event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  importHandoff(file);
+});
+$('recheck-handoff-package').addEventListener('click', async () => {
+  const revision = packageRevision;
+  try {
+    const current = HandoffQueue.list(await readLedger());
+    if (revision === packageRevision && incomingHandoff) {
+      drawHandoffComparison(current);
+      $('handoff-import-status').textContent = '已重新核对本机待办。';
+    }
+  } catch {
+    if (revision === packageRevision) $('handoff-import-status').textContent = '无法重新读取本机台账。';
+  }
+});
+$('close-handoff-package').addEventListener('click', () => {
+  packageRevision++;
+  incomingHandoff = null;
+  $('handoff-import-status').textContent = '';
+  drawHandoffComparison([]);
+  $('open-handoff-package').focus();
+});
 $('handoff-list').addEventListener('click', event => {
   const item = event.target.closest('[data-handoff]');
   if (!item) return;
@@ -223,6 +294,10 @@ $('list').addEventListener('click',event => {
   if (item) { selected=item.dataset.kit; $('message').textContent=''; draw(); }
 });
 (async () => {
-  try { db = await openLedger(); await refresh(); $('download-handoff').disabled = false; }
+  try {
+    db = await openLedger();
+    await refresh();
+    for (const id of ['download-handoff', 'export-handoff-package', 'open-handoff-package']) $(id).disabled = false;
+  }
   catch(error) { $('message').textContent = '无法打开本地台账，请允许浏览器保存站点数据，或按 README 使用本地服务打开。'; }
 })();

@@ -16,9 +16,14 @@ const LensDesk = (() => {
     const d = new Date(time);
     return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
   }
+  function catalog() {
+    return kits.map(([id, name, category, parts]) => ({
+      id, name, category, parts: parts.map(([name, qty]) => ({ name, qty }))
+    }));
+  }
   function seed(now = new Date()) {
-    const initial = kits.map(([id, name, category, parts]) => ({
-      id, name, category, parts: parts.map(([name, qty]) => ({ name, qty })),
+    const initial = catalog().map(kit => ({
+      ...kit,
       state: 'ready', loan: null, received: null,
       events: [{ time: now.toISOString(), title: '建档盘点', actor: '示例值班员', detail: '按套装清单点齐入库' }]
     }));
@@ -78,6 +83,6 @@ const LensDesk = (() => {
     return kits.some(([, , , configured]) => parts.every(({ name, qty }) =>
       configured.some(([part, expected]) => name === part && qty === expected)));
   }
-  return { seed, change, labels, localDate, matchesKit };
+  return { seed, change, labels, localDate, matchesKit, catalog };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = LensDesk;

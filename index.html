@@ -7,9 +7,24 @@
   <div class="panelhead"><h2 id="handoff-title">换班待办</h2><div class="handoff-tools">
     <span class="muted" id="handoff-count" aria-live="polite"></span>
     <button id="download-handoff" type="button" disabled>下载交接清单</button>
+    <button id="export-handoff-package" type="button" disabled>导出核对包</button>
+    <button id="open-handoff-package" type="button" disabled>打开核对包</button>
+    <input id="handoff-package-file" type="file" accept=".json,application/json" hidden>
   </div></div>
   <ol id="handoff-list"></ol>
   <p id="handoff-export-status" class="meta" role="status"></p>
+  <p id="handoff-import-status" class="meta" role="status"></p>
+  <div id="handoff-comparison" class="handoff-comparison" hidden>
+    <div class="panelhead">
+      <div><h3>换班核对</h3><p id="handoff-package-time" class="meta"></p></div>
+      <div class="handoff-tools">
+        <button id="recheck-handoff-package" type="button">重新读取本机待办</button>
+        <button id="close-handoff-package" type="button">关闭核对</button>
+      </div>
+    </div>
+    <p id="handoff-comparison-summary" class="meta" aria-live="polite"></p>
+    <ul id="handoff-comparison-rows"></ul>
+  </div>
 </section>
 <div class="workspace"><section class="panel"><div class="panelhead"><h2>器材台账</h2><span class="muted">演示库存</span></div><label class="filter">筛选状态<select id="filter"><option value="">全部状态</option><option value="ready">可借</option><option value="out">借出中</option><option value="review">待复核</option></select></label><div id="list"></div></section>
 <section class="panel detail" id="detail" aria-label="器材详情" tabindex="-1"></section></div>
