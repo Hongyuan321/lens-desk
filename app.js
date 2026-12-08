@@ -1,7 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const escapeHtml = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const {labels, localDate} = LensDesk;
+const {labels, localDate, reviewReasons} = LensDesk;
 let db, kits = [], selected = 'CAM-01';
 let incomingHandoff = null;
 let packageRevision = 0;
@@ -76,6 +76,10 @@ function draftPanel() {
     '<p class="meta" id="draft-status" role="status">基于已登记的缺件和处置规程。可随本次复核记录采纳结果。</p>' +
     '<div id="draft-body"></div></section>';
 }
+function draftReason(draft) {
+  return draft.mode !== 'model' && typeof draft.reason === 'string' &&
+    Object.hasOwn(reviewReasons, draft.reason) ? reviewReasons[draft.reason] : '';
+}
 function bindDraft(k, form) {
   const button = $('generate-draft');
   const body = $('draft-body');
@@ -88,8 +92,9 @@ function bindDraft(k, form) {
     button.disabled = true;
     const snapshot = ReviewAgent.evidence(k);
     const sources = ReviewAgent.retrieve(snapshot);
+    const localModelPage = location.hostname === '127.0.0.1' && location.port === '4173';
     try {
-      if (location.hostname === '127.0.0.1' && location.port === '4173') {
+      if (localModelPage) {
         const response = await fetch('api/review', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(snapshot), signal: AbortSignal.timeout(30000)
@@ -99,9 +104,12 @@ function bindDraft(k, form) {
         draft = { ...result, ...ReviewAgent.validateDraft(result, sources) };
       }
     } catch { draft = undefined; }
-    draft ||= { handoff: ReviewAgent.ruleDraft(snapshot, sources), citations: sources.map(source => source.id), mode: 'rules' };
+    draft ||= {
+      handoff: ReviewAgent.ruleDraft(snapshot, sources), citations: sources.map(source => source.id), mode: 'rules',
+      reason: localModelPage ? 'api_unavailable' : 'static_demo'
+    };
     const label = draft.mode === 'model' ? `本地模型 · ${draft.model}` : '规则建议';
-    status.textContent = draft.reason ? `${label} · 模型未生成可用草稿` : label;
+    status.textContent = [label, draftReason(draft)].filter(Boolean).join(' · ');
     const citations = sources.filter(source => draft.citations.includes(source.id));
     body.innerHTML = '<p>' + escapeHtml(draft.handoff) + '</p><ul>' + citations.map(source =>
       '<li><b>' + source.id + '</b> ' + escapeHtml(source.text) + '</li>').join('') +
@@ -130,8 +138,10 @@ function bindDraft(k, form) {
 }
 function draftRecord(draft) {
   const label = { accept: '已采纳建议', reject: '未采纳建议' }[draft.decision] || '已核对建议';
+  const reason = draftReason(draft);
   return '<p class="draft-record"><b>' + label + ' · ' + escapeHtml(draft.model || '规则') + '</b> ' + escapeHtml(draft.handoff) +
     (draft.decisionNote ? ' <small>不采纳原因 ' + escapeHtml(draft.decisionNote) + '</small>' : '') +
+    (reason ? ' <small>生成来源 · ' + escapeHtml(reason) + '</small>' : '') +
     ' <small>规程 ' + escapeHtml(draft.citations.join('、')) + (draft.requestId ? ' · 请求 ' + escapeHtml(draft.requestId) : '') + '</small></p>';
 }
 function detail(k) {

@@ -97,6 +97,18 @@ test('拒绝空原因和未知处置，采纳时仅留存采纳决定', () => {
   assert.equal(accepted.events.at(-1).draft.decisionNote, undefined);
 });
 
+test('规则回退原因随处置保存，同时兼容既有草稿', () => {
+  const action = { type: 'review', actor: '值班 B', note: '按清单复点', counts: [1, 1, 2, 0] };
+  const known = { ...sample, mode: 'rules', reason: 'timeout', decision: 'accept' };
+  const pending = change(camera, { ...action, draft: known }, now);
+  assert.equal(pending.events.at(-1).draft.reason, 'timeout');
+  assert.equal(pending.state, 'review');
+  for (const patch of [{ reason: undefined }, { reason: 'unexpected' }, { mode: 'model' }]) {
+    const result = change(camera, { ...action, draft: { ...known, ...patch } }, now);
+    assert.equal(Object.hasOwn(result.events.at(-1).draft, 'reason'), false);
+  }
+});
+
 test('HTTP 接口可读静态页，拒绝无效、跨站和超限请求', async t => {
   const server = createServer({ analyze: payload => draftReview(payload, { fetchModel: async () => modelResult() }) });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));

@@ -1,6 +1,13 @@
 /* Shared by the browser and the Node.js acceptance checks. */
 const LensDesk = (() => {
   const labels = { ready: '可借', out: '借出中', review: '待复核' };
+  const reviewReasons = {
+    static_demo: '本页使用静态规则',
+    api_unavailable: '复核接口未返回可用结果',
+    unavailable: '本地模型服务暂不可用',
+    timeout: '本地模型响应超时',
+    invalid_output: '模型建议未通过处置与引用校验'
+  };
   const kits = [
     ['CAM-01', '活动摄影套装', '微单相机', [['相机机身', 1], ['标准变焦镜头', 1], ['电池', 2], ['SD 存储卡', 1]]],
     ['AUD-02', '采访收音套装', '音频器材', [['录音机', 1], ['领夹麦克风', 2], ['监听耳机', 1]]],
@@ -67,6 +74,8 @@ const LensDesk = (() => {
           requestId: action.draft.requestId,
           citations: [...action.draft.citations],
           handoff: action.draft.handoff,
+          ...(action.draft.mode !== 'model' && typeof action.draft.reason === 'string' &&
+            Object.hasOwn(reviewReasons, action.draft.reason) && { reason: action.draft.reason }),
           ...(decision && { decision }),
           ...(decision === 'reject' && { decisionNote: text(decisionNote, '不采纳原因') })
         };
@@ -83,6 +92,6 @@ const LensDesk = (() => {
     return kits.some(([, , , configured]) => parts.every(({ name, qty }) =>
       configured.some(([part, expected]) => name === part && qty === expected)));
   }
-  return { seed, change, labels, localDate, matchesKit, catalog };
+  return { seed, change, labels, localDate, matchesKit, catalog, reviewReasons };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = LensDesk;
