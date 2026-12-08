@@ -36,14 +36,20 @@ const QuantClock = (() => {
     return { first: 2, last: length - 2 };
   }
 
-  function backtest(bars, { kind, bps, first = 2, last = bars.length - 2 }) {
+  function checkBars(bars) {
     if (!Array.isArray(bars) || bars.length < 4 || Array.from(bars).some(price => !Number.isFinite(price) || price <= 0)) {
       throw Error('价格序列须包含至少四个正数。');
     }
-    if (typeof kind !== 'string' || !Object.hasOwn(kinds, kind) || !Number.isInteger(bps) || bps < 0 || bps > maxBps ||
-        !Number.isInteger(first) || !Number.isInteger(last) || first < 2 || last < first || last >= bars.length - 1) {
+  }
+
+  function checkRange(bars, bps, first, last) {
+    if (!Number.isInteger(bps) || bps < 0 || bps > maxBps || !Number.isInteger(first) || !Number.isInteger(last) ||
+        first < 2 || last < first || last >= bars.length - 1) {
       throw Error('回测参数超出范围。');
     }
+  }
+
+  function settle(bars, kind, bps, first, decisions) {
     const rate = bps / 10000;
     let equity = 1;
     let peak = 1;
@@ -52,11 +58,9 @@ const QuantClock = (() => {
     let fills = 0;
     let totalFee = 0;
     const rows = [];
-    for (let fill = first; fill <= last; fill++) {
+    for (const [index, { source, signal, position }] of decisions.entries()) {
+      const fill = first + index;
       const decision = fill - 1;
-      const source = kind === 'hold' ? null : kind === 'clean' ? decision : fill + 1;
-      const signal = source === null ? null : bars[source] / bars[source - 1] - 1;
-      const position = source === null || signal > 0 ? 1 : 0;
       const before = equity;
       const changed = position !== held;
       const trade = changed ? position ? 'buy' : 'sell' : null;
@@ -67,7 +71,7 @@ const QuantClock = (() => {
       }
       const marketReturn = bars[fill + 1] / bars[fill] - 1;
       equity = (equity - openingFee) * (1 + position * marketReturn);
-      const liquidation = fill === last && position === 1;
+      const liquidation = index === decisions.length - 1 && position === 1;
       const closingFee = liquidation ? equity * rate : 0;
       if (liquidation) fills++;
       equity -= closingFee;
@@ -82,6 +86,33 @@ const QuantClock = (() => {
       violations: rows.filter(row => row.lookAhead).length };
   }
 
+  function backtest(bars, { kind, bps, first = 2, last = bars.length - 2 }) {
+    checkBars(bars);
+    checkRange(bars, bps, first, last);
+    if (typeof kind !== 'string' || !Object.hasOwn(kinds, kind)) throw Error('回测参数超出范围。');
+    const decisions = Array.from({ length: last - first + 1 }, (_, index) => {
+      const fill = first + index;
+      const source = kind === 'hold' ? null : kind === 'clean' ? fill - 1 : fill + 1;
+      const signal = source === null ? null : bars[source] / bars[source - 1] - 1;
+      return { source, signal, position: source === null || signal > 0 ? 1 : 0 };
+    });
+    return settle(bars, kind, bps, first, decisions);
+  }
+
+  function replay(bars, { bps, first, decisions }) {
+    checkBars(bars);
+    if (!Array.isArray(decisions) || !decisions.length) throw Error('未提供仓位序列。');
+    checkRange(bars, bps, first, first + decisions.length - 1);
+    for (const [index, action] of decisions.entries()) {
+      if (!action || ![0, 1].includes(action.position) ||
+          (action.source === null ? action.signal !== null : !Number.isInteger(action.source) || action.source < 0 ||
+            action.source > first + index - 1 || !Number.isFinite(action.signal))) {
+        throw Error('仓位或信号时点无效。');
+      }
+    }
+    return settle(bars, 'replay', bps, first, decisions);
+  }
+
   function run(input = DEFAULT) {
     const config = configuration(input);
     const bars = market(config.seed);
@@ -90,6 +121,6 @@ const QuantClock = (() => {
     return { config, bars, range, results };
   }
 
-  return { kinds, windows, DEFAULT, maxBps, day, configuration, market, bounds, backtest, run };
+  return { kinds, windows, DEFAULT, maxBps, day, configuration, market, bounds, backtest, replay, run };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = QuantClock;
