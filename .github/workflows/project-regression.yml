@@ -22,5 +22,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - name: Run the three project suites
-        run: node --test test/*.test.js showcase/music-ai/plan.test.cjs showcase/quant-clock/engine.test.cjs
+      - name: Run project suites
+        run: node --test test/*.test.js showcase/music-ai/plan.test.cjs showcase/quant-clock/engine.test.cjs showcase/quant-lab/study.test.cjs
+      - name: Verify a fresh research receipt
+        run: |
+          node showcase/quant-lab/cli.cjs run --seed=42 --out="$RUNNER_TEMP/quant-study-run.json"
+          node showcase/quant-lab/cli.cjs verify "$RUNNER_TEMP/quant-study-run.json"
