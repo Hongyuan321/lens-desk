@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f3ea">
+  <title>时序验算 · 微型量化实验室</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="engine.js"></script>
+  <script defer src="audit.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="mast shell">
+    <a href="./" class="brand"><span class="mark" aria-hidden="true">↗</span> 时序验算</a>
+    <span class="label" id="runtime">规则复核</span>
+  </header>
+  <main class="shell">
+    <div class="intro">
+      <h1>这条收益曲线，<br>提前看到了什么？</h1>
+      <p>用同一份合成行情、同一条持仓规则，比较信号读取时点如何改变回测结论。</p>
+    </div>
+    <section class="panel experiment" aria-labelledby="experiment-heading">
+      <div class="title-row">
+        <h2 id="experiment-heading">实验参数</h2>
+        <button id="export" type="button">导出实验 JSON</button>
+      </div>
+      <form id="parameters" class="controls">
+        <label>行情种子
+          <input id="seed" type="number" min="1" max="4294967295" step="1" required value="42">
+        </label>
+        <label>单边成交费 <output id="cost-label" for="cost">25 基点</output>
+          <input id="cost" type="range" min="0" max="150" step="1" value="25">
+        </label>
+        <label>回测区间
+          <select id="window">
+            <option value="all">全样本 · 150 期</option>
+            <option value="trend">趋势段 · 50 期</option>
+            <option value="reversal">反转段 · 50 期</option>
+            <option value="chop">震荡段 · 50 期</option>
+          </select>
+        </label>
+        <button class="primary" type="submit">运行对照</button>
+      </form>
+      <p id="status" class="message" role="status"></p>
+    </section>
+    <div class="workspace">
+      <section class="panel chart-panel" aria-labelledby="chart-heading">
+        <div class="title-row">
+          <h2 id="chart-heading">净值轨迹（初值 100）</h2>
+          <span class="subtle" id="active-config"></span>
+        </div>
+        <div id="metrics" class="metrics"></div>
+        <canvas id="chart" aria-label="三条累计净值曲线。下方指标和单期证据提供数值。" role="img"></canvas>
+        <label class="scrubber"><span id="cursor-label">查看单期</span>
+          <input id="cursor" type="range" min="0" max="149" value="0">
+        </label>
+      </section>
+      <section class="panel trace" aria-labelledby="trace-heading">
+        <div class="title-row">
+          <h2 id="trace-heading">单期证据</h2>
+          <span id="probe-day" class="label"></span>
+        </div>
+        <div class="timeline" id="probe"></div>
+        <p id="period" class="subtle"></p>
+      </section>
+      <section class="panel review" aria-labelledby="review-heading">
+        <div class="title-row">
+          <h2 id="review-heading">研究复核</h2>
+          <span id="review-source" class="subtle"></span>
+        </div>
+        <form id="audit-form">
+          <label for="question">你最想追问哪一处？</label>
+          <input id="question" value="信号有没有读到未来价格？请核查数据时点。" maxlength="180" required>
+          <button id="audit-button" class="primary" type="submit">选择并执行复核</button>
+          <div class="examples">
+            <span class="subtle">手动复核</span>
+            <button type="button" data-check="clock">信息时点</button>
+            <button type="button" data-check="costs">交易摩擦</button>
+            <button type="button" data-check="windows">分段表现</button>
+          </div>
+        </form>
+        <div id="audit-result" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+  <footer class="shell mast bottom"><span>课程项目 · 吴宏远</span><span>合成行情 · 多仓或空仓</span></footer>
+</body>
+</html>
