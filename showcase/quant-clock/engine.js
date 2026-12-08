@@ -3,11 +3,12 @@ const QuantClock = (() => {
   const kinds = { clean: '按时钟交易', leak: '错位对照', hold: '买入持有' };
   const windows = { all: '全样本', trend: '趋势段', reversal: '反转段', chop: '震荡段' };
   const DEFAULT = { seed: 42, bps: 25, window: 'all' };
+  const maxBps = 150;
   const day = index => 'D' + String(index + 1).padStart(3, '0');
 
   function configuration({ seed, bps, window } = DEFAULT) {
     if (!Number.isInteger(seed) || seed < 1 || seed > 0xffffffff) throw Error('种子须为 1 至 4294967295 的整数。');
-    if (!Number.isInteger(bps) || bps < 0 || bps > 150) throw Error('单边费用须为 0 至 150 基点的整数。');
+    if (!Number.isInteger(bps) || bps < 0 || bps > maxBps) throw Error(`单边费用须为 0 至 ${maxBps} 基点的整数。`);
     if (typeof window !== 'string' || !Object.hasOwn(windows, window)) throw Error('样本区间无效。');
     return { seed, bps, window };
   }
@@ -39,7 +40,7 @@ const QuantClock = (() => {
     if (!Array.isArray(bars) || bars.length < 4 || Array.from(bars).some(price => !Number.isFinite(price) || price <= 0)) {
       throw Error('价格序列须包含至少四个正数。');
     }
-    if (typeof kind !== 'string' || !Object.hasOwn(kinds, kind) || !Number.isInteger(bps) || bps < 0 || bps > 150 ||
+    if (typeof kind !== 'string' || !Object.hasOwn(kinds, kind) || !Number.isInteger(bps) || bps < 0 || bps > maxBps ||
         !Number.isInteger(first) || !Number.isInteger(last) || first < 2 || last < first || last >= bars.length - 1) {
       throw Error('回测参数超出范围。');
     }
@@ -89,6 +90,6 @@ const QuantClock = (() => {
     return { config, bars, range, results };
   }
 
-  return { kinds, windows, DEFAULT, day, configuration, market, bounds, backtest, run };
+  return { kinds, windows, DEFAULT, maxBps, day, configuration, market, bounds, backtest, run };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = QuantClock;

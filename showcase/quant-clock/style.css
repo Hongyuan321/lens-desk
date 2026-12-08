@@ -63,6 +63,10 @@ th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); }
 th { background: #eef1e6; }
 .result { margin-top: 15px; border-top: 1px solid var(--line); padding-top: 12px; }
 .result p { margin: 4px 0 9px; }
+.cost-ranges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0 7px; }
+.cost-ranges div { border: 1px solid #d9ddcf; border-radius: 7px; padding: 8px 10px; background: #f1f4e8; }
+.cost-ranges dt { color: var(--muted); font-size: .82rem; }
+.cost-ranges dd { margin: 2px 0 0; color: var(--green); font-weight: 700; }
 .bottom { margin-top: 22px; border-top: 1px solid var(--line); border-bottom: 0; color: var(--muted); font-size: .82rem; }
 @media (max-width: 780px) {
   .shell { width: min(560px, calc(100% - 26px)); }

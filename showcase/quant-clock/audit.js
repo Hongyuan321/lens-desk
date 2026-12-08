@@ -29,6 +29,37 @@ const QuantAudit = (() => {
     return explicitTopic(question)?.check || 'clock';
   }
 
+  function ranges(rows, qualifies) {
+    const bands = [];
+    for (const row of rows) {
+      if (!qualifies(row)) continue;
+      const bps = row[0];
+      const last = bands.at(-1);
+      if (last && last.toBps + 1 === bps) last.toBps = bps;
+      else bands.push({ fromBps: bps, toBps: bps });
+    }
+    return bands;
+  }
+
+  function costStress(run) {
+    const sweep = Array.from({ length: Engine.maxBps + 1 }, (_, bps) => {
+      const clean = Engine.backtest(run.bars, { kind: 'clean', bps, ...run.range });
+      const hold = Engine.backtest(run.bars, { kind: 'hold', bps, ...run.range });
+      return [bps, clean.net, hold.net, clean.fees];
+    });
+    const threshold = 1e-12; // Treat float rounding near zero as a tie.
+    const positive = ranges(sweep, row => row[1] > threshold);
+    const beatsHold = ranges(sweep, row => row[1] - row[2] > threshold);
+    const boundaries = [...positive, ...beatsHold].flatMap(({ fromBps, toBps }) =>
+      [fromBps - 1, fromBps, toBps, toBps + 1]);
+    const levels = [...new Set([0, 25, 75, Engine.maxBps, run.config.bps, ...boundaries])]
+      .filter(bps => bps >= 0 && bps <= Engine.maxBps).sort((a, b) => a - b);
+    return {
+      rows: levels.map(bps => sweep[bps]),
+      costRanges: { maxBps: Engine.maxBps, positive, beatsHold }
+    };
+  }
+
   function execute(check, run) {
     const { config, results } = run;
     if (check === 'clock') {
@@ -44,15 +75,10 @@ const QuantAudit = (() => {
       };
     }
     if (check === 'costs') {
-      const levels = [...new Set([0, 25, 75, 150, config.bps])].sort((a, b) => a - b);
       return {
         title: checks.costs, summary: '保持信号与区间固定，改变单边成交费后重算现金与净值。',
         columns: ['单边费用（基点）', '按时钟交易', '买入持有', '策略累计费用'],
-        rows: levels.map(bps => {
-          const clean = Engine.backtest(run.bars, { kind: 'clean', bps, ...run.range });
-          const hold = Engine.backtest(run.bars, { kind: 'hold', bps, ...run.range });
-          return [bps, clean.net, hold.net, clean.fees];
-        }),
+        ...costStress(run),
         formats: ['count', 'percent', 'percent', 'percent']
       };
     }

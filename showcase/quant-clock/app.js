@@ -138,6 +138,18 @@
     if (value.clue && value.modelChoice !== value.check) {
       box.append(element('p', `原话「${value.clue.phrase}」将模型选择的「${Audit.checks[value.modelChoice]}」校正为「${report.title}」。`, 'subtle'));
     }
+    if (report.costRanges) {
+      const { maxBps, positive, beatsHold } = report.costRanges;
+      const ranges = element('dl', undefined, 'cost-ranges');
+      for (const [label, bands] of [['策略净收益为正', positive], ['策略跑赢买入持有', beatsHold]]) {
+        const band = element('div');
+        const text = bands.map(({ fromBps, toBps }) =>
+          fromBps === toBps ? String(fromBps) : `${fromBps}–${toBps}`).join('、');
+        band.append(element('dt', label), element('dd', text ? text + ' 基点' : '扫描范围内未出现'));
+        ranges.append(band);
+      }
+      box.append(ranges, element('p', `逐个重算 0–${maxBps} 的整数单边基点，表格列出区间边缘与常用费率。`, 'subtle'));
+    }
     const scroller = element('div', undefined, 'table-scroll');
     const table = element('table');
     const headings = table.createTHead().insertRow();

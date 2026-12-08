@@ -61,10 +61,37 @@ test('the cost audit reruns the same fills and windows use independent ledgers',
   const run = Engine.run();
   const costs = Audit.execute('costs', run);
   assert.equal(costs.rows[0][0], 0);
-  assert.equal(costs.rows[1][1], run.results.clean.net);
+  assert.equal(costs.rows.find(row => row[0] === run.config.bps)[1], run.results.clean.net);
   assert(costs.rows.every((row, index, rows) => index === 0 || row[1] < rows[index - 1][1]));
   assert.equal(Audit.execute('windows', run).rows.length, 3);
   assert.equal(Audit.execute('clock', run).evidence.source, 3);
+});
+
+test('cost breakpoints agree with independent reruns on both sides of the boundary', () => {
+  const run = Engine.run();
+  const { costRanges, rows } = Audit.execute('costs', run);
+  for (const [kind, baseline] of [['positive', () => 0],
+    ['beatsHold', bps => Engine.backtest(run.bars, { kind: 'hold', bps, ...run.range }).net]]) {
+    assert.equal(costRanges[kind].length, 1);
+    const [{ fromBps, toBps }] = costRanges[kind];
+    assert.equal(fromBps, 0);
+    const net = bps => Engine.backtest(run.bars, { kind: 'clean', bps, ...run.range }).net;
+    assert(net(toBps) > baseline(toBps));
+    assert(net(toBps + 1) <= baseline(toBps + 1));
+    assert(rows.some(row => row[0] === toBps));
+    assert(rows.some(row => row[0] === toBps + 1));
+  }
+});
+
+test('an exact tie is excluded and the scan can report no positive interval', () => {
+  const config = Engine.DEFAULT;
+  const range = { first: 2, last: 2 };
+  const allInvested = Audit.execute('costs', { config, range, bars: [100, 110, 100, 120] });
+  assert.deepEqual(allInvested.costRanges.beatsHold, []);
+  assert.deepEqual(allInvested.costRanges.positive, [{ fromBps: 0, toBps: 150 }]);
+  const allCash = Audit.execute('costs', { config, range, bars: [110, 100, 90, 80] });
+  assert.deepEqual(allCash.costRanges.positive, []);
+  assert.deepEqual(allCash.costRanges.beatsHold, [{ fromBps: 0, toBps: 150 }]);
 });
 
 test('invalid configuration, window bounds, prices and tool IDs stop cleanly', () => {
