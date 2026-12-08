@@ -10,7 +10,7 @@
 
 **量化实验** · [时序验算](showcase/quant-clock/) · [在线回测](https://hongyuan321.github.io/lens-desk/showcase/quant-clock/)
 
-**同学互评** · [原稿与三份项目复测稿](docs/peer-review/)
+**同学互评** · [原稿与三份项目复测稿](docs/peer-review/) · [映务台 Codex 技术复测](docs/peer-review/ai-retests/)
 
 ## 运行
 
