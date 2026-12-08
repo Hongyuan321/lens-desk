@@ -6,6 +6,8 @@
 
 **在线工作台**：[GitHub Pages](https://hongyuan321.github.io/lens-desk/) · **评审入口**：[综合项目报告](docs/综合项目报告.md) · [测试工具使用报告](docs/测试工具使用报告.md)
 
+**独立实践** · [听序 AI 音乐编排台](showcase/music-ai/) · [在线试听](https://hongyuan321.github.io/lens-desk/showcase/music-ai/)
+
 ## 运行
 
 在线工作台支持借出、归还、缺件复核和规则建议。要在本机运行工作台或使用本地模型，请安装 Node.js 22 或以上版本，然后在项目目录运行以下命令。无需安装第三方 Node 包。

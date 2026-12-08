@@ -1,0 +1,477 @@
+{
+  "sample": "四条预设验收意图；期望标签是人工可复核的实验定义",
+  "labelsPerMode": 12,
+  "rulesHits": 6,
+  "modelHits": 10,
+  "rows": [
+    {
+      "brief": "读论文，想让声音从耳边慢慢退到背景，只留钢琴。",
+      "fixed": {
+        "0": "still"
+      },
+      "expected": {
+        "mood": "focus",
+        "arc": "fall",
+        "texture": "keys"
+      },
+      "baseline": {
+        "intent": {
+          "mood": "warm",
+          "arc": "steady",
+          "texture": "keys"
+        },
+        "order": [
+          "still",
+          "pages",
+          "dawn",
+          "sun"
+        ],
+        "hits": 1
+      },
+      "actual": {
+        "mode": "model",
+        "model": "qwen2.5:0.5b",
+        "requestId": "a0273faa-4120-41d9-8231-c3651466972d",
+        "elapsedMs": 1054,
+        "steps": [
+          {
+            "stage": "意图解析",
+            "output": {
+              "mood": "energy",
+              "arc": "fall",
+              "texture": "keys"
+            },
+            "applied": {
+              "mood": "focus",
+              "arc": "fall",
+              "texture": "keys"
+            },
+            "cues": [
+              {
+                "field": "mood",
+                "phrase": "读论文",
+                "value": "focus"
+              },
+              {
+                "field": "texture",
+                "phrase": "钢琴",
+                "value": "keys"
+              }
+            ],
+            "tokens": 15
+          },
+          {
+            "stage": "候选选择",
+            "output": {
+              "choice": "B"
+            },
+            "tokens": 6
+          }
+        ],
+        "intent": {
+          "mood": "focus",
+          "arc": "fall",
+          "texture": "keys"
+        },
+        "options": [
+          {
+            "id": "A",
+            "label": "意图匹配",
+            "order": [
+              "still",
+              "work",
+              "pages",
+              "dawn"
+            ],
+            "energyCost": 4.2,
+            "tempoCost": 56,
+            "moodMatches": 2,
+            "textureMatches": 2
+          },
+          {
+            "id": "B",
+            "label": "转场平顺",
+            "order": [
+              "still",
+              "pages",
+              "dawn",
+              "moss"
+            ],
+            "energyCost": 5.2,
+            "tempoCost": 22,
+            "moodMatches": 1,
+            "textureMatches": 2
+          },
+          {
+            "id": "C",
+            "label": "能量走势",
+            "order": [
+              "still",
+              "work",
+              "dawn",
+              "pages"
+            ],
+            "energyCost": 4.2,
+            "tempoCost": 48,
+            "moodMatches": 2,
+            "textureMatches": 2
+          }
+        ],
+        "choice": "B",
+        "order": [
+          "still",
+          "pages",
+          "dawn",
+          "moss"
+        ],
+        "hits": 3,
+        "fixedKept": true
+      }
+    },
+    {
+      "brief": "阴雨天，我想从发呆走到出门。后半段要有步子和鼓点，前段留白多一点。",
+      "fixed": {
+        "0": "still"
+      },
+      "expected": {
+        "mood": "energy",
+        "arc": "rise",
+        "texture": "pulse"
+      },
+      "baseline": {
+        "intent": {
+          "mood": "warm",
+          "arc": "steady",
+          "texture": "pulse"
+        },
+        "order": [
+          "still",
+          "dawn",
+          "work",
+          "sun"
+        ],
+        "hits": 1
+      },
+      "actual": {
+        "mode": "model",
+        "model": "qwen2.5:0.5b",
+        "requestId": "0701e601-e5cf-4b84-91dc-186f685127f8",
+        "elapsedMs": 1111,
+        "steps": [
+          {
+            "stage": "意图解析",
+            "output": {
+              "mood": "energy",
+              "arc": "rise",
+              "texture": "keys"
+            },
+            "applied": {
+              "mood": "energy",
+              "arc": "rise",
+              "texture": "pulse"
+            },
+            "cues": [
+              {
+                "field": "texture",
+                "phrase": "鼓点",
+                "value": "pulse"
+              }
+            ],
+            "tokens": 15
+          },
+          {
+            "stage": "候选选择",
+            "output": {
+              "choice": "B"
+            },
+            "tokens": 6
+          }
+        ],
+        "intent": {
+          "mood": "energy",
+          "arc": "rise",
+          "texture": "pulse"
+        },
+        "options": [
+          {
+            "id": "A",
+            "label": "意图匹配",
+            "order": [
+              "still",
+              "work",
+              "run",
+              "street"
+            ],
+            "energyCost": 4.1,
+            "tempoCost": 70,
+            "moodMatches": 2,
+            "textureMatches": 3
+          },
+          {
+            "id": "B",
+            "label": "转场平顺",
+            "order": [
+              "still",
+              "pages",
+              "dawn",
+              "moss"
+            ],
+            "energyCost": 8.5,
+            "tempoCost": 22,
+            "moodMatches": 0,
+            "textureMatches": 0
+          },
+          {
+            "id": "C",
+            "label": "能量走势",
+            "order": [
+              "still",
+              "work",
+              "street",
+              "run"
+            ],
+            "energyCost": 3.5,
+            "tempoCost": 58,
+            "moodMatches": 2,
+            "textureMatches": 3
+          }
+        ],
+        "choice": "B",
+        "order": [
+          "still",
+          "pages",
+          "dawn",
+          "moss"
+        ],
+        "hits": 3,
+        "fixedKept": true
+      }
+    },
+    {
+      "brief": "泡一杯茶，等朋友来，想一直有一点暖意。",
+      "fixed": {
+        "0": "still"
+      },
+      "expected": {
+        "mood": "warm",
+        "arc": "steady",
+        "texture": "mixed"
+      },
+      "baseline": {
+        "intent": {
+          "mood": "warm",
+          "arc": "steady",
+          "texture": "mixed"
+        },
+        "order": [
+          "still",
+          "dawn",
+          "moss",
+          "sun"
+        ],
+        "hits": 3
+      },
+      "actual": {
+        "mode": "model",
+        "model": "qwen2.5:0.5b",
+        "requestId": "b54b6094-352c-4c9e-a1c4-f009f6924afe",
+        "elapsedMs": 964,
+        "steps": [
+          {
+            "stage": "意图解析",
+            "output": {
+              "mood": "energy",
+              "arc": "rise",
+              "texture": "keys"
+            },
+            "applied": {
+              "mood": "energy",
+              "arc": "rise",
+              "texture": "mixed"
+            },
+            "cues": [],
+            "tokens": 15
+          },
+          {
+            "stage": "候选选择",
+            "output": {
+              "choice": "B"
+            },
+            "tokens": 6
+          }
+        ],
+        "intent": {
+          "mood": "energy",
+          "arc": "rise",
+          "texture": "mixed"
+        },
+        "options": [
+          {
+            "id": "A",
+            "label": "意图匹配",
+            "order": [
+              "still",
+              "sun",
+              "street",
+              "run"
+            ],
+            "energyCost": 3.5,
+            "tempoCost": 58,
+            "moodMatches": 2,
+            "textureMatches": 4
+          },
+          {
+            "id": "B",
+            "label": "转场平顺",
+            "order": [
+              "still",
+              "pages",
+              "dawn",
+              "moss"
+            ],
+            "energyCost": 8.5,
+            "tempoCost": 22,
+            "moodMatches": 0,
+            "textureMatches": 4
+          },
+          {
+            "id": "C",
+            "label": "能量走势",
+            "order": [
+              "still",
+              "moss",
+              "street",
+              "run"
+            ],
+            "energyCost": 3.5,
+            "tempoCost": 58,
+            "moodMatches": 2,
+            "textureMatches": 4
+          }
+        ],
+        "choice": "B",
+        "order": [
+          "still",
+          "pages",
+          "dawn",
+          "moss"
+        ],
+        "hits": 1,
+        "fixedKept": true
+      }
+    },
+    {
+      "brief": "灯关了，脑袋还在转。陪我慢慢沉下去。",
+      "fixed": {
+        "0": "still"
+      },
+      "expected": {
+        "mood": "dream",
+        "arc": "fall",
+        "texture": "mixed"
+      },
+      "baseline": {
+        "intent": {
+          "mood": "warm",
+          "arc": "steady",
+          "texture": "mixed"
+        },
+        "order": [
+          "still",
+          "dawn",
+          "moss",
+          "sun"
+        ],
+        "hits": 1
+      },
+      "actual": {
+        "mode": "model",
+        "model": "qwen2.5:0.5b",
+        "requestId": "7ebe846a-ae94-4feb-8c4d-b9789c53c38a",
+        "elapsedMs": 1057,
+        "steps": [
+          {
+            "stage": "意图解析",
+            "output": {
+              "mood": "dream",
+              "arc": "fall",
+              "texture": "keys"
+            },
+            "applied": {
+              "mood": "dream",
+              "arc": "fall",
+              "texture": "mixed"
+            },
+            "cues": [],
+            "tokens": 15
+          },
+          {
+            "stage": "候选选择",
+            "output": {
+              "choice": "B"
+            },
+            "tokens": 7
+          }
+        ],
+        "intent": {
+          "mood": "dream",
+          "arc": "fall",
+          "texture": "mixed"
+        },
+        "options": [
+          {
+            "id": "A",
+            "label": "意图匹配",
+            "order": [
+              "still",
+              "moss",
+              "pages",
+              "dawn"
+            ],
+            "energyCost": 4.5,
+            "tempoCost": 44,
+            "moodMatches": 2,
+            "textureMatches": 4
+          },
+          {
+            "id": "B",
+            "label": "转场平顺",
+            "order": [
+              "still",
+              "pages",
+              "dawn",
+              "moss"
+            ],
+            "energyCost": 4.9,
+            "tempoCost": 22,
+            "moodMatches": 2,
+            "textureMatches": 4
+          },
+          {
+            "id": "C",
+            "label": "能量走势",
+            "order": [
+              "still",
+              "moss",
+              "dawn",
+              "pages"
+            ],
+            "energyCost": 4.5,
+            "tempoCost": 36,
+            "moodMatches": 2,
+            "textureMatches": 4
+          }
+        ],
+        "choice": "B",
+        "order": [
+          "still",
+          "pages",
+          "dawn",
+          "moss"
+        ],
+        "hits": 3,
+        "fixedKept": true
+      }
+    }
+  ]
+}

@@ -69,17 +69,18 @@ const MusicPlan = (() => {
     expand([]);
     const score = (plan, weights) => plan.energyCost*weights[0] + plan.tempoCost*weights[1] - plan.moodMatches*weights[2] - plan.textureMatches*weights[3];
     const variants = [
-      { id:'A', label:'意图匹配', weights:[1.9,.020,1.6,1.5] },
-      { id:'B', label:'转场平顺', weights:[1.2,.075,1.2,1.2] },
-      { id:'C', label:'能量走势', weights:[4,.014,1.0,1.0] }
+      { id:'B', label:'转场平顺', metric:'tempoCost', weights:[1.2,.075,1.2,1.2] },
+      { id:'C', label:'能量走势', metric:'energyCost', weights:[4,.014,1.0,1.0] },
+      { id:'A', label:'意图匹配', weights:[1.9,.020,1.6,1.5] }
     ];
     const chosen = [];
-    for (const {id,label,weights} of variants) {
-      const sorted = [...plans].sort((x,y)=>score(x,weights)-score(y,weights) || x.order.join().localeCompare(y.order.join()));
+    for (const {id,label,metric,weights} of variants) {
+      const sorted = [...plans].sort((x,y)=> (metric ? x[metric]-y[metric] : 0) ||
+        score(x,weights)-score(y,weights) || x.order.join().localeCompare(y.order.join()));
       const plan = sorted.find(x=>chosen.every(y=>x.order.join()!==y.order.join()));
       if (plan) chosen.push({ id, label, ...plan, energyCost:Number(plan.energyCost.toFixed(2)) });
     }
-    return chosen;
+    return chosen.sort((x,y) => x.id.localeCompare(y.id));
   }
 
   function briefPlan(brief, fixed = {}) {

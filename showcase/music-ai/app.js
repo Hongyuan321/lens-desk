@@ -190,7 +190,8 @@
       const source = result.mode === 'model' ? `本地模型 ${result.model} · ${result.steps.length} 个阶段 · ${(result.elapsedMs / 1000).toFixed(1)} 秒` : '本地规则';
       const summary = intentText(result.intent);
       $('mode').textContent = result.mode === 'model' ? '本地模型已参与' : '规则编排';
-      $('interpretation').textContent = [source, summary, result.fallback].filter(Boolean).join(' · ');
+      const cues = result.mode === 'model' && result.steps[0].cues?.map(cue => cue.phrase).join('、');
+      $('interpretation').textContent = [source, summary, cues && '原话线索 ' + cues, result.fallback].filter(Boolean).join(' · ');
       for (const key of Object.keys(tags)) $(key).value = result.intent[key];
       $('correction').hidden = false;
       record(result.mode === 'model' ? '模型建议' : '规则建议', data.order, result.order,
@@ -265,8 +266,14 @@
   function fade(clip, seconds) {
     if (!clip) return;
     const now = context.currentTime;
-    clip.gain.gain.cancelAndHoldAtTime(now);
-    clip.gain.gain.linearRampToValueAtTime(0, now + seconds);
+    const level = clip.gain.gain;
+    if (typeof level.cancelAndHoldAtTime === 'function') level.cancelAndHoldAtTime(now);
+    else {
+      const currentLevel = level.value;
+      level.cancelScheduledValues(now);
+      level.setValueAtTime(currentLevel, now);
+    }
+    level.linearRampToValueAtTime(0, now + seconds);
     clip.node.stop(now + seconds);
   }
 
