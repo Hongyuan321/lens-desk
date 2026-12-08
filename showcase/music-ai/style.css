@@ -53,6 +53,11 @@ progress { flex: 1; min-width: 0; height: 7px; border-radius: 8px; }
 .transport { flex-wrap: wrap; gap: 8px; }
 .volume { margin-left: auto; color: var(--muted); display: flex; gap: 6px; align-items: center; }
 .volume input { width: 68px; }
+.live-feedback { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-top: 1px solid var(--border); padding-top: 12px; margin-top: 15px; }
+.live-feedback span { font-size: .86rem; color: var(--muted); margin-right: 2px; }
+.live-feedback button { color: var(--accent); }
+#live-status { margin-bottom: 0; }
+.energy-change { color: var(--accent) !important; }
 .helper { margin: 9px 0 12px; font-size: .86rem; }
 #correction { padding: 8px 10px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 7px; }
 summary { cursor: pointer; color: var(--accent); font-size: .88rem; }

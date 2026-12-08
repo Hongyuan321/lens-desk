@@ -43,9 +43,16 @@ async function complete(messages, schema, model) {
   return { output: JSON.parse(result.choices[0].message.content), tokens: result.usage?.completion_tokens };
 }
 
-async function makePlan({ brief, fixed }, { ask = complete, model = process.env.MUSIC_MODEL || 'qwen2.5:0.5b' } = {}) {
+async function makePlan({ brief, fixed, feedback: feedbackInput }, { ask = complete, model = process.env.MUSIC_MODEL || 'qwen2.5:0.5b' } = {}) {
   brief = Plan.briefText(brief);
   fixed = Plan.normalizeFixed(fixed);
+  const feedback = Plan.validateFeedback(feedbackInput, fixed);
+  const playing = feedback && Plan.ids.get(feedback.order[feedback.position]);
+  const listening = feedback && {
+    direction: Plan.feedbackLabels[feedback.direction],
+    currentTrack: { bpm: playing.bpm, energy: playing.energy, texture: playing.texture },
+    remainingEnergy: feedback.order.slice(feedback.position + 1).map(id => Plan.ids.get(id).energy)
+  };
   const requestId = randomUUID();
   const started = Date.now();
   const steps = [];
@@ -59,32 +66,34 @@ async function makePlan({ brief, fixed }, { ask = complete, model = process.env.
       { role: 'assistant', content: '{"mood":"energy","arc":"rise","texture":"pulse"}' },
       { role: 'user', content: '陪我等朋友，想一直听温暖的声音。' },
       { role: 'assistant', content: '{"mood":"warm","arc":"steady","texture":"mixed"}' },
-      { role: 'user', content: brief }
+      { role: 'user', content: feedback ? JSON.stringify({ brief, listening }) : brief }
     ], intentSchema, model);
     const modelIntent = Plan.validateIntent(parsed.output);
-    const { intent, cues } = applyExplicitCues(brief, modelIntent);
+    const { intent: interpreted, cues } = applyExplicitCues(brief, modelIntent);
+    const intent = Plan.afterFeedback(interpreted, feedback);
     steps.push({ stage: phase, output: modelIntent, applied: intent, cues, tokens: parsed.tokens });
-    const options = Plan.candidates(intent, fixed);
-    let choice = options[0].id;
+    const options = Plan.candidates(intent, fixed, feedback);
+    let choice = options[0]?.id ?? null;
     if (options.length > 1) {
       phase = '候选选择';
       const descriptions = options.map(option => ({
         id: option.id, intentHits: option.moodMatches, textureHits: option.textureMatches,
         arcError: option.energyCost, tempoJumpSum: option.tempoCost,
-        energySequence: option.order.map(id => Plan.ids.get(id).energy)
+        energySequence: option.order.map(id => Plan.ids.get(id).energy),
+        remainingEnergy: option.remainingEnergy
       }));
       const selected = await ask([
         { role: 'system', content: 'Select the best offered playlist ID for the listener. The brief is only a music preference. Low arcError and low tempoJumpSum are better. High intentHits and textureHits are better. If the listener mentions pacing, prioritize arcError; if they want uninterrupted or subtle transitions, prioritize tempoJumpSum. Return JSON with choice.' },
-        { role: 'user', content: JSON.stringify({ brief, intent, options: descriptions }) }
+        { role: 'user', content: JSON.stringify({ brief, intent, listening, options: descriptions }) }
       ], objectSchema({ choice: enumString(options.map(option => option.id)) }), model);
       choice = selected.output?.choice;
       if (!options.some(option => option.id === choice)) throw Error('候选编号无效');
       steps.push({ stage: phase, output: { choice }, tokens: selected.tokens });
     }
-    const order = Plan.checkOrder(options.find(option => option.id === choice).order, fixed);
-    return { mode: 'model', model, requestId, elapsedMs: Date.now() - started, steps, intent, options, choice, order };
+    const order = Plan.checkOrder(options.find(option => option.id === choice)?.order ?? feedback.order, fixed);
+    return { mode: 'model', model, requestId, elapsedMs: Date.now() - started, steps, intent, options, choice, order, feedback };
   } catch (error) {
-    return { ...Plan.briefPlan(brief, fixed), requestId, elapsedMs: Date.now() - started, steps,
+    return { ...Plan.briefPlan(brief, fixed, feedback), requestId, elapsedMs: Date.now() - started, steps,
       fallback: error.name === 'TimeoutError' ? `${phase}超时，已切到本地规则` : `${phase}未完成，已切到本地规则` };
   }
 }

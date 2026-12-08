@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   const $ = id => document.getElementById(id);
-  const { ids, tags, checkOrder } = MusicPlan;
+  const { ids, tags, checkOrder, feedbackLabels } = MusicPlan;
   const storage = 'lens-desk:music-ai:v1';
   const local = location.origin === 'http://127.0.0.1:4177';
   const names = order => order.map(id => ids.get(id).name).join(' → ');
@@ -21,7 +21,8 @@
 
   let proposal = null;
   let selection = null;
-  let context, master, analyser, current = null, timer;
+  let context, master, playbackGain, analyser, current = null, timer;
+  let audition = null;
   let index = -1;
   let generation = 0;
   let loading = false;
@@ -70,7 +71,8 @@
       section.append(item('strong', event.kind), item('small', new Date(event.at).toLocaleString('zh-CN')));
       if (event.reason) section.append(item('p', event.reason));
       if (event.details) section.append(item('p', event.details));
-      section.append(item('small', '原队列 · ' + names(event.before)), item('small', '新队列 · ' + names(event.after)));
+      const resultLabel = event.kind.includes('建议') ? '候选队列' : '操作后队列';
+      section.append(item('small', '原队列 · ' + names(event.before)), item('small', resultLabel + ' · ' + names(event.after)));
       return section;
     }));
     if (!data.events.length) $('events').append(item('p', '生成编排或修改队列后，记录会出现在这里。', 'helper'));
@@ -78,6 +80,7 @@
 
   function edit(kind, next, locks, details, sourceRequestId) {
     const reason = MusicPlan.reasonText($('reason').value);
+    cancelAudition();
     const before = data.order;
     const beforeLocks = { ...data.locks };
     data.order = [...next];
@@ -137,52 +140,83 @@
     }));
   }
 
+  function checkCandidate(order) {
+    if (proposal.feedback && proposal.feedback.order.some((id, position) => data.order[position] !== id)) {
+      throw Error('队列已有改动，请重新生成反馈方案。');
+    }
+    return checkOrder(order, fixed());
+  }
+
+  function chosenOption() {
+    return proposal?.options.find(option => option.id === selection);
+  }
+
   function showOptions() {
     $('options').replaceChildren();
     $('apply').disabled = true;
+    $('preview').hidden = !proposal?.feedback;
+    $('preview').disabled = true;
     if (!proposal) return;
+    if (proposal.feedback && !proposal.options.length) {
+      $('options').append(item('p', '现有曲库和锁定条件下，找不到能向这个方向调整的队列。', 'helper'));
+    }
     for (const option of proposal.options) {
       const row = item('label', undefined, 'option');
       const input = item('input');
       input.type = 'radio';
       input.name = 'candidate';
       input.checked = option.id === selection;
-      try { checkOrder(option.order, fixed()); }
+      try { checkCandidate(option.order); }
       catch { input.disabled = true; }
-      input.addEventListener('change', () => { selection = option.id; $('apply').disabled = false; });
-      if (input.checked && !input.disabled) $('apply').disabled = false;
+      input.addEventListener('change', () => {
+        cancelAudition();
+        selection = option.id;
+        $('apply').disabled = false;
+        $('preview').disabled = false;
+      });
+      if (input.checked && !input.disabled) {
+        $('apply').disabled = false;
+        $('preview').disabled = false;
+      }
       const text = item('span');
       text.append(item('strong', option.label + (option.id === proposal.choice ? ' · 推荐' : '')),
         item('small', names(option.order)),
         item('small', `相邻节拍差合计 ${option.tempoCost} BPM · 能量偏差 ${option.energyCost} · 情绪匹配 ${option.moodMatches}/4`));
+      if (option.remainingEnergy) {
+        const { before, after } = option.remainingEnergy;
+        text.append(item('small', `后续平均能量 ${before.toFixed(1)} → ${after.toFixed(1)} / 5`, 'energy-change'));
+      }
       if (input.disabled) text.append(item('small', '队列已前进或锁定已变更，请重新生成。'));
       row.append(input, text);
       $('options').append(row);
     }
   }
 
-  $('generate').addEventListener('click', async () => {
+  async function requestPlan(feedback = null) {
     const focusButton = $('generate');
+    if (focusButton.disabled) return;
     try {
-      const brief = MusicPlan.briefText($('brief').value);
+      const brief = MusicPlan.briefText($('brief').value.trim() || (feedback ? '延续正在播放的氛围。' : ''));
       const constraints = fixed();
       focusButton.disabled = true;
       focusButton.textContent = '编排中…';
+      cancelAudition();
+      showDeck();
       announce();
       let result;
       if (local) {
         try {
           const response = await fetch('/api/plan', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ brief, fixed: constraints }), signal: AbortSignal.timeout(26000)
+            body: JSON.stringify({ brief, fixed: constraints, feedback }), signal: AbortSignal.timeout(26000)
           });
           if (!response.ok) throw Error('请求未完成');
           result = await response.json();
         } catch {
-          result = { ...MusicPlan.briefPlan(brief, constraints), fallback: '本地服务暂时不可用' };
+          result = { ...MusicPlan.briefPlan(brief, constraints, feedback), fallback: '本地服务暂时不可用' };
         }
       } else {
-        result = MusicPlan.briefPlan(brief, constraints);
+        result = MusicPlan.briefPlan(brief, constraints, feedback);
       }
       checkOrder(result.order, constraints);
       proposal = { ...result, brief, constraints, requestId: result.requestId || crypto.randomUUID?.() || String(Date.now()) };
@@ -191,19 +225,27 @@
       const summary = intentText(result.intent);
       $('mode').textContent = result.mode === 'model' ? '本地模型已参与' : '规则编排';
       const cues = result.mode === 'model' && result.steps[0].cues?.map(cue => cue.phrase).join('、');
-      $('interpretation').textContent = [source, summary, cues && '原话线索 ' + cues, result.fallback].filter(Boolean).join(' · ');
+      const feedbackText = feedback && `从「${ids.get(feedback.order[feedback.position]).name}」提出 · ${feedbackLabels[feedback.direction]}`;
+      $('interpretation').textContent = [feedbackText, source, summary, cues && '原话线索 ' + cues, result.fallback].filter(Boolean).join(' · ');
       for (const key of Object.keys(tags)) $(key).value = result.intent[key];
-      $('correction').hidden = false;
-      record(result.mode === 'model' ? '模型建议' : '规则建议', data.order, result.order,
-        { details: brief + ' · ' + source + ' · ' + summary, proposal });
+      $('correction').hidden = Boolean(feedback);
+      const kind = feedback ? '播放反馈建议' : result.mode === 'model' ? '模型建议' : '规则建议';
+      record(kind, feedback?.order || data.order, result.order,
+        { details: [feedbackText, brief, source, summary].filter(Boolean).join(' · '), proposal });
       showOptions();
     } catch (error) {
       announce(error.message);
     } finally {
       focusButton.textContent = '生成编排';
       focusButton.disabled = false;
+      showDeck();
     }
-  });
+  }
+
+  $('generate').addEventListener('click', () => requestPlan());
+  for (const direction of Object.keys(feedbackLabels)) {
+    $(direction).addEventListener('click', () => requestPlan({ direction, position: index, order: [...data.order] }));
+  }
 
   $('correct').addEventListener('click', manually(() => {
     const reason = MusicPlan.reasonText($('reason').value);
@@ -233,13 +275,14 @@
   }));
 
   $('apply').addEventListener('click', manually(() => {
-    const option = proposal.options.find(entry => entry.id === selection);
-    const order = checkOrder(option.order, fixed());
+    const option = chosenOption();
+    const order = checkCandidate(option.order);
     if (order.every((id, position) => id === data.order[position])) {
       announce('所选方案与当前队列一致。');
       return;
     }
-    edit('应用方案', order, data.locks, option.label + (selection === proposal.choice ? ' · 接受推荐' : ' · 改选候选'), proposal.requestId);
+    const details = option.label + (selection === proposal.choice ? ' · 接受推荐' : ' · 改选候选');
+    edit(proposal.feedback ? '应用播放反馈' : '应用方案', order, data.locks, details, proposal.requestId);
   }));
 
   $('export').addEventListener('click', () => {
@@ -261,7 +304,60 @@
     $('play').disabled = index >= 0;
     $('skip').disabled = loading || !current || index >= 3;
     $('stop').disabled = index < 0;
+    const canAdjust = current && !loading && index < 3 && !$('generate').disabled;
+    for (const direction of Object.keys(feedbackLabels)) $(direction).disabled = !canAdjust;
+    $('live-status').textContent = $('generate').disabled ? '正在计算后续编排…' :
+      canAdjust ? '先试听候选，再决定是否替换队列。' : '播放前 3 首时，可以调整接下来的能量。';
   }
+
+  function cancelAudition(stopAudio = true) {
+    if (!audition) return;
+    const previous = audition;
+    audition = null;
+    if (previous.node) {
+      if (stopAudio) previous.node.stop();
+      playbackGain.gain.setTargetAtTime(1, context.currentTime, .065);
+    }
+    $('preview').textContent = '试听改动';
+    $('preview-status').hidden = true;
+  }
+
+  $('preview').addEventListener('click', async () => {
+    if (audition) { cancelAudition(); return; }
+    const pending = {};
+    audition = pending;
+    const option = chosenOption();
+    const proposalId = proposal.requestId;
+    try {
+      const order = checkCandidate(option.order);
+      const changed = order.findIndex((id, position) => id !== data.order[position]);
+      const track = ids.get(order[changed]);
+      await context.resume();
+      const buffer = await MusicAudio.buffer(track);
+      if (audition !== pending) return;
+      checkCandidate(order);
+      const node = context.createBufferSource();
+      const gain = context.createGain();
+      const now = context.currentTime;
+      const duration = Math.min(buffer.duration, 3);
+      node.buffer = buffer;
+      node.connect(gain).connect(master);
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(.9, now + .12);
+      gain.gain.setValueAtTime(.9, now + duration - .24);
+      gain.gain.linearRampToValueAtTime(0, now + duration);
+      playbackGain.gain.setTargetAtTime(.16, now, .055);
+      pending.node = node;
+      node.onended = () => { if (audition === pending) cancelAudition(false); };
+      node.start(now, 0, duration);
+      $('preview').textContent = '停止试听';
+      $('preview-status').textContent = `试听第 ${changed + 1} 首 · ${track.name}。原队列继续计时。`;
+      $('preview-status').hidden = false;
+      record('试听候选', data.order, data.order, { details: track.name, sourceRequestId: proposalId, choice: option.id });
+    } catch (error) {
+      if (audition === pending) { cancelAudition(); announce(error.message); }
+    }
+  });
 
   function fade(clip, seconds) {
     if (!clip) return;
@@ -278,6 +374,7 @@
   }
 
   async function play(position) {
+    cancelAudition();
     clearTimeout(timer);
     const revision = ++generation;
     index = position;
@@ -292,7 +389,7 @@
       const node = context.createBufferSource();
       const gain = context.createGain();
       node.buffer = buffer;
-      node.connect(gain).connect(master);
+      node.connect(gain).connect(playbackGain);
       const started = context.currentTime;
       gain.gain.setValueAtTime(0, started);
       gain.gain.linearRampToValueAtTime(1, started + .48);
@@ -322,6 +419,7 @@
   }
 
   function stop() {
+    cancelAudition();
     ++generation;
     clearTimeout(timer);
     sources.forEach(clip => fade(clip, .12));
@@ -338,10 +436,11 @@
       if (!context) {
         context = new AudioContext();
         master = context.createGain();
+        playbackGain = context.createGain();
         analyser = context.createAnalyser();
         analyser.fftSize = 512;
         master.gain.value = Number($('volume').value) / 100;
-        master.connect(analyser).connect(context.destination);
+        playbackGain.connect(master).connect(analyser).connect(context.destination);
       }
       await context.resume();
       if (index < 0) play(0);
@@ -357,7 +456,7 @@
     const width = $('spectrum').width;
     const height = $('spectrum').height;
     draw.clearRect(0, 0, width, height);
-    if (analyser && current && !reduceMotion) analyser.getByteFrequencyData(bands);
+    if (analyser && (current || audition?.node) && !reduceMotion) analyser.getByteFrequencyData(bands);
     else bands.fill(0);
     for (let column = 0; column < 43; column++) {
       const bin = Math.floor(column * column / 16);

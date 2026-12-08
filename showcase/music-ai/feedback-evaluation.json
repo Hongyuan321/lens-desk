@@ -1,0 +1,183 @@
+{
+  "run": "Chromium 自动验收 · 测试操作与样例曲目",
+  "nextTrack": "苔痕电台",
+  "exportedAt": "2026-12-08T14:36:52.262Z",
+  "order": [
+    "still",
+    "moss",
+    "work",
+    "sun"
+  ],
+  "locks": {},
+  "events": [
+    {
+      "kind": "应用播放反馈",
+      "at": "2026-12-08T14:36:52.211Z",
+      "before": [
+        "still",
+        "pages",
+        "work",
+        "sun"
+      ],
+      "after": [
+        "still",
+        "moss",
+        "work",
+        "sun"
+      ],
+      "reason": "浏览器验收操作 · 保留开场，为后半段增添一点律动。",
+      "details": "转场平顺 · 接受推荐",
+      "sourceRequestId": "e5f485b3-75f9-4a1f-a3b2-b6739a1f345d",
+      "beforeLocks": {},
+      "afterLocks": {}
+    },
+    {
+      "kind": "试听候选",
+      "at": "2026-12-08T14:36:52.171Z",
+      "before": [
+        "still",
+        "pages",
+        "work",
+        "sun"
+      ],
+      "after": [
+        "still",
+        "pages",
+        "work",
+        "sun"
+      ],
+      "details": "苔痕电台",
+      "sourceRequestId": "e5f485b3-75f9-4a1f-a3b2-b6739a1f345d",
+      "choice": "B"
+    },
+    {
+      "kind": "播放反馈建议",
+      "at": "2026-12-08T14:36:52.063Z",
+      "before": [
+        "still",
+        "pages",
+        "work",
+        "sun"
+      ],
+      "after": [
+        "still",
+        "moss",
+        "work",
+        "sun"
+      ],
+      "details": "从「微光窗台」提出 · 更有劲 · 写作前十分钟先安静铺底，逐渐快起来，但别盖过思绪。 · 本地模型 qwen2.5:0.5b · 2 个阶段 · 2.3 秒 · 提振 · 渐强 · 不限",
+      "proposal": {
+        "mode": "model",
+        "model": "qwen2.5:0.5b",
+        "requestId": "e5f485b3-75f9-4a1f-a3b2-b6739a1f345d",
+        "elapsedMs": 2311,
+        "steps": [
+          {
+            "stage": "意图解析",
+            "output": {
+              "mood": "energy",
+              "arc": "rise",
+              "texture": "ambient"
+            },
+            "applied": {
+              "mood": "energy",
+              "arc": "rise",
+              "texture": "mixed"
+            },
+            "cues": [],
+            "tokens": 15
+          },
+          {
+            "stage": "候选选择",
+            "output": {
+              "choice": "B"
+            },
+            "tokens": 7
+          }
+        ],
+        "intent": {
+          "mood": "energy",
+          "arc": "rise",
+          "texture": "mixed"
+        },
+        "options": [
+          {
+            "id": "A",
+            "label": "意图匹配",
+            "order": [
+              "still",
+              "sun",
+              "street",
+              "run"
+            ],
+            "energyCost": 3.5,
+            "tempoCost": 58,
+            "moodMatches": 2,
+            "textureMatches": 4,
+            "remainingEnergy": {
+              "before": 2.6666666666666665,
+              "after": 4
+            }
+          },
+          {
+            "id": "B",
+            "label": "转场平顺",
+            "order": [
+              "still",
+              "moss",
+              "work",
+              "sun"
+            ],
+            "energyCost": 6.5,
+            "tempoCost": 34,
+            "moodMatches": 0,
+            "textureMatches": 4,
+            "remainingEnergy": {
+              "before": 2.6666666666666665,
+              "after": 3
+            }
+          },
+          {
+            "id": "C",
+            "label": "能量走势",
+            "order": [
+              "still",
+              "moss",
+              "street",
+              "run"
+            ],
+            "energyCost": 3.5,
+            "tempoCost": 58,
+            "moodMatches": 2,
+            "textureMatches": 4,
+            "remainingEnergy": {
+              "before": 2.6666666666666665,
+              "after": 4
+            }
+          }
+        ],
+        "choice": "B",
+        "order": [
+          "still",
+          "moss",
+          "work",
+          "sun"
+        ],
+        "feedback": {
+          "direction": "lift",
+          "position": 0,
+          "order": [
+            "still",
+            "pages",
+            "work",
+            "sun"
+          ]
+        },
+        "brief": "写作前十分钟先安静铺底，逐渐快起来，但别盖过思绪。",
+        "constraints": {
+          "0": "still"
+        }
+      }
+    }
+  ]
+}

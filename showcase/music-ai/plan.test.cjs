@@ -81,3 +81,49 @@ test('empty briefs and missing edit reasons are rejected', () => {
   assert.throws(() => Plan.reasonText(' '), /人工修改理由/);
   assert.equal(Plan.reasonText('  今晚放轻一点  '), '今晚放轻一点');
 });
+
+test('live feedback preserves the started prefix and locked slots and moves the remaining energy', () => {
+  const order = ['still', 'pages', 'work', 'sun'];
+  const fixed = { 3: 'sun' };
+  for (const direction of ['calm', 'lift']) {
+    const feedback = { direction, position: 1, order };
+    const plan = Plan.briefPlan('想听点背景音乐。', fixed, feedback);
+    assert(plan.options.length > 0);
+    assert.equal(plan.intent.arc, direction === 'calm' ? 'fall' : 'rise');
+    for (const option of plan.options) {
+      assert.deepEqual(option.order.slice(0, 2), order.slice(0, 2));
+      assert.equal(option.order[3], 'sun');
+      const { before, after } = option.remainingEnergy;
+      assert(direction === 'calm' ? after < before : after > before);
+    }
+  }
+});
+
+test('infeasible feedback offers no change and rejects mismatched snapshots', () => {
+  const order = ['still', 'pages', 'work', 'run'];
+  const feedback = { direction: 'lift', position: 2, order };
+  const plan = Plan.briefPlan('还想提一点速度。', {}, feedback);
+  assert.deepEqual(plan.options, []);
+  assert.deepEqual(plan.order, order);
+  assert.equal(plan.choice, null);
+  assert.throws(() => Plan.briefPlan('再快一些。', { 3: 'sun' }, feedback), /已固定/);
+  assert.throws(() => Plan.briefPlan('再快一些。', {}, { ...feedback, position: 3 }), /前 3 首/);
+});
+
+test('model receives listening context and can select only directionally valid candidates', async () => {
+  const feedback = { direction: 'calm', position: 1, order: ['street', 'run', 'work', 'sun'] };
+  const plan = await makePlan({ brief: '写材料时的背景音乐。', fixed: {}, feedback }, {
+    ask: async (messages, schema) => {
+      const input = JSON.parse(messages.at(-1).content);
+      assert.equal(input.listening.direction, '更安静');
+      assert.equal(input.listening.currentTrack.bpm, 124);
+      if (schema.required.includes('mood')) return { output: { mood: 'focus', arc: 'steady', texture: 'mixed' } };
+      assert(input.options.every(option => option.remainingEnergy.after < option.remainingEnergy.before));
+      return { output: { choice: schema.properties.choice.enum.at(-1) } };
+    }
+  });
+  assert.equal(plan.mode, 'model');
+  assert.equal(plan.steps.length, 2);
+  assert.equal(plan.intent.arc, 'fall');
+  assert.deepEqual(plan.order.slice(0, 2), feedback.order.slice(0, 2));
+});

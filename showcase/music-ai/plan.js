@@ -16,6 +16,7 @@ const MusicPlan = (() => {
     arc:{ steady:'平稳', rise:'渐强', fall:'渐缓' },
     texture:{ mixed:'不限', ambient:'氛围', keys:'键盘', pulse:'律动' }
   };
+  const feedbackLabels = { calm: '更安静', lift: '更有劲' };
 
   function briefText(value) {
     if (typeof value !== 'string' || !value.trim() || value.trim().length > 160) throw Error('请输入 1 至 160 字的播放意图');
@@ -47,9 +48,33 @@ const MusicPlan = (() => {
     return order;
   }
 
-  function candidates(intent, constraints = {}) {
+  function validateFeedback(value, fixed) {
+    if (value == null) return null;
+    const { direction, position, order } = value;
+    if (typeof direction !== 'string' || !Object.hasOwn(feedbackLabels, direction) ||
+        !Number.isInteger(position) || position < 0 || position > 2) {
+      throw Error('请在前 3 首曲目播放时调整后续队列');
+    }
+    return { direction, position, order: [...checkOrder(order, fixed)] };
+  }
+
+  function afterFeedback(intent, feedback) {
+    return feedback ? { ...intent, arc: feedback.direction === 'calm' ? 'fall' : 'rise' } : intent;
+  }
+
+  function remainingEnergy(order, position) {
+    const remaining = order.slice(position + 1);
+    return remaining.reduce((sum, id) => sum + ids.get(id).energy, 0) / remaining.length;
+  }
+
+  function candidates(intent, constraints = {}, feedbackInput) {
     validateIntent(intent);
     const fixed = normalizeFixed(constraints);
+    const feedback = validateFeedback(feedbackInput, fixed);
+    const startingEnergy = feedback && remainingEnergy(feedback.order, feedback.position);
+    if (feedback) {
+      for (let position = 0; position <= feedback.position; position++) fixed[position] = feedback.order[position];
+    }
     const base = { focus:2, dream:1.7, energy:4.2, warm:2.7 }[intent.mood];
     const arcTargets = { steady:[base,base,base,base], rise:[base-1.2,base-.4,base+.5,base+1.3], fall:[base+1.3,base+.5,base-.4,base-1.2] };
     const target = arcTargets[intent.arc].map(x => Math.min(5,Math.max(1,x)));
@@ -60,11 +85,15 @@ const MusicPlan = (() => {
         for (const item of tracks) if (!order.includes(item) && (fixed[slot] ? item.id === fixed[slot] : !Object.values(fixed).includes(item.id))) expand([...order,item]);
         return;
       }
+      const queue = order.map(track => track.id);
+      const finalEnergy = feedback && remainingEnergy(queue, feedback.position);
+      if (feedback && (feedback.direction === 'calm' ? finalEnergy >= startingEnergy : finalEnergy <= startingEnergy)) return;
       const energyCost = order.reduce((sum,t,i) => sum + Math.abs(t.energy-target[i]),0);
       const tempoCost = order.slice(1).reduce((sum,t,i) => sum + Math.abs(t.bpm-order[i].bpm),0);
       const moodMatches = order.filter(t=>t.mood===intent.mood).length;
       const textureMatches = intent.texture === 'mixed' ? 4 : order.filter(t=>t.texture===intent.texture).length;
-      plans.push({order:order.map(t=>t.id), energyCost, tempoCost, moodMatches, textureMatches});
+      plans.push({ order: queue, energyCost, tempoCost, moodMatches, textureMatches,
+        ...(feedback && { remainingEnergy: { before: startingEnergy, after: finalEnergy } }) });
     }
     expand([]);
     const score = (plan, weights) => plan.energyCost*weights[0] + plan.tempoCost*weights[1] - plan.moodMatches*weights[2] - plan.textureMatches*weights[3];
@@ -83,16 +112,19 @@ const MusicPlan = (() => {
     return chosen.sort((x,y) => x.id.localeCompare(y.id));
   }
 
-  function briefPlan(brief, fixed = {}) {
-    const intent = parseRules(brief);
-    const options = candidates(intent,fixed);
-    return { mode:'rules', intent, options, choice:options[0].id, order:options[0].order };
+  function briefPlan(brief, fixed = {}, feedbackInput) {
+    const feedback = validateFeedback(feedbackInput, fixed);
+    const intent = afterFeedback(parseRules(brief), feedback);
+    const options = candidates(intent, fixed, feedback);
+    return { mode: 'rules', intent, options, choice: options[0]?.id ?? null,
+      order: options[0]?.order ?? feedback.order, feedback };
   }
 
   function reasonText(value) {
     if (typeof value !== 'string' || !value.trim() || value.trim().length > 100) throw Error('请填写 1 至 100 字的人工修改理由');
     return value.trim();
   }
-  return { tracks, ids, tags, briefText, normalizeFixed, validateIntent, candidates, checkOrder, briefPlan, reasonText };
+  return { tracks, ids, tags, feedbackLabels, briefText, normalizeFixed, validateIntent, validateFeedback,
+    afterFeedback, candidates, checkOrder, briefPlan, reasonText };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = MusicPlan;

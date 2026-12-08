@@ -41,6 +41,12 @@
           <button id="stop" type="button" disabled>停止</button>
           <label class="volume">音量 <input id="volume" type="range" min="0" max="100" value="65"></label>
         </div>
+        <div class="live-feedback" aria-label="调整后续曲目">
+          <span>调整后续</span>
+          <button id="calm" type="button" disabled>更安静</button>
+          <button id="lift" type="button" disabled>更有劲</button>
+        </div>
+        <p id="live-status" class="helper" role="status">播放前 3 首时，可以调整接下来的能量。</p>
       </section>
       <section class="panel intent" aria-labelledby="intent-heading">
         <h2 id="intent-heading">编排意图</h2>
@@ -58,7 +64,11 @@
           <button id="correct" type="button">按我的理解重新排序</button>
         </details>
         <div id="options" class="options"></div>
-        <button id="apply" type="button" disabled>应用所选方案</button>
+        <div class="transport">
+          <button id="apply" type="button" disabled>应用所选方案</button>
+          <button id="preview" type="button" disabled hidden>试听改动</button>
+        </div>
+        <p id="preview-status" class="helper" role="status" hidden></p>
       </section>
       <section class="panel queue" aria-labelledby="queue-heading">
         <h2 id="queue-heading">播放队列</h2>
