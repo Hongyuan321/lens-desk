@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151b26">
+  <title>砺算 · 开源量化研究台</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="../quant-clock/engine.js"></script>
+  <script defer src="study.js"></script>
+  <script defer src="receipt.js"></script>
+  <script defer src="audit.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="wrap top">
+    <a class="brand" href="./"><b aria-hidden="true">砺</b><span>砺算</span></a>
+    <nav aria-label="研究导航"><a href="#folds">分折</a><a href="#audit">复核</a><a href="#notebook">笔记</a></nav>
+    <span id="runtime" class="badge"></span>
+  </header>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">把选策略这一步<br>也放进回测</h1>
+      <p>每折先用当时已结算的行情选参数，再把选择锁进下一段。用同一段合成价格对照走步、买入持有和事后优选。</p>
+    </section>
+    <section class="panel" aria-labelledby="setup-title">
+      <div class="row"><h2 id="setup-title">实验参数</h2><span id="active-config" class="muted"></span></div>
+      <form id="config" class="config">
+        <label>行情种子<input id="seed" type="number" min="1" max="4294967295" value="42" required></label>
+        <label>单边费率（基点）<input id="bps" type="number" min="0" max="150" value="25" required></label>
+        <label>训练期数<input id="train" type="number" min="32" max="70" value="42" required></label>
+        <label>测试期数<input id="test" type="number" min="12" max="24" value="18" required></label>
+        <label>候选范围<select id="family"></select></label>
+        <button type="submit" class="primary">运行实验</button>
+      </form>
+      <p id="status" role="status" class="status"></p>
+    </section>
+    <div class="analysis-grid">
+      <section class="panel equity" aria-labelledby="equity-title">
+        <div class="row"><h2 id="equity-title">同区间净值</h2><span class="muted">初值 100</span></div>
+        <div id="metrics" class="metrics"></div>
+        <canvas id="chart" role="img" aria-label="走步、买入持有、事后固定优选的净值曲线"></canvas>
+        <p id="scope" class="muted"></p>
+      </section>
+      <section id="folds" class="panel folds" aria-labelledby="folds-title">
+        <div class="row"><h2 id="folds-title">选参账本</h2><span id="trial-count" class="badge"></span></div>
+        <div id="fold-tabs" class="shortcuts" aria-label="样本外测试折"></div>
+        <dl id="fold-details" class="facts"></dl>
+        <div id="ranking" class="table-scroll"></div>
+      </section>
+    </div>
+    <section id="audit" class="panel split-panel" aria-labelledby="audit-title">
+      <div class="row"><h2 id="audit-title">研究复核</h2><span id="audit-mode" class="muted" role="status"></span></div>
+      <form id="ask-form">
+        <label for="question">你的问题</label>
+        <div class="ask-row">
+          <input id="question" maxlength="180" required value="每折训练最后一次结算，会比测试首日决策早吗？">
+          <button id="ask" type="submit" class="primary">选择并执行检查</button>
+        </div>
+      </form>
+      <div id="audit-buttons" class="shortcuts" aria-label="指定复核工具"></div>
+      <div id="audit-result" class="result" aria-live="polite"></div>
+    </section>
+    <section id="notebook" class="panel split-panel" aria-labelledby="notebook-title">
+      <div class="row"><h2 id="notebook-title">研究笔记与复现</h2><span id="receipt-status" class="muted" role="status"></span></div>
+      <div class="notebook-grid">
+        <form id="note-form">
+          <label for="note">你的实验判断</label>
+          <textarea id="note" rows="3" maxlength="240" required placeholder="例如，保持测试窗口不动，下一轮减少候选并比较选择稳定性。"></textarea>
+          <button class="primary" type="submit">保存判断</button>
+          <p id="note-status" class="muted" role="status"></p>
+        </form>
+        <div>
+          <p id="hash" class="hash"></p>
+          <p class="muted">导出的实验包含净值、选参、成交开销和本次参数对应的研究笔记。复跑核对计算结果与 SHA-256。</p>
+          <div class="shortcuts">
+            <button type="button" id="export">导出实验 JSON</button>
+            <button type="button" id="verify-file">复跑实验文件</button>
+            <input id="receipt-file" type="file" accept=".json,application/json" hidden>
+            <a class="text-link" href="https://github.com/Hongyuan321/lens-desk/tree/main/showcase/quant-lab">源码与 CLI</a>
+          </div>
+        </div>
+      </div>
+      <ul id="notes" class="notes" aria-label="已保存研究笔记"></ul>
+    </section>
+  </main>
+  <footer class="wrap bottom"><span>吴宏远 · 开源量化实践</span><span>合成价格 · 单资产 · 多仓或现金</span></footer>
+</body>
+</html>

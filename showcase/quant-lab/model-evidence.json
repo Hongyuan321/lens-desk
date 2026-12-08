@@ -1,0 +1,177 @@
+{
+  "transport": "llama-completion CLI",
+  "rows": [
+    {
+      "expected": "temporal",
+      "requestId": "66491c49-0084-42ba-8d45-b80957440782",
+      "mode": "model",
+      "model": "本机 Qwen GGUF · llama-completion",
+      "raw": "temporal",
+      "explicit": "temporal",
+      "question": "复核每折训练结算跟首次决定的时间边界。",
+      "check": "temporal",
+      "elapsedMs": 1590,
+      "sha256": "ea1ecf06735c4e3e91506c0d186b170d24ff1e240464200704c285e4c547f3bc",
+      "report": {
+        "id": "T01",
+        "title": "时间边界核查",
+        "summary": "走步测试的逐期仓位越界数为 0。下表核查每折选参时最晚可见的训练结算日。",
+        "columns": [
+          "折",
+          "训练最后结算",
+          "测试首日决策",
+          "测试首次成交",
+          "复核"
+        ],
+        "rows": [
+          [
+            1,
+            "D056",
+            "D057",
+            "D058",
+            "通过"
+          ],
+          [
+            2,
+            "D074",
+            "D075",
+            "D076",
+            "通过"
+          ],
+          [
+            3,
+            "D092",
+            "D093",
+            "D094",
+            "通过"
+          ],
+          [
+            4,
+            "D110",
+            "D111",
+            "D112",
+            "通过"
+          ],
+          [
+            5,
+            "D128",
+            "D129",
+            "D130",
+            "通过"
+          ]
+        ],
+        "formats": [
+          "text",
+          "text",
+          "text",
+          "text",
+          "text"
+        ]
+      }
+    },
+    {
+      "expected": "selection",
+      "requestId": "5f1d41a2-d098-415d-9dd3-f2af81e2bfa8",
+      "mode": "model",
+      "model": "本机 Qwen GGUF · llama-completion",
+      "raw": "selection",
+      "explicit": "selection",
+      "question": "如果多试几个候选再选最好，会高估多少？",
+      "check": "selection",
+      "elapsedMs": 1374,
+      "sha256": "ea1ecf06735c4e3e91506c0d186b170d24ff1e240464200704c285e4c547f3bc",
+      "report": {
+        "id": "S01",
+        "title": "选择偏差对照",
+        "summary": "每折仅按训练结果选参，共尝试 50 次。事后对照查看了整个测试区间，展示这项信息差。",
+        "columns": [
+          "方案",
+          "候选选择",
+          "同一区间净收益",
+          "最大回撤"
+        ],
+        "rows": [
+          [
+            "走步",
+            "M8 → M1 → R12 → R12 → R12",
+            0.02036026194445273,
+            0.06390794061576532
+          ],
+          [
+            "事后优选参考",
+            "R12",
+            0.011674041748806596,
+            0.0985073877119913
+          ],
+          [
+            "买入持有",
+            "固定基准",
+            0.02265656716021991,
+            0.07747606353643488
+          ]
+        ],
+        "formats": [
+          "text",
+          "text",
+          "percent",
+          "percent"
+        ]
+      }
+    },
+    {
+      "expected": "friction",
+      "requestId": "151944ce-158f-4004-950c-c95ec31488c9",
+      "mode": "model",
+      "model": "本机 Qwen GGUF · llama-completion",
+      "raw": "friction",
+      "explicit": null,
+      "question": "每次变化都被扣一点，优势究竟剩多少？",
+      "check": "friction",
+      "elapsedMs": 1397,
+      "sha256": "ea1ecf06735c4e3e91506c0d186b170d24ff1e240464200704c285e4c547f3bc",
+      "report": {
+        "id": "C01",
+        "title": "固定计划费用复跑",
+        "summary": "冻结原走步计划的每一笔仓位，使用同一起点和终点改变单边费率。",
+        "columns": [
+          "费率（基点）",
+          "冻结计划净收益",
+          "买入持有净收益",
+          "计划成交次数"
+        ],
+        "rows": [
+          [
+            0,
+            0.08345595220770807,
+            0.027782665241223414,
+            24
+          ],
+          [
+            25,
+            0.02036026194445273,
+            0.02265656716021991,
+            24
+          ],
+          [
+            75,
+            -0.09502457214497673,
+            0.012480690076341894,
+            24
+          ],
+          [
+            150,
+            -0.2441188436263817,
+            -0.002595147524527164,
+            24
+          ]
+        ],
+        "formats": [
+          "text",
+          "percent",
+          "percent",
+          "text"
+        ]
+      }
+    }
+  ]
+}
