@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151814">
+  <title>听序 · AI 音乐编排台</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="plan.js"></script>
+  <script defer src="audio.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="top wrap">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true">≋</span> 听序</a>
+    <span id="mode" class="mode"></span>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <h1>AI 音乐编排台</h1>
+      <p>说说接下来要做什么，听一段按你意图展开的音乐。你决定哪首保留、哪首先播。</p>
+    </div>
+    <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+    <div class="studio">
+      <section class="deck panel" aria-labelledby="deck-heading">
+        <h2 id="deck-heading">播放台</h2>
+        <div class="cover" id="cover">
+          <canvas id="spectrum" width="680" height="204" aria-hidden="true"></canvas>
+          <div class="cover-caption">
+            <span id="state">待播放</span>
+            <strong id="now">微光窗台</strong>
+            <span id="now-meta"></span>
+          </div>
+        </div>
+        <div class="timeline">
+          <span id="elapsed">0:00</span><progress id="progress" value="0" max="1" aria-label="当前曲目进度"></progress><span id="duration">0:00</span>
+        </div>
+        <div class="transport">
+          <button class="primary" id="play" type="button">开始播放</button>
+          <button id="skip" type="button" disabled>下一首</button>
+          <button id="stop" type="button" disabled>停止</button>
+          <label class="volume">音量 <input id="volume" type="range" min="0" max="100" value="65"></label>
+        </div>
+      </section>
+      <section class="panel intent" aria-labelledby="intent-heading">
+        <h2 id="intent-heading">编排意图</h2>
+        <label for="brief">你想怎么听？</label>
+        <textarea id="brief" rows="3" maxlength="160" placeholder="例如，读完最后几页，声音慢慢退到背景。">写作前十分钟先安静铺底，逐渐快起来，但别盖过思绪。</textarea>
+        <button class="primary" id="generate" type="button">生成编排</button>
+        <p class="helper" id="interpretation">可选择候选并应用到队列。正在播放、已播过和锁定的曲目会保留位置。</p>
+        <details id="correction" hidden>
+          <summary>纠正编排理解</summary>
+          <div class="intent-fields">
+            <label>情绪 <select id="mood"></select></label>
+            <label>走势 <select id="arc"></select></label>
+            <label>音色 <select id="texture"></select></label>
+          </div>
+          <button id="correct" type="button">按我的理解重新排序</button>
+        </details>
+        <div id="options" class="options"></div>
+        <button id="apply" type="button" disabled>应用所选方案</button>
+      </section>
+      <section class="panel queue" aria-labelledby="queue-heading">
+        <h2 id="queue-heading">播放队列</h2>
+        <label for="reason">修改理由</label>
+        <input id="reason" maxlength="100" placeholder="例如，把鼓点留到写完提纲以后。">
+        <p class="helper">移动、锁定或应用方案前，请写下你的判断。</p>
+        <ol id="queue" class="tracks"></ol>
+      </section>
+      <section class="panel audit" aria-labelledby="audit-heading">
+        <div class="title-row">
+          <h2 id="audit-heading">编排记录</h2>
+          <button id="export" type="button" disabled>导出 JSON</button>
+        </div>
+        <div id="events" class="events"></div>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap bottom"><span>课程项目 · 吴宏远</span><span>8 首原创合成片段</span></footer>
+</body>
+</html>
