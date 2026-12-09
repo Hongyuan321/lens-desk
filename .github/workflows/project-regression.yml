@@ -33,3 +33,7 @@ jobs:
           node showcase/quant-lab/cli.cjs clock --out="$RUNNER_TEMP/data-clock.json"
           node showcase/quant-lab/cli.cjs clock --input="$RUNNER_TEMP/data-clock.json" --out="$RUNNER_TEMP/data-clock-replay.json"
           cmp "$RUNNER_TEMP/data-clock.json" "$RUNNER_TEMP/data-clock-replay.json"
+      - name: Recompute the paired delay experiment
+        run: |
+          node showcase/quant-lab/cli.cjs clock-matrix --out="$RUNNER_TEMP/data-clock-matrix.json"
+          cmp showcase/quant-lab/data-clock-matrix-evidence.json "$RUNNER_TEMP/data-clock-matrix.json"

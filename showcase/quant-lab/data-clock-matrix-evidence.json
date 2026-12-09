@@ -1,0 +1,529 @@
+{
+  "format": "quant-lab-data-clock-matrix",
+  "version": 1,
+  "from": 1,
+  "count": 16,
+  "bps": 25,
+  "sample": "seeded-open-only",
+  "cases": [
+    {
+      "delay": 0,
+      "rows": [
+        {
+          "seed": 1,
+          "market": -0.01740952398071005,
+          "checked": -0.01740952398071005,
+          "delta": 0,
+          "marketFills": 36,
+          "checkedFills": 36,
+          "switches": 0,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 2,
+          "market": -0.0011931800076326882,
+          "checked": -0.0011931800076326882,
+          "delta": 0,
+          "marketFills": 30,
+          "checkedFills": 30,
+          "switches": 0,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 3,
+          "market": -0.11103990060173985,
+          "checked": -0.11103990060173985,
+          "delta": 0,
+          "marketFills": 28,
+          "checkedFills": 28,
+          "switches": 0,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 4,
+          "market": -0.12587458408907903,
+          "checked": -0.12587458408907903,
+          "delta": 0,
+          "marketFills": 40,
+          "checkedFills": 40,
+          "switches": 0,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 5,
+          "market": -0.07601793277495494,
+          "checked": -0.07601793277495494,
+          "delta": 0,
+          "marketFills": 38,
+          "checkedFills": 38,
+          "switches": 0,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 6,
+          "market": 0.08263869913278366,
+          "checked": 0.08263869913278366,
+          "delta": 0,
+          "marketFills": 38,
+          "checkedFills": 38,
+          "switches": 0,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 7,
+          "market": 0.007138000998013316,
+          "checked": 0.007138000998013316,
+          "delta": 0,
+          "marketFills": 32,
+          "checkedFills": 32,
+          "switches": 0,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 8,
+          "market": 0.3613435464281871,
+          "checked": 0.3613435464281871,
+          "delta": 0,
+          "marketFills": 54,
+          "checkedFills": 54,
+          "switches": 0,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 9,
+          "market": -0.10071029296824496,
+          "checked": -0.10071029296824496,
+          "delta": 0,
+          "marketFills": 30,
+          "checkedFills": 30,
+          "switches": 0,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 10,
+          "market": -0.0705538900368432,
+          "checked": -0.0705538900368432,
+          "delta": 0,
+          "marketFills": 40,
+          "checkedFills": 40,
+          "switches": 0,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 11,
+          "market": 0.02200909106925497,
+          "checked": 0.02200909106925497,
+          "delta": 0,
+          "marketFills": 30,
+          "checkedFills": 30,
+          "switches": 0,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 12,
+          "market": 0.11452680480027033,
+          "checked": 0.11452680480027033,
+          "delta": 0,
+          "marketFills": 40,
+          "checkedFills": 40,
+          "switches": 0,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 13,
+          "market": -0.018816062459479865,
+          "checked": -0.018816062459479865,
+          "delta": 0,
+          "marketFills": 46,
+          "checkedFills": 46,
+          "switches": 0,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 14,
+          "market": -0.04939582871268344,
+          "checked": -0.04939582871268344,
+          "delta": 0,
+          "marketFills": 24,
+          "checkedFills": 24,
+          "switches": 0,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 15,
+          "market": 0.0332447295913052,
+          "checked": 0.0332447295913052,
+          "delta": 0,
+          "marketFills": 42,
+          "checkedFills": 42,
+          "switches": 0,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 16,
+          "market": -0.10087056702569608,
+          "checked": -0.10087056702569608,
+          "delta": 0,
+          "marketFills": 20,
+          "checkedFills": 20,
+          "switches": 0,
+          "skippedFolds": 0
+        }
+      ],
+      "summary": {
+        "higher": 0,
+        "tied": 16,
+        "lower": 0,
+        "medianPairedDifference": 0,
+        "withWinnerChanges": 0,
+        "withSkippedFolds": 0
+      }
+    },
+    {
+      "delay": 1,
+      "rows": [
+        {
+          "seed": 1,
+          "market": -0.01740952398071005,
+          "checked": -0.0967948434765099,
+          "delta": -0.07938531949579986,
+          "marketFills": 36,
+          "checkedFills": 42,
+          "switches": 1,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 2,
+          "market": -0.0011931800076326882,
+          "checked": -0.03271701842432462,
+          "delta": -0.03152383841669193,
+          "marketFills": 30,
+          "checkedFills": 38,
+          "switches": 1,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 3,
+          "market": -0.11103990060173985,
+          "checked": -0.170926452426863,
+          "delta": -0.05988655182512315,
+          "marketFills": 28,
+          "checkedFills": 42,
+          "switches": 2,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 4,
+          "market": -0.12587458408907903,
+          "checked": -0.1320320053700148,
+          "delta": -0.006157421280935771,
+          "marketFills": 40,
+          "checkedFills": 50,
+          "switches": 0,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 5,
+          "market": -0.07601793277495494,
+          "checked": -0.02168823685918153,
+          "delta": 0.05432969591577341,
+          "marketFills": 38,
+          "checkedFills": 36,
+          "switches": 3,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 6,
+          "market": 0.08263869913278366,
+          "checked": 0.02270935662724849,
+          "delta": -0.059929342505535166,
+          "marketFills": 38,
+          "checkedFills": 40,
+          "switches": 1,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 7,
+          "market": 0.007138000998013316,
+          "checked": -0.08542177505052329,
+          "delta": -0.0925597760485366,
+          "marketFills": 32,
+          "checkedFills": 34,
+          "switches": 3,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 8,
+          "market": 0.3613435464281871,
+          "checked": 0.26391039199315536,
+          "delta": -0.09743315443503175,
+          "marketFills": 54,
+          "checkedFills": 52,
+          "switches": 3,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 9,
+          "market": -0.10071029296824496,
+          "checked": -0.1468522274886691,
+          "delta": -0.046141934520424144,
+          "marketFills": 30,
+          "checkedFills": 38,
+          "switches": 3,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 10,
+          "market": -0.0705538900368432,
+          "checked": -0.06032907360561268,
+          "delta": 0.010224816431230521,
+          "marketFills": 40,
+          "checkedFills": 32,
+          "switches": 2,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 11,
+          "market": 0.02200909106925497,
+          "checked": -0.09957828676405678,
+          "delta": -0.12158737783331175,
+          "marketFills": 30,
+          "checkedFills": 34,
+          "switches": 2,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 12,
+          "market": 0.11452680480027033,
+          "checked": -0.04840517387614629,
+          "delta": -0.16293197867641662,
+          "marketFills": 40,
+          "checkedFills": 40,
+          "switches": 2,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 13,
+          "market": -0.018816062459479865,
+          "checked": -0.057248409912022735,
+          "delta": -0.03843234745254287,
+          "marketFills": 46,
+          "checkedFills": 36,
+          "switches": 2,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 14,
+          "market": -0.04939582871268344,
+          "checked": -0.09543467647612469,
+          "delta": -0.04603884776344125,
+          "marketFills": 24,
+          "checkedFills": 34,
+          "switches": 3,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 15,
+          "market": 0.0332447295913052,
+          "checked": -0.01103340242774642,
+          "delta": -0.04427813201905162,
+          "marketFills": 42,
+          "checkedFills": 34,
+          "switches": 3,
+          "skippedFolds": 0
+        },
+        {
+          "seed": 16,
+          "market": -0.10087056702569608,
+          "checked": -0.16888685704355844,
+          "delta": -0.06801629001786236,
+          "marketFills": 20,
+          "checkedFills": 36,
+          "switches": 4,
+          "skippedFolds": 0
+        }
+      ],
+      "summary": {
+        "higher": 2,
+        "tied": 0,
+        "lower": 14,
+        "medianPairedDifference": -0.053014243172773645,
+        "withWinnerChanges": 15,
+        "withSkippedFolds": 0
+      }
+    },
+    {
+      "delay": 4,
+      "rows": [
+        {
+          "seed": 1,
+          "market": -0.01740952398071005,
+          "checked": -0.02388524612337506,
+          "delta": -0.006475722142665008,
+          "marketFills": 36,
+          "checkedFills": 30,
+          "switches": 3,
+          "skippedFolds": 1
+        },
+        {
+          "seed": 2,
+          "market": -0.0011931800076326882,
+          "checked": 0.04702374389963526,
+          "delta": 0.04821692390726795,
+          "marketFills": 30,
+          "checkedFills": 34,
+          "switches": 1,
+          "skippedFolds": 1
+        },
+        {
+          "seed": 3,
+          "market": -0.11103990060173985,
+          "checked": -0.040399780754640235,
+          "delta": 0.07064011984709961,
+          "marketFills": 28,
+          "checkedFills": 32,
+          "switches": 1,
+          "skippedFolds": 1
+        },
+        {
+          "seed": 4,
+          "market": -0.12587458408907903,
+          "checked": -0.07334109415992573,
+          "delta": 0.0525334899291533,
+          "marketFills": 40,
+          "checkedFills": 38,
+          "switches": 0,
+          "skippedFolds": 1
+        },
+        {
+          "seed": 5,
+          "market": -0.07601793277495494,
+          "checked": -0.09865167364519145,
+          "delta": -0.022633740870236507,
+          "marketFills": 38,
+          "checkedFills": 20,
+          "switches": 3,
+          "skippedFolds": 1
+        },
+        {
+          "seed": 6,
+          "market": 0.08263869913278366,
+          "checked": 0.07607675775369249,
+          "delta": -0.006561941379091163,
+          "marketFills": 38,
+          "checkedFills": 34,
+          "switches": 0,
+          "skippedFolds": 1
+        },
+        {
+          "seed": 7,
+          "market": 0.007138000998013316,
+          "checked": -0.007747060187259458,
+          "delta": -0.014885061185272774,
+          "marketFills": 32,
+          "checkedFills": 30,
+          "switches": 3,
+          "skippedFolds": 1
+        },
+        {
+          "seed": 8,
+          "market": 0.3613435464281871,
+          "checked": 0.07709759880272604,
+          "delta": -0.28424594762546107,
+          "marketFills": 54,
+          "checkedFills": 34,
+          "switches": 1,
+          "skippedFolds": 1
+        },
+        {
+          "seed": 9,
+          "market": -0.10071029296824496,
+          "checked": -0.10667841729289063,
+          "delta": -0.005968124324645663,
+          "marketFills": 30,
+          "checkedFills": 24,
+          "switches": 2,
+          "skippedFolds": 1
+        },
+        {
+          "seed": 10,
+          "market": -0.0705538900368432,
+          "checked": -0.0525033750342796,
+          "delta": 0.018050515002563605,
+          "marketFills": 40,
+          "checkedFills": 26,
+          "switches": 1,
+          "skippedFolds": 1
+        },
+        {
+          "seed": 11,
+          "market": 0.02200909106925497,
+          "checked": -0.07708521159824988,
+          "delta": -0.09909430266750485,
+          "marketFills": 30,
+          "checkedFills": 20,
+          "switches": 3,
+          "skippedFolds": 1
+        },
+        {
+          "seed": 12,
+          "market": 0.11452680480027033,
+          "checked": 0.029001242954415307,
+          "delta": -0.08552556184585502,
+          "marketFills": 40,
+          "checkedFills": 26,
+          "switches": 1,
+          "skippedFolds": 1
+        },
+        {
+          "seed": 13,
+          "market": -0.018816062459479865,
+          "checked": -0.10909722200141247,
+          "delta": -0.09028115954193261,
+          "marketFills": 46,
+          "checkedFills": 30,
+          "switches": 2,
+          "skippedFolds": 1
+        },
+        {
+          "seed": 14,
+          "market": -0.04939582871268344,
+          "checked": -0.09027368889730836,
+          "delta": -0.040877860184624915,
+          "marketFills": 24,
+          "checkedFills": 30,
+          "switches": 2,
+          "skippedFolds": 1
+        },
+        {
+          "seed": 15,
+          "market": 0.0332447295913052,
+          "checked": -0.047739569461653586,
+          "delta": -0.08098429905295879,
+          "marketFills": 42,
+          "checkedFills": 22,
+          "switches": 2,
+          "skippedFolds": 1
+        },
+        {
+          "seed": 16,
+          "market": -0.10087056702569608,
+          "checked": -0.06846119873065726,
+          "delta": 0.03240936829503882,
+          "marketFills": 20,
+          "checkedFills": 26,
+          "switches": 3,
+          "skippedFolds": 1
+        }
+      ],
+      "summary": {
+        "higher": 5,
+        "tied": 0,
+        "lower": 11,
+        "medianPairedDifference": -0.010723501282181969,
+        "withWinnerChanges": 14,
+        "withSkippedFolds": 16
+      }
+    }
+  ]
+}

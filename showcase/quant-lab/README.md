@@ -50,10 +50,11 @@ node --test showcase/quant-clock/engine.test.cjs showcase/quant-lab/study.test.c
 ```sh
 node showcase/quant-lab/cli.cjs clock --delay=1 --candidate=M8 --bps=25 --out=clock.json
 node showcase/quant-lab/cli.cjs clock --input=clock.json --candidate=M8 --bps=25 --out=replayed-clock.json
+node showcase/quant-lab/cli.cjs clock-matrix --from=1 --count=16 --delays=0,1,4 --out=delay-matrix.json
 node --test showcase/quant-lab/data-clock.test.cjs
 ```
 
-时钟实验先做固定候选对照，再按默认 42 期训练、18 期测试运行四条走步路径。对照依次加入样本外信号、训练窗口、训练期历史信号的可见性检查。四条路径都使用原始开盘价模拟成交和结算；查看样本外滑块可以逐期核对候选和仓位。[时钟实验记录](数据时钟复盘.md)
+时钟实验先做固定候选对照，再按默认 42 期训练、18 期测试运行四条走步路径。对照依次加入样本外信号、训练窗口、训练期历史信号的可见性检查。四条路径都使用原始开盘价模拟成交和结算。查看样本外滑块可以逐期核对候选和仓位。`clock-matrix` 会在同一批合成种子上配对比较即时可见与逐时点核对，记录逐笔批量结果和收益差中位数。[时钟实验记录](数据时钟复盘.md) · [配对实验数据](data-clock-matrix-evidence.json)
 
 ## 本地模型复核
 

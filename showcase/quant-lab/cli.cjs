@@ -3,6 +3,7 @@ const fs = require('node:fs/promises');
 const Study = require('./study.js');
 const Receipt = require('./receipt.js');
 const DataClock = require('./data-clock.js');
+const ClockMatrix = require('./data-clock-matrix.cjs');
 const limit = 1024 * 1024;
 
 function flags(args, permitted) {
@@ -48,13 +49,21 @@ async function main([command, ...args]) {
     await write(report, out, { periods, delayed, usedOlder });
     return;
   }
+  if (command === 'clock-matrix') {
+    const { from, count, bps, delays, out } = flags(args, ['from', 'count', 'bps', 'delays', 'out']);
+    if (delays !== undefined && !/^[0-4](,[0-4]){0,4}$/.test(delays)) throw Error('延迟参数使用逗号分隔，例如 --delays=0,1,4。');
+    const result = ClockMatrix.matrix({ from: Number(from ?? 1), count: Number(count ?? 16), bps: Number(bps ?? 25),
+      delays: delays?.split(',').map(Number) });
+    await write(result, out, { seedCount: result.count, cases: result.cases.map(({ delay, summary }) => ({ delay, ...summary })) });
+    return;
+  }
   if (command === 'verify' && args.length === 1) {
     if ((await fs.stat(args[0])).size > limit) throw Error('实验文件不能超过 1 MB。');
     const receipt = JSON.parse(await fs.readFile(args[0], 'utf8'));
     console.log(JSON.stringify({ verified: true, ...await Receipt.verify(receipt, Study.run) }));
     return;
   }
-  throw Error('用法 · cli.cjs run [--seed=42] [--out=run.json] | verify run.json | matrix [--from=1] [--count=16] | clock [--input=tape.json] [--delay=1] [--candidate=M8] [--out=clock.json]');
+  throw Error('用法 · cli.cjs run [--seed=42] [--out=run.json] | verify run.json | matrix [--from=1] [--count=16] | clock [--input=tape.json] [--delay=1] [--candidate=M8] [--out=clock.json] | clock-matrix [--from=1] [--count=16] [--delays=0,1,4] [--out=matrix.json]');
 }
 
 main(process.argv.slice(2)).catch(error => {
