@@ -2,32 +2,50 @@
 const fs = require('node:fs/promises');
 const Study = require('./study.js');
 const Receipt = require('./receipt.js');
+const DataClock = require('./data-clock.js');
 const limit = 1024 * 1024;
+
+function flags(args, permitted) {
+  const parsed = Object.create(null);
+  for (const argument of args) {
+    const match = argument.match(/^--([a-z]+)=(.+)$/);
+    if (!match || !permitted.includes(match[1]) || Object.hasOwn(parsed, match[1])) throw Error('参数无效或重复 · ' + argument);
+    parsed[match[1]] = match[2];
+  }
+  return parsed;
+}
+
+async function write(data, output, details) {
+  const text = JSON.stringify(data, null, 2) + '\n';
+  if (output) {
+    await fs.writeFile(output, text, { encoding: 'utf8', flag: 'wx' });
+    console.log(JSON.stringify({ file: output, ...details }));
+  } else process.stdout.write(text);
+}
 
 async function main([command, ...args]) {
   if (command === 'run' || command === 'matrix') {
     const config = { ...Study.defaultConfig };
     const batch = {};
-    let output;
-    const permitted = new Set(['bps', 'train', 'test', 'family', 'out',
+    const { out, ...options } = flags(args, ['bps', 'train', 'test', 'family', 'out',
       ...(command === 'run' ? ['seed'] : ['from', 'count'])]);
-    const seen = new Set();
-    for (const argument of args) {
-      const match = argument.match(/^--([a-z]+)=(.+)$/);
-      if (!match || !permitted.has(match[1]) || seen.has(match[1])) throw Error('参数无效或重复 · ' + argument);
-      const [, key, value] = match;
-      seen.add(key);
-      if (key === 'out') output = value;
-      else if (key === 'from' || key === 'count') batch[key] = Number(value);
+    for (const [key, value] of Object.entries(options)) {
+      if (key === 'from' || key === 'count') batch[key] = Number(value);
       else config[key] = key === 'family' ? value : Number(value);
     }
     const result = command === 'run' ? await Receipt.seal(Study.run(config)) : Study.matrix(config, batch);
-    const text = JSON.stringify(result, null, 2) + '\n';
-    if (output) {
-      await fs.writeFile(output, text, { encoding: 'utf8', flag: 'wx' });
-      const details = command === 'run' ? { sha256: result.sha256, folds: result.run.folds.length } : result.summary;
-      console.log(JSON.stringify({ file: output, ...details }));
-    } else process.stdout.write(text);
+    await write(result, out, command === 'run' ? { sha256: result.sha256, folds: result.run.folds.length } : result.summary);
+    return;
+  }
+  if (command === 'clock') {
+    const { input, seed, delay, candidate, bps, out } = flags(args, ['input', 'seed', 'delay', 'candidate', 'bps', 'out']);
+    if (input && (seed !== undefined || delay !== undefined)) throw Error('价格文件已声明可见时间，请移除样例种子或延迟参数。');
+    if (input && (await fs.stat(input)).size > DataClock.maxBytes) throw Error('价格文件不能超过 512 KB。');
+    const tape = input ? DataClock.decode(await fs.readFile(input, 'utf8')) : DataClock.sample(Number(seed ?? 42), Number(delay ?? 1));
+    const report = DataClock.report(tape, { candidate: candidate ?? DataClock.defaultConfig.candidate,
+      bps: Number(bps ?? DataClock.defaultConfig.bps) });
+    const { periods, delayed, usedOlder } = report.result;
+    await write(report, out, { periods, delayed, usedOlder });
     return;
   }
   if (command === 'verify' && args.length === 1) {
@@ -36,7 +54,7 @@ async function main([command, ...args]) {
     console.log(JSON.stringify({ verified: true, ...await Receipt.verify(receipt, Study.run) }));
     return;
   }
-  throw Error('用法 · cli.cjs run [--seed=42] [--out=run.json] | verify run.json | matrix [--from=1] [--count=16] [--out=matrix.json]。运行支持 --bps、--train、--test、--family。');
+  throw Error('用法 · cli.cjs run [--seed=42] [--out=run.json] | verify run.json | matrix [--from=1] [--count=16] | clock [--input=tape.json] [--delay=1] [--candidate=M8] [--out=clock.json]');
 }
 
 main(process.argv.slice(2)).catch(error => {

@@ -35,6 +35,26 @@ node --test showcase/quant-clock/engine.test.cjs showcase/quant-lab/study.test.c
 
 隔离训练和测试的时间思路可参考 [scikit-learn TimeSeriesSplit 的时间序列切分和 gap 说明](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html)。砺算使用自己的开盘成交、结算和间隔约定。
 
+## 数据时钟实验
+
+在研究台点「时钟」，可以让每五条合成开盘价中的一条晚发布 0–4 天，也可以打开本机价格 JSON。文件只在浏览器内处理。三种对照用同一固定候选、费率和模拟成交区间。
+
+| 处理方式 | 读取规则 |
+| --- | --- |
+| 仅按行情时钟 | 假设价格按发生时间可见，用于展示信息假设的影响 |
+| 严格可见 | 在决策时检查原定价格对的两个端点，任一不可见便持有现金 |
+| 最近可见 | 选择截至决策时最近的一对可见价格，保持原回看长度。没有完整价格对时持现金 |
+
+导出的时钟报告可直接重新打开。浏览器和 CLI 都从报告内的价格与时间重新计算。导入原始价格文件时使用 `format: "quant-lab-open-tape"`、`version: 1`、`label` 和 `bars`。每条价格包含正数 `open`、行情发生的 UTC 时间 `marketAt`、首次可见的 UTC 时间 `availableAt`。文件支持 16 至 512 条按行情时间升序且无重复的记录。时间格式例如 `2020-01-01T09:00:00.000Z`。使用者应能说明两个时间字段分别来自哪里。
+
+```sh
+node showcase/quant-lab/cli.cjs clock --delay=1 --candidate=M8 --bps=25 --out=clock.json
+node showcase/quant-lab/cli.cjs clock --input=clock.json --candidate=M8 --bps=25 --out=replayed-clock.json
+node --test showcase/quant-lab/data-clock.test.cjs
+```
+
+这个实验独立固定候选，方便单独改变可见性假设。它仍使用原始开盘价模拟成交和结算；数据可见性控制信号仓位。走步排名的训练输入接入有延迟的价格，是后续的独立验收项。[时钟实验记录](数据时钟复盘.md)
+
 ## 本地模型复核
 
 GitHub Pages 使用规则路由。要从页面调用本地模型，在两个终端分别运行 llama.cpp 和研究台。模型只返回一个已声明的工具编号。服务端重新计算证据，页面按当前实验摘要核验来源后显示结果。明确的主题线索可以校正模型原始选择，使用者也可以手动选择工具。

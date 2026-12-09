@@ -69,6 +69,10 @@ tr.winner td { color: var(--accent); }
 .result:not(:empty) { padding-top: 9px; border-top: 1px solid var(--line); margin-top: 12px; }
 .result p { margin: 5px 0; }
 .notebook-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px; }
+.clock-config { display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; align-items: end; gap: 9px; margin-top: 10px; }
+.clock-evidence { padding: .66rem .75rem; border: 1px solid var(--line); border-radius: 7px; margin-top: 10px; }
+.clock-evidence input[type="range"] { accent-color: var(--accent); min-height: auto; padding-inline: 0; }
+.clock-evidence p { margin: 4px 0; }
 #note-form button { margin-top: 6px; }
 #note-status { margin: 5px 0; }
 .hash { font: .73rem/1.55 ui-monospace, Consolas, monospace; color: var(--accent); overflow-wrap: anywhere; margin: 2px 0 6px; }
@@ -88,6 +92,6 @@ tr.winner td { color: var(--accent); }
   .top { gap: 7px; }
   .brand { gap: 6px; }
   .panel { padding: 12px; }
-  .config { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .config, .clock-config { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .notebook-grid, .ask-row { grid-template-columns: 1fr; }
 }

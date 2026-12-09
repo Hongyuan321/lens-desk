@@ -1,0 +1,68 @@
+'use strict';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const DataClock = require('./data-clock.js');
+
+const one = { candidate: 'M1', bps: 25 };
+
+test('the three policies agree when every price is available at the event time', () => {
+  const result = DataClock.run(DataClock.sample(42, 0));
+  assert.equal(result.delayed, 0);
+  assert.equal(result.usedOlder, 0);
+  assert.deepEqual(result.compare.marketClock, result.compare.strict);
+  assert.deepEqual(result.compare.strict, result.compare.lastSeen);
+});
+
+test('the latest fully visible pair preserves the candidate lookback when either endpoint is delayed', () => {
+  const tape = DataClock.sample(42, 0);
+  const points = tape.bars;
+  points[2].availableAt = points[5].marketAt;
+  const result = DataClock.run(tape, one);
+  const newestMissing = result.evidence.find(row => row.decisionAt === points[2].marketAt);
+  const previousMissing = result.evidence.find(row => row.decisionAt === points[3].marketAt);
+  assert(newestMissing.delayed && previousMissing.delayed);
+  assert.equal(newestMissing.strictPosition, 0);
+  assert.equal(previousMissing.strictPosition, 0);
+  assert.equal(previousMissing.source, 1);
+  assert.equal(previousMissing.observedLag, 2);
+  assert(result.evidence.every(row => row.sourceReadyAt === null || row.sourceReadyAt <= row.decisionAt));
+});
+
+test('no complete visible pair means cash; an observation received exactly at decision is available', () => {
+  const tape = DataClock.sample(42, 0);
+  tape.bars[1].availableAt = tape.bars[2].marketAt;
+  const result = DataClock.run(tape, one);
+  assert.equal(result.evidence[0].source, null);
+  assert.equal(result.evidence[0].asOfPosition, 0);
+  assert.equal(result.noVisiblePair, 1);
+  assert.equal(result.evidence[1].decisionAt, tape.bars[1].availableAt);
+  assert.equal(result.evidence[1].delayed, false);
+  assert.equal(result.evidence[1].observedLag, 0);
+});
+
+test('tape input validates canonical order, real dates, finite quotes and visibility chronology', () => {
+  const sample = DataClock.sample();
+  const mutate = change => {
+    const copy = structuredClone(sample);
+    change(copy);
+    return () => DataClock.validate(copy);
+  };
+  assert.throws(mutate(tape => { tape.bars[1].marketAt = tape.bars[0].marketAt; }), /第 2 条/);
+  assert.throws(mutate(tape => { tape.bars[1].availableAt = tape.bars[0].marketAt; }), /第 2 条/);
+  assert.throws(mutate(tape => { tape.bars[0].availableAt = '2020-02-30T09:00:00.000Z'; }), /第 1 条/);
+  assert.throws(mutate(tape => { tape.bars[0].open = Infinity; }), /第 1 条/);
+  assert.throws(mutate(tape => { tape.version = 2; }), /版本/);
+  sample.bars[0].availableAt = '2020-01-01T09:00:00Z';
+  assert.equal(DataClock.validate(sample).bars[0].availableAt, '2020-01-01T09:00:00.000Z');
+});
+
+test('reopening a report reloads timestamps and ignores any edited analysis', () => {
+  const original = DataClock.report(DataClock.sample());
+  const edited = structuredClone(original);
+  edited.result.delayed = 999;
+  edited.result.evidence.length = 0;
+  const tape = DataClock.decode(JSON.stringify(edited));
+  assert.deepEqual(DataClock.report(tape), original);
+  assert.throws(() => DataClock.decode('{'), /有效的/);
+  assert.throws(() => DataClock.decode('字'.repeat(DataClock.maxBytes)), /512 KB/);
+});
