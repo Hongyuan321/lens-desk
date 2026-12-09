@@ -6,6 +6,7 @@
   const pct = value => (value * 100).toFixed(2) + '%';
   const position = value => value ? '多仓' : '现金';
   let uploaded = null;
+  let exampleVersion = 1;
   let current;
   let revision = 0;
 
@@ -39,6 +40,15 @@
     }));
   }
 
+  function versionPair(source, candidateId, selected) {
+    if (!selected) return '当时没有完整报价对';
+    const candidate = QuantStudy.candidates.find(item => item.id === candidateId);
+    return [source - candidate.lookback, source].map((index, n) => {
+      const quote = current.dataset.bars[index].versions[selected[n] - 1];
+      return `V${selected[n]} · ${quote.value} · ${quote.availableAt}`;
+    }).join(' / ');
+  }
+
   function showPoint(index) {
     const row = current.result.evidence[index];
     $('clock-slider-title').textContent = `查看单期 · ${index + 1} / ${current.result.periods}`;
@@ -46,14 +56,21 @@
       '原定信号需要的价格晚于决策时点才可见。' : '原定的两条价格在决策时均可见。';
     const available = row.source === null ? '暂无完整可见价格对' :
       `${current.dataset.bars[row.source].marketAt} · 滞后 ${row.observedLag} 个开盘`;
-    facts('clock-evidence', [
+    const detail = [
       ['决策时间（UTC）', row.decisionAt],
       ['下次模拟成交（UTC）', row.openingAt],
-      ['原定价格对最迟可见（UTC）', row.requiredAt],
+      ['原定价格对首次齐备（UTC）', row.requiredAt],
       ['最近可见价格对的末端', available],
       ['最近价格对最迟可见（UTC）', row.sourceReadyAt || '尚无可见价格对'],
       ['三条对照的仓位', `乐观 ${position(row.marketPosition)} · 严格 ${position(row.strictPosition)} · 最近可见 ${position(row.asOfPosition)}`]
-    ]);
+    ];
+    if (row.versions) {
+      const candidate = current.result.config.candidate;
+      detail.push(['决策当刻使用的版本', versionPair(row.fill - 1, candidate, row.versions.strict)],
+        ['最终版本（事后对照）', versionPair(row.fill - 1, candidate, row.versions.final)],
+        ['最近可见路径使用的版本', versionPair(row.source, candidate, row.versions.asOf)]);
+    }
+    facts('clock-evidence', detail);
   }
 
   function showRollingPoint(index) {
@@ -62,14 +79,17 @@
     $('clock-rolling-label').textContent = `查看样本外单期 · ${index + 1} / ${rolling.periods}`;
     const status = { available: '通过', late: '信号晚到，持现金', 'no-window': '无完整训练窗，持现金',
       'no-training-signals': '训练期无可见信号，持现金' };
-    facts('clock-rolling-evidence', [
+    const detail = [
       ['决策时间（UTC）', row.decisionAt],
       ['逐时点路径状态', status[row.pointInTimeStatus]],
       ['原窗 / 可用窗 / 逐时点候选', [row.originalCandidate, row.checkedCandidate, row.pointInTimeCandidate].map(id => id ?? '跳过').join(' / ')],
-      ['逐时点价格最迟可见（UTC）', row.pointInTimeRequiredAt ?? '无待用价格对'],
+      ['逐时点价格对首次齐备（UTC）', row.pointInTimeRequiredAt ?? '无待用价格对'],
       ['四条路径仓位（按表格顺序）', Object.values(row.positions).map(position).join(' / ')],
       ['逐时点净值（初值 100）', (row.equity.pointInTime * 100).toFixed(2)]
-    ]);
+    ];
+    if (current.dataset.version === 2) detail.push(['逐时点路径使用的版本',
+      versionPair(row.fill - 1, row.pointInTimeCandidate, row.pointInTimeVersions)]);
+    facts('clock-rolling-evidence', detail);
   }
 
   function renderRolling(rolling) {
@@ -109,16 +129,34 @@
     renderRolling(report.result.rolling);
     const slider = $('clock-slider');
     slider.max = periods - 1;
+    const differentVersion = row => row.versions?.strict?.some((number, index) => number !== row.versions.final[index]);
+    const versionsChangedPosition = report.result.evidence.findIndex(row => differentVersion(row) && row.marketPosition !== row.strictPosition);
+    const comparedVersions = report.result.evidence.findIndex(differentVersion);
     const firstChanged = report.result.evidence.findIndex(row => row.delayed &&
       (row.marketPosition !== row.strictPosition || row.marketPosition !== row.asOfPosition));
-    slider.value = firstChanged >= 0 ? firstChanged : Math.max(0, report.result.evidence.findIndex(row => row.delayed));
+    const firstLate = report.result.evidence.findIndex(row => row.delayed);
+    slider.value = [versionsChangedPosition, comparedVersions, firstChanged, firstLate].find(index => index >= 0) ?? 0;
     $('clock-export').disabled = false;
     showPoint(slider.valueAsNumber);
   }
 
-  function calculate(dataset = uploaded) {
-    return DataClock.report(dataset || DataClock.sample(home, $('clock-delay').valueAsNumber),
+  function calculate(dataset = uploaded, version = exampleVersion) {
+    const sample = version === 2 ? DataClock.revisionSample : DataClock.sample;
+    return DataClock.report(dataset || sample(home, $('clock-delay').valueAsNumber),
       { candidate: $('clock-candidate').value, bps: $('clock-bps').valueAsNumber });
+  }
+
+  function useExample(version) {
+    revision++;
+    try {
+      render(calculate(null, version));
+      uploaded = null;
+      exampleVersion = version;
+      $('clock-delay').disabled = false;
+      $('clock-reset').hidden = true;
+      $('clock-revision-example').textContent = version === 2 ? '返回单版本样例' : '加载报价修订样例';
+      $('clock-message').textContent = version === 2 ? '已加载含修订的合成样例。' : '已恢复合成样例。';
+    } catch (error) { $('clock-message').textContent = error.message; }
   }
 
   for (const item of QuantStudy.candidates) $('clock-candidate').add(new Option(item.label, item.id));
@@ -140,10 +178,13 @@
     const request = ++revision;
     try {
       if (file.size > DataClock.maxBytes) throw Error(DataClock.sizeError);
-      const tape = DataClock.decode(await file.text());
+      const { dataset, config } = DataClock.read(await file.text());
       if (request !== revision) return;
-      render(calculate(tape));
-      uploaded = tape;
+      const report = config ? DataClock.report(dataset, config) : calculate(dataset);
+      render(report);
+      $('clock-candidate').value = report.result.config.candidate;
+      $('clock-bps').value = report.result.config.bps;
+      uploaded = dataset;
       $('clock-delay').disabled = true;
       $('clock-reset').hidden = false;
       $('clock-message').textContent = '已使用文件中的开盘与可见时间。';
@@ -151,24 +192,19 @@
       if (request === revision) $('clock-message').textContent = '打开失败 · ' + error.message;
     }
   });
-  $('clock-reset').addEventListener('click', () => {
-    revision++;
-    try {
-      render(calculate(null));
-      uploaded = null;
-      $('clock-delay').disabled = false;
-      $('clock-reset').hidden = true;
-      $('clock-message').textContent = '已恢复合成样例。';
-    } catch (error) { $('clock-message').textContent = error.message; }
-  });
-  $('clock-export').addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify(current, null, 2)], { type: 'application/json' });
+  $('clock-reset').addEventListener('click', () => useExample(exampleVersion));
+  $('clock-revision-example').addEventListener('click', () => useExample(exampleVersion === 1 ? 2 : 1));
+  function saveFile(name, content, type) {
+    const blob = new Blob([content], { type });
     const url = URL.createObjectURL(blob);
     const link = element('a');
     link.href = url;
-    link.download = `砺算-数据时钟-${current.result.config.candidate}.json`;
+    link.download = name;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
+  }
+  $('clock-export').addEventListener('click', () => saveFile(
+    `砺算-数据时钟-${current.result.config.candidate}.json`, JSON.stringify(current, null, 2), 'application/json'));
+  StudyResearchNotes.mount({ getReport: () => current, saveFile });
   render(calculate());
 })();

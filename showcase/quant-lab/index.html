@@ -12,12 +12,13 @@
   <script defer src="audit.js"></script>
   <script defer src="app.js"></script>
   <script defer src="data-clock.js"></script>
+  <script defer src="research-notes.js"></script>
   <script defer src="data-clock-ui.js"></script>
 </head>
 <body>
   <header class="wrap top">
     <a class="brand" href="./"><b aria-hidden="true">砺</b><span>砺算</span></a>
-    <nav aria-label="研究导航"><a href="#folds">分折</a><a href="#data-clock">时钟</a><a href="#audit">复核</a><a href="#notebook">笔记</a></nav>
+    <nav aria-label="研究导航"><a href="#folds">分折</a><a href="#data-clock">时钟</a><a href="#audit">复核</a><a href="#clock-research">复盘</a></nav>
     <span id="runtime" class="badge"></span>
   </header>
   <main class="wrap">
@@ -63,6 +64,7 @@
       <div class="shortcuts">
         <button type="button" id="clock-open">打开价格 JSON</button>
         <button type="button" id="clock-reset" hidden>恢复合成样例</button>
+        <button type="button" id="clock-revision-example">加载报价修订样例</button>
         <button type="button" id="clock-export" disabled>导出时钟报告</button>
         <input hidden id="clock-file" type="file" accept=".json,application/json">
       </div>
@@ -87,6 +89,44 @@
           <dl id="clock-rolling-evidence" class="facts"></dl>
         </div>
       </section>
+    </section>
+    <section id="clock-research" class="panel split-panel" aria-labelledby="clock-research-title">
+      <div class="row"><h2 id="clock-research-title">A/B 研究复盘</h2>
+        <a class="text-link" href="https://github.com/Hongyuan321/lens-desk/blob/main/showcase/quant-lab/研究交流.md">读者复跑题</a>
+      </div>
+      <p class="muted">先写判断并锁定 A。回到数据时钟改一个条件、重跑，再锁定 B。记下改变判断的证据，或者说明为什么暂时保留原判断。</p>
+      <div class="notebook-grid">
+        <form id="clock-note-form" class="research-form">
+          <label for="clock-hypothesis">事前判断</label>
+          <textarea id="clock-hypothesis" rows="2" maxlength="240" required placeholder="例如，改费率只影响净值，应该不会改变训练赢家。"></textarea>
+          <button id="clock-pin-a" type="button">锁定 A 与事前判断</button>
+          <label for="clock-observation">复跑证据与判断变化</label>
+          <textarea id="clock-observation" rows="3" maxlength="360" required></textarea>
+          <label for="clock-question">想请读者复跑的问题</label>
+          <textarea id="clock-question" rows="2" maxlength="240" required></textarea>
+          <button id="clock-note-save" class="primary" type="submit" disabled>保存复盘</button>
+        </form>
+        <div>
+          <div class="shortcuts">
+            <a class="text-link" href="#clock-config">返回实验参数</a>
+            <button id="clock-pin-b" type="button" disabled>锁定当前结果为 B</button>
+          </div>
+          <dl id="clock-pins" class="facts"></dl>
+          <div class="shortcuts">
+            <button id="clock-report-a" type="button" disabled>下载 A 报告</button>
+            <button id="clock-report-b" type="button" disabled>下载 B 报告</button>
+          </div>
+          <label for="clock-note-history">本机复盘记录</label>
+          <select id="clock-note-history" disabled><option>暂无复盘</option></select>
+          <div class="shortcuts">
+            <button id="clock-note-export" type="button" disabled>导出讨论 Markdown</button>
+            <a class="text-link" href="https://github.com/Hongyuan321/lens-desk/issues/new">发起 GitHub 讨论</a>
+          </div>
+          <p class="muted" id="clock-note-preview"></p>
+          <p class="muted">此浏览器保留最近 8 条文字记录。A/B JSON 请在刷新前下载，便于读者复跑。</p>
+          <p id="clock-note-status" class="status" role="status"></p>
+        </div>
+      </div>
     </section>
     <section id="audit" class="panel split-panel" aria-labelledby="audit-title">
       <div class="row"><h2 id="audit-title">研究复核</h2><span id="audit-mode" class="muted" role="status"></span></div>

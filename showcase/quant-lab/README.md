@@ -2,7 +2,7 @@
 
 吴宏远 · 开源量化实践
 
-[打开研究台](https://hongyuan321.github.io/lens-desk/showcase/quant-lab/) · [设计复盘](研究复盘.md) · [多种子实验](matrix-evidence.json) · [模型复核证据](model-evidence.json)
+[打开研究台](https://hongyuan321.github.io/lens-desk/showcase/quant-lab/) · [设计复盘](研究复盘.md) · [多种子实验](matrix-evidence.json) · [模型复核证据](model-evidence.json) · [策略演进与读者复跑题](研究交流.md)
 
 上一版「时序验算」检查某条规则有没有用到未来价格。砺算把审计推进到规则选择这一层：如果每隔一段时间重新排名候选，这些候选在开仓前真的选得出来吗？每折保留完整排名、选中编号、训练最后结算日和样本外净值，方便读者用同一份实验重算。
 
@@ -41,20 +41,31 @@ node --test showcase/quant-clock/engine.test.cjs showcase/quant-lab/study.test.c
 
 | 处理方式 | 读取规则 |
 | --- | --- |
-| 仅按行情时钟 | 假设价格按发生时间可见，用于展示信息假设的影响 |
+| 仅按行情时钟 | 假设最终报价按发生时间可见，用于展示信息假设的影响 |
 | 严格可见 | 在决策时检查原定价格对的两个端点，任一不可见便持有现金 |
 | 最近可见 | 选择截至决策时最近的一对可见价格，保持原回看长度。没有完整价格对时持现金 |
 
-导出的时钟报告可直接重新打开。浏览器和 CLI 都从报告内的价格与时间重新计算。导入原始价格文件时使用 `format: "quant-lab-open-tape"`、`version: 1`、`label` 和 `bars`。每条价格包含正数 `open`、行情发生时间 `marketAt` 和首次可见时间 `availableAt`。两种时间均须带 `Z` 或明确的数字偏移，示例 `2020-01-01T09:00:00.000Z` 与 `2020-01-01T17:00:00+08:00` 表示同一时刻。内部比较及导出统一使用 UTC，文件支持 16 至 512 条按实际行情时刻升序且无重复的记录，大小上限 1 MB。使用者应能说明两个时间字段分别来自哪里。
+浏览器和 CLI 可以用报告内的原始输入及所选参数重跑，重新生成统计和逐期证据。价格文件使用 `format: "quant-lab-open-tape"`、`version`、`label` 和 `bars`，支持 16 至 512 条按实际行情时刻升序且无重复的记录，大小上限 2 MB。
+
+| 价格文件版本 | 每条记录 |
+| --- | --- |
+| 1 | `marketAt` 为行情时间，`availableAt` 为首次可见时间，`open` 用于信号和模拟成交 |
+| 2 | `marketAt` 为行情时间，`open` 是模拟成交价，`settledAt` 是该价格可用于训练结算的时点，`versions` 按发布时间保存 1 至 8 条 `{availableAt, value}` 信号报价 |
+
+价格必须为正数。时间须带 `Z` 或明确的数字偏移，如 `2020-01-01T09:00:00.000Z` 与 `2020-01-01T17:00:00+08:00` 表示同一时刻。内部比较及导出统一使用 UTC。同一开盘的报价发布时间严格递增，可以与行情时刻相同。决策使用每个端点在当时已发布的最新版本。先按选参时点核对训练结算，再按每个历史决策时点取训练信号。
 
 ```sh
 node showcase/quant-lab/cli.cjs clock --delay=1 --candidate=M8 --bps=25 --out=clock.json
 node showcase/quant-lab/cli.cjs clock --input=clock.json --candidate=M8 --bps=25 --out=replayed-clock.json
+node showcase/quant-lab/cli.cjs clock --version=2 --delay=1 --candidate=M8 --bps=25 --out=revisions.json
+node showcase/quant-lab/cli.cjs clock --input=revisions.json --out=replayed-revisions.json
 node showcase/quant-lab/cli.cjs clock-matrix --from=1 --count=16 --delays=0,1,4 --out=delay-matrix.json
 node --test showcase/quant-lab/data-clock.test.cjs
 ```
 
 时钟实验先做固定候选对照，再按默认 42 期训练、18 期测试运行四条走步路径。对照依次加入样本外信号、训练窗口、训练期历史信号的可见性检查。四条路径都使用原始开盘价模拟成交和结算。查看样本外滑块可以逐期核对候选和仓位。`clock-matrix` 会在同一批合成种子上配对比较即时可见与逐时点核对，记录逐笔批量结果和收益差中位数。[时钟实验记录](数据时钟复盘.md) · [配对实验数据](data-clock-matrix-evidence.json)
+
+在 [A/B 研究复盘](https://hongyuan321.github.io/lens-desk/showcase/quant-lab/#clock-research) 写下事前判断并锁定 A，改一个条件重跑后锁定 B。保存的文字记录会关联两份报告的 SHA-256。文字留在此浏览器，完整 A/B JSON 可下载。讨论 Markdown 带复跑命令，便于将判断、证据和问题一起交给读者。[从一笔报价开始复跑](研究交流.md)
 
 ## 本地模型复核
 

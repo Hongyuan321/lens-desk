@@ -75,6 +75,9 @@ tr.winner td { color: var(--accent); }
 .clock-evidence p { margin: 4px 0; }
 #note-form button { margin-top: 6px; }
 #note-status { margin: 5px 0; }
+.research-form label:not(:first-child) { margin-top: 12px; }
+.research-form button { margin-top: 6px; }
+#clock-note-preview { white-space: pre-wrap; overflow-wrap: anywhere; }
 .hash { font: .73rem/1.55 ui-monospace, Consolas, monospace; color: var(--accent); overflow-wrap: anywhere; margin: 2px 0 6px; }
 .notes { list-style: none; display: grid; gap: 7px; padding: 0; margin: 9px 0 0; }
 .notes li { padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; overflow-wrap: anywhere; }

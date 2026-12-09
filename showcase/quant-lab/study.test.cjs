@@ -127,6 +127,7 @@ test('local request handler serves the shared clock and validates audit inputs',
   assert.equal((await request('GET', '/quant-clock/engine.js')).status, 200);
   assert.equal((await request('GET', '/data-clock.js')).status, 200);
   assert.equal((await request('GET', '/data-clock-ui.js')).status, 200);
+  assert.equal((await request('GET', '/research-notes.js')).status, 200);
   assert.equal((await request('POST', '/api/audit', '{')).status, 400);
   assert.equal((await request('POST', '/api/audit', 'x'.repeat(4097))).status, 413);
   const body = JSON.stringify({ config: Study.defaultConfig, question: '看看时点。' });
