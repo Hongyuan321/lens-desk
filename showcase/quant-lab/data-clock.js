@@ -10,10 +10,18 @@ const StudyDataClock = (() => {
   const cash = { source: null, signal: null, position: 0 };
 
   function epoch(value) {
-    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value)) return NaN;
-    const time = Date.parse(value);
-    const canonical = value.includes('.') ? value : value.slice(0, -1) + '.000Z';
-    return Number.isFinite(time) && new Date(time).toISOString() === canonical ? time : NaN;
+    if (typeof value !== 'string') return NaN;
+    const parts = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(\.\d{3})?(Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.exec(value);
+    if (!parts) return NaN;
+    const [, wall, millis = '.000', zone] = parts;
+    const local = wall + millis + 'Z';
+    const wallTime = Date.parse(local);
+    if (!Number.isFinite(wallTime) || new Date(wallTime).toISOString() !== local) return NaN;
+    if (zone === 'Z') return wallTime;
+    const minutes = Number(zone.slice(1, 3)) * 60 + Number(zone.slice(4));
+    const instant = wallTime - (zone[0] === '+' ? 1 : -1) * minutes * 60000;
+    const utcYear = new Date(instant).getUTCFullYear();
+    return utcYear >= 0 && utcYear <= 9999 ? instant : NaN;
   }
 
   function validate(tape) {

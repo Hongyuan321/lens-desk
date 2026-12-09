@@ -45,7 +45,7 @@ node --test showcase/quant-clock/engine.test.cjs showcase/quant-lab/study.test.c
 | 严格可见 | 在决策时检查原定价格对的两个端点，任一不可见便持有现金 |
 | 最近可见 | 选择截至决策时最近的一对可见价格，保持原回看长度。没有完整价格对时持现金 |
 
-导出的时钟报告可直接重新打开。浏览器和 CLI 都从报告内的价格与时间重新计算。导入原始价格文件时使用 `format: "quant-lab-open-tape"`、`version: 1`、`label` 和 `bars`。每条价格包含正数 `open`、行情发生的 UTC 时间 `marketAt`、首次可见的 UTC 时间 `availableAt`。文件支持 16 至 512 条按行情时间升序且无重复的记录。时间格式例如 `2020-01-01T09:00:00.000Z`。使用者应能说明两个时间字段分别来自哪里。
+导出的时钟报告可直接重新打开。浏览器和 CLI 都从报告内的价格与时间重新计算。导入原始价格文件时使用 `format: "quant-lab-open-tape"`、`version: 1`、`label` 和 `bars`。每条价格包含正数 `open`、行情发生时间 `marketAt` 和首次可见时间 `availableAt`。两种时间均须带 `Z` 或明确的数字偏移，示例 `2020-01-01T09:00:00.000Z` 与 `2020-01-01T17:00:00+08:00` 表示同一时刻。内部比较及导出统一使用 UTC，文件支持 16 至 512 条按实际行情时刻升序且无重复的记录，大小上限 1 MB。使用者应能说明两个时间字段分别来自哪里。
 
 ```sh
 node showcase/quant-lab/cli.cjs clock --delay=1 --candidate=M8 --bps=25 --out=clock.json

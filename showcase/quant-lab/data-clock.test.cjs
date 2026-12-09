@@ -157,6 +157,31 @@ test('tape input validates canonical order, real dates, finite quotes and visibi
   assert.equal(DataClock.validate(sample).bars[0].availableAt, '2020-01-01T09:00:00.000Z');
 });
 
+test('explicit offsets normalize to the same dataset and do not change any visibility decision', () => {
+  const canonical = DataClock.sample(42, 4);
+  const mixed = structuredClone(canonical);
+  const withOffset = (iso, minutes, suffix) => new Date(Date.parse(iso) + minutes * 60000).toISOString().slice(0, -1) + suffix;
+  for (const [index, row] of mixed.bars.entries()) {
+    row.marketAt = index % 2 ? withOffset(row.marketAt, -300, '-05:00') : withOffset(row.marketAt, 480, '+08:00');
+    row.availableAt = index % 2 ? withOffset(row.availableAt, 480, '+08:00') : withOffset(row.availableAt, -270, '-04:30');
+  }
+  assert.deepEqual(DataClock.validate(mixed), canonical);
+  assert.deepEqual(DataClock.report(mixed), DataClock.report(canonical));
+});
+
+test('offsets cannot hide duplicate market times, late chronology or invalid local dates', () => {
+  const tape = DataClock.sample(42, 0);
+  const corrupt = (index, attr, value) => {
+    const changed = structuredClone(tape);
+    changed.bars[index][attr] = value;
+    return () => DataClock.validate(changed);
+  };
+  assert.throws(corrupt(1, 'marketAt', '2020-01-01T17:00:00+08:00'), /第 2 条/);
+  assert.throws(corrupt(0, 'availableAt', '2020-01-01T16:30:00+08:00'), /第 1 条/);
+  assert.throws(corrupt(0, 'availableAt', '2020-02-30T09:00:00+08:00'), /第 1 条/);
+  assert.throws(corrupt(0, 'availableAt', '2020-01-01T18:00:00+08:60'), /第 1 条/);
+});
+
 test('reopening a report reloads timestamps and ignores any edited analysis', () => {
   const original = DataClock.report(DataClock.sample());
   const edited = structuredClone(original);
