@@ -4,8 +4,8 @@ const StudyDataClock = (() => {
   const Study = typeof module !== 'undefined' && module.exports ? require('./study.js') : QuantStudy;
   const tapeFormat = 'quant-lab-open-tape';
   const reportFormat = 'quant-lab-data-clock';
-  const maxBytes = 1024 * 1024;
-  const sizeError = '价格文件或时钟报告不能超过 1 MB。';
+  const maxBytes = 2 * 1024 * 1024;
+  const sizeError = '价格文件或时钟报告不能超过 2 MB。';
   const defaultConfig = { candidate: 'M8', bps: 25 };
   const cash = { source: null, signal: null, position: 0 };
 
@@ -25,7 +25,7 @@ const StudyDataClock = (() => {
   }
 
   function validate(tape) {
-    if (tape?.format !== tapeFormat || tape.version !== 1) throw Error('价格文件的格式或版本无效。');
+    if (tape?.format !== tapeFormat || ![1, 2].includes(tape.version)) throw Error('价格文件的格式或版本无效。');
     if (typeof tape.label !== 'string' || !tape.label.trim() || tape.label.trim().length > 80 ||
         !Array.isArray(tape.bars) || tape.bars.length < 16 || tape.bars.length > 512) {
       throw Error('需要 1 至 80 字的来源说明及 16 至 512 条价格。');
@@ -33,15 +33,29 @@ const StudyDataClock = (() => {
     let previous = -Infinity;
     const bars = Array.from(tape.bars, (row, index) => {
       const market = epoch(row?.marketAt);
-      const available = epoch(row?.availableAt);
-      if (!Number.isFinite(market) || market <= previous || !Number.isFinite(available) || available < market ||
+      const settled = epoch(tape.version === 1 ? row?.availableAt : row?.settledAt);
+      if (!Number.isFinite(market) || market <= previous || !Number.isFinite(settled) || settled < market ||
           !Number.isFinite(row?.open) || row.open <= 0) {
         throw Error(`第 ${index + 1} 条价格有误。核对日期顺序、可见时间及开盘价。`);
       }
       previous = market;
-      return { marketAt: new Date(market).toISOString(), availableAt: new Date(available).toISOString(), open: row.open };
+      const marketAt = new Date(market).toISOString();
+      if (tape.version === 1) return { marketAt, availableAt: new Date(settled).toISOString(), open: row.open };
+      if (!Array.isArray(row.versions) || row.versions.length < 1 || row.versions.length > 8) {
+        throw Error(`第 ${index + 1} 条价格须含 1 至 8 个报价版本。`);
+      }
+      let last = -Infinity;
+      const versions = Array.from(row.versions, quote => {
+        const at = epoch(quote?.availableAt);
+        if (!Number.isFinite(at) || at < market || at <= last || !Number.isFinite(quote?.value) || quote.value <= 0) {
+          throw Error(`第 ${index + 1} 条价格的报价版本有误。按发布时间排序，并核对报价数值。`);
+        }
+        last = at;
+        return { availableAt: new Date(at).toISOString(), value: quote.value };
+      });
+      return { marketAt, settledAt: new Date(settled).toISOString(), open: row.open, versions };
     });
-    return { format: tapeFormat, version: 1, label: tape.label.trim(), bars };
+    return { format: tapeFormat, version: tape.version, label: tape.label.trim(), bars };
   }
 
   function sample(seed = 42, delay = 1) {
@@ -56,13 +70,28 @@ const StudyDataClock = (() => {
     return { format: tapeFormat, version: 1, label: `合成开盘价 · 种子 ${seed} · 每五条延迟 ${delay} 天`, bars };
   }
 
-  function decode(text) {
+  function revisionSample(seed = 42, delay = 1) {
+    const source = sample(seed, delay);
+    const bars = source.bars.map(({ marketAt, availableAt, open }, index) => {
+      const revised = index % 7 === 0;
+      const settledAt = revised ? new Date(epoch(availableAt) + 3 * 86400000).toISOString() : availableAt;
+      const first = revised ? Number((open * (index % 2 ? 1.04 : .96)).toFixed(5)) : open;
+      const versions = [{ availableAt, value: first }];
+      if (revised) versions.push({ availableAt: settledAt, value: open });
+      return { marketAt, settledAt, open, versions };
+    });
+    return { format: tapeFormat, version: 2, label: `修订样例 · 种子 ${seed} · 每五条延迟 ${delay} 天`, bars };
+  }
+
+  function read(text) {
     if (typeof text !== 'string' || new TextEncoder().encode(text).length > maxBytes) throw Error(sizeError);
     let value;
     try { value = JSON.parse(text.replace(/^\uFEFF/, '')); }
     catch { throw Error('请选择有效的价格 JSON 文件。'); }
-    if (value?.format === reportFormat && value.version !== 1) throw Error('时钟报告的版本无效。');
-    return validate(value?.format === reportFormat ? value.dataset : value);
+    if (value?.format !== reportFormat) return { dataset: validate(value), config: null };
+    if (value.version !== 1) throw Error('时钟报告的版本无效。');
+    const config = value.result?.config;
+    return { dataset: validate(value.dataset), config: config ? { candidate: config.candidate, bps: config.bps } : null };
   }
 
   function stats(account) {
@@ -79,22 +108,48 @@ const StudyDataClock = (() => {
     return Math.max(available[source], available[source - candidate.lookback]);
   }
 
-  function historicalWinner({ prices, available, market }, config, first, last) {
+  function timeTape(dataset) {
+    const bars = dataset.bars;
+    const quotes = bars.map(row => (row.versions ?? [{ value: row.open, availableAt: row.availableAt }])
+      .map((item, index) => ({ at: epoch(item.availableAt), value: item.value, index: index + 1 })));
+    return { bars, prices: bars.map(row => row.open), market: bars.map(row => epoch(row.marketAt)),
+      available: quotes.map(history => history[0].at), settled: bars.map(row => epoch(row.settledAt ?? row.availableAt)),
+      quotes, revised: dataset.version === 2 };
+  }
+
+  function quotePair(tape, candidate, source, cutoff) {
+    const previous = tape.quotes[source - candidate.lookback].findLast(quote => quote.at <= cutoff);
+    const latest = tape.quotes[source].findLast(quote => quote.at <= cutoff);
+    return previous && latest ? { cutoff: Math.max(previous.at, latest.at), versions: [previous.index, latest.index],
+      decision: Study.decidePair(candidate, source, previous.value, latest.value) } : null;
+  }
+
+  function historicalWinner(tape, config, first, last) {
+    const { prices, market } = tape;
     const coverage = new Map();
-    const ranking = Study.trainingRanking(prices, config, first, last, (observed, candidate, source) => {
-      if (availableAt(available, candidate, source) > market[source]) return cash;
+    const ranking = Study.trainingRanking(prices, config, first, last, (_, candidate, source) => {
+      const pair = quotePair(tape, candidate, source, market[source]);
+      if (!pair) return cash;
       coverage.set(candidate.id, (coverage.get(candidate.id) ?? 0) + 1);
-      return Study.decide(observed, candidate, source);
+      return pair.decision;
     });
     const winner = ranking.find(row => coverage.has(row.id));
     return { pointInTimeWinner: winner?.id ?? null, pointInTimeSignals: coverage.get(winner?.id) ?? 0 };
   }
 
-  function trainingAudit({ bars, prices, available, market }, config, { maxLookback, windows }) {
+  function trainingAudit(tape, config, { maxLookback, windows }) {
+    const { bars, prices, available, market, settled, revised } = tape;
+    const rankAt = (start, last, asOf) => Study.trainingRanking(prices, config, start, last,
+      (_, candidate, source) => quotePair(tape, candidate, source, asOf)?.decision ?? cash)[0].id;
     return windows.map(window => {
       const cutoff = market[window.decision];
-      // The earliest lookback input and the last settlement bound the complete training data.
-      const needed = (start, last) => available.slice(start - 1 - maxLookback, last + 2);
+      const needed = (start, last) => {
+        const earliest = start - 1 - maxLookback;
+        return available.slice(earliest, last + 2).map((at, offset) => {
+          const index = earliest + offset;
+          return Math.max(index < last ? at : -Infinity, index >= start ? settled[index] : -Infinity);
+        });
+      };
       const latePrices = needed(window.trainFirst, window.trainLast).filter(time => time > cutoff).length;
       let first = window.trainFirst;
       let last = window.trainLast;
@@ -103,13 +158,14 @@ const StudyDataClock = (() => {
         last--;
       }
       const known = first > maxLookback;
-      const originalWinner = Study.trainingRanking(prices, config, window.trainFirst, window.trainLast)[0].id;
-      const eligibleWinner = known ? latePrices ? Study.trainingRanking(prices, config, first, last)[0].id : originalWinner : null;
+      const originalWinner = rankAt(window.trainFirst, window.trainLast, Infinity);
+      let eligibleWinner = null;
+      if (known) eligibleWinner = latePrices || revised ? rankAt(first, last, cutoff) : originalWinner;
       return { fold: window.number, decisionAt: bars[window.decision].marketAt,
         plannedSettlementAt: bars[window.trainSettlement].marketAt, latePrices, originalWinner,
         eligibleSettlementAt: known ? bars[last + 1].marketAt : null, eligibleWinner,
         shift: known ? window.trainFirst - first : null,
-        ...(known ? historicalWinner({ prices, available, market }, config, first, last) :
+        ...(known ? historicalWinner(tape, config, first, last) :
           { pointInTimeWinner: null, pointInTimeSignals: 0 }) };
     });
   }
@@ -123,9 +179,9 @@ const StudyDataClock = (() => {
     const visibility = (candidate, source, inactive) => {
       if (!candidate) return { status: inactive, requiredAt: null, decision: cash };
       const ready = availableAt(available, candidate, source);
-      const timely = ready <= market[source];
-      return { status: timely ? 'available' : 'late', requiredAt: new Date(ready).toISOString(),
-        decision: timely ? Study.decide(prices, candidate, source) : cash };
+      const picked = quotePair(tape, candidate, source, market[source]);
+      return { status: picked ? 'available' : 'late', requiredAt: new Date(ready).toISOString(),
+        decision: picked?.decision ?? cash, versions: picked?.versions ?? null };
     };
     for (const [index, window] of windows.entries()) {
       const fold = training[index];
@@ -134,7 +190,7 @@ const StudyDataClock = (() => {
       const pointInTime = lookup.get(fold.pointInTimeWinner);
       for (let fill = window.testFirst; fill <= window.testLast; fill++) {
         const source = fill - 1;
-        const baseline = Study.decide(prices, original, source);
+        const baseline = quotePair(tape, original, source, Infinity).decision;
         const signals = visibility(original, source);
         const checked = visibility(eligible, source, 'no-window');
         const historical = visibility(pointInTime, source, eligible ? 'no-training-signals' : 'no-window');
@@ -147,7 +203,8 @@ const StudyDataClock = (() => {
           originalRequiredAt: signals.requiredAt, checkedRequiredAt: checked.requiredAt, pointInTimeRequiredAt: historical.requiredAt,
           signalStatus: signals.status, status: checked.status, pointInTimeStatus: historical.status,
           positions: { marketClock: baseline.position, signalsOnly: signals.decision.position,
-            checked: checked.decision.position, pointInTime: historical.decision.position } });
+            checked: checked.decision.position, pointInTime: historical.decision.position },
+          ...(tape.revised && { pointInTimeVersions: historical.versions ?? null }) });
       }
     }
     const accounts = Object.fromEntries(Object.entries(paths).map(([id, decisions]) => [id, accountFor(prices, first, bps, decisions)]));
@@ -167,15 +224,12 @@ const StudyDataClock = (() => {
     const dataset = validate(input);
     const candidate = Study.candidates.find(item => item.id === id);
     if (!candidate || !Number.isInteger(bps) || bps < 0 || bps > Clock.maxBps) throw Error('候选或费用超出范围。');
-    const { bars } = dataset;
-    const prices = bars.map(row => row.open);
-    const available = bars.map(row => epoch(row.availableAt));
-    const market = bars.map(row => epoch(row.marketAt));
+    const tape = timeTape(dataset);
+    const { bars, prices, available, market } = tape;
     const first = candidate.lookback + 1;
     const horizon = bars.length - first - 1;
     const reported = [], strict = [], lastSeen = [], evidence = [];
     const readyAt = source => availableAt(available, candidate, source);
-    const signalAt = source => Study.decide(prices, candidate, source);
 
     for (let offset = 0; offset < horizon; offset++) {
       const fill = first + offset;
@@ -184,24 +238,26 @@ const StudyDataClock = (() => {
       const delayed = readyAt(expected) > decision;
       let source = expected;
       while (source >= candidate.lookback && readyAt(source) > decision) source--;
-      const baseline = signalAt(expected);
-      const asOf = source >= candidate.lookback ? signalAt(source) : cash;
-      reported.push(baseline);
-      strict.push(delayed ? cash : baseline);
+      const baseline = quotePair(tape, candidate, expected, Infinity);
+      const strictPair = delayed ? null : quotePair(tape, candidate, expected, decision);
+      const asOfPair = source >= candidate.lookback ? quotePair(tape, candidate, source, decision) : null;
+      const asOf = asOfPair?.decision ?? cash;
+      reported.push(baseline.decision);
+      strict.push(strictPair?.decision ?? cash);
       lastSeen.push(asOf);
       evidence.push({
         fill, decisionAt: bars[expected].marketAt,
         openingAt: bars[fill].marketAt, requiredAt: new Date(readyAt(expected)).toISOString(), delayed,
-        source: asOf.source, sourceReadyAt: asOf.source === null ? null : new Date(readyAt(asOf.source)).toISOString(),
+        source: asOf.source, sourceReadyAt: asOfPair ? new Date(asOfPair.cutoff).toISOString() : null,
         observedLag: asOf.source === null ? null : expected - asOf.source,
-        marketPosition: baseline.position, strictPosition: delayed ? 0 : baseline.position, asOfPosition: asOf.position
+        marketPosition: baseline.decision.position, strictPosition: strictPair?.decision.position ?? 0, asOfPosition: asOf.position,
+        ...(tape.revised && { versions: { final: baseline.versions, strict: strictPair?.versions ?? null, asOf: asOfPair?.versions ?? null } })
       });
     }
     const compare = {};
     for (const [key, decisions] of Object.entries({ marketClock: reported, strict, lastSeen })) {
       compare[key] = stats(accountFor(prices, first, bps, decisions));
     }
-    const tape = { bars, prices, available, market };
     const config = { ...Study.defaultConfig, bps };
     const schedule = Study.trainingWindows(config, bars.length);
     const training = trainingAudit(tape, config, schedule);
@@ -215,6 +271,6 @@ const StudyDataClock = (() => {
     return { format: reportFormat, version: 1, dataset: normalized, result: run(normalized, config) };
   }
 
-  return { sample, validate, decode, run, report, defaultConfig, maxBytes, sizeError };
+  return { sample, revisionSample, validate, read, decode: text => read(text).dataset, run, report, defaultConfig, maxBytes, sizeError };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = StudyDataClock;

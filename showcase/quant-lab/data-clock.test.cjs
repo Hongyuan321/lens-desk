@@ -152,7 +152,7 @@ test('tape input validates canonical order, real dates, finite quotes and visibi
   assert.throws(mutate(tape => { tape.bars[1].availableAt = tape.bars[0].marketAt; }), /第 2 条/);
   assert.throws(mutate(tape => { tape.bars[0].availableAt = '2020-02-30T09:00:00.000Z'; }), /第 1 条/);
   assert.throws(mutate(tape => { tape.bars[0].open = Infinity; }), /第 1 条/);
-  assert.throws(mutate(tape => { tape.version = 2; }), /版本/);
+  assert.throws(mutate(tape => { tape.version = 3; }), /版本/);
   sample.bars[0].availableAt = '2020-01-01T09:00:00Z';
   assert.equal(DataClock.validate(sample).bars[0].availableAt, '2020-01-01T09:00:00.000Z');
 });
@@ -190,5 +190,88 @@ test('reopening a report reloads timestamps and ignores any edited analysis', ()
   const tape = DataClock.decode(JSON.stringify(edited));
   assert.deepEqual(DataClock.report(tape), original);
   assert.throws(() => DataClock.decode('{'), /有效的/);
-  assert.throws(() => DataClock.decode('字'.repeat(Math.floor(DataClock.maxBytes / 3) + 1)), /1 MB/);
+  assert.throws(() => DataClock.decode('字'.repeat(Math.floor(DataClock.maxBytes / 3) + 1)), /2 MB/);
+  assert.deepEqual(DataClock.read(JSON.stringify(edited)).config, original.result.config);
+});
+
+function versionedTape() {
+  const tape = DataClock.sample(42, 0);
+  tape.version = 2;
+  tape.bars = tape.bars.map(({ marketAt, open }) => ({
+    marketAt, settledAt: marketAt, open, versions: [{ availableAt: marketAt, value: open }]
+  }));
+  return tape;
+}
+
+test('late revisions cannot rewrite the historic decision and are available at their exact release time', () => {
+  const tape = versionedTape();
+  const bars = tape.bars;
+  bars[2].versions = [
+    { availableAt: bars[3].marketAt, value: 100 },
+    { availableAt: bars[5].marketAt, value: 140 }
+  ];
+  bars[3].versions[0].value = 120;
+  bars[5].versions[0].value = 155;
+  const row = (config, day) => DataClock.run(tape, config).evidence.find(item => item.decisionAt === bars[day].marketAt);
+  assert.equal(row(one, 2).versions.strict, null);
+  const initial = row(one, 3);
+  assert.deepEqual(initial.versions.strict, [1, 1]);
+  assert.deepEqual(initial.versions.final, [2, 1]);
+  assert.equal(initial.strictPosition, 1);
+  assert.equal(initial.marketPosition, 0);
+  assert.deepEqual(row({ ...one, candidate: 'M3' }, 5).versions.strict, [2, 1]);
+  bars[2].versions[1].value = 115;
+  assert.equal(row(one, 3).marketPosition, 1);
+  assert.equal(row(one, 3).strictPosition, initial.strictPosition);
+});
+
+test('historical fit and orders remain unchanged when a revised quote arrives after all decisions', () => {
+  const tape = versionedTape();
+  const original = DataClock.run(tape);
+  const { marketAt } = tape.bars.at(-1);
+  for (const row of tape.bars.slice(0, 60)) {
+    row.versions.push({ availableAt: new Date(Date.parse(marketAt) + 86400000).toISOString(), value: row.open * 2 });
+  }
+  const actual = DataClock.run(tape);
+  assert.deepEqual(actual.training.map(fold => fold.eligibleWinner), original.training.map(fold => fold.eligibleWinner));
+  assert.deepEqual(actual.training.map(fold => fold.pointInTimeWinner), original.training.map(fold => fold.pointInTimeWinner));
+  assert.deepEqual(actual.rolling.compare.pointInTime, original.rolling.compare.pointInTime);
+  assert.deepEqual(actual.rolling.evidence.map(row => row.pointInTimeVersions), original.rolling.evidence.map(row => row.pointInTimeVersions));
+  assert(actual.evidence.some(row => row.marketPosition !== row.strictPosition));
+});
+
+test('a visible quote cannot substitute for a training settlement', () => {
+  const tape = versionedTape();
+  const first = Study.trainingWindows(Study.defaultConfig, tape.bars.length).windows[0];
+  tape.bars[first.trainSettlement].settledAt = tape.bars[first.testFirst].marketAt;
+  const result = DataClock.run(tape);
+  assert.equal(result.delayed, 0);
+  assert.equal(result.training[0].latePrices, 1);
+  assert.equal(result.training[0].pointInTimeWinner, null);
+  assert.equal(result.rolling.evidence[0].pointInTimeStatus, 'no-window');
+});
+
+test('versioned price timestamps reject duplicates in different time zones and settlements before the market', () => {
+  const tape = versionedTape();
+  tape.bars[0].versions.push({ availableAt: '2020-01-01T17:00:00+08:00', value: 100 });
+  assert.throws(() => DataClock.validate(tape), /报价版本有误/);
+  tape.bars[0].versions[1].availableAt = '2020-01-01T18:00:00+08:00';
+  assert.equal(DataClock.validate(tape).bars[0].versions[1].availableAt, '2020-01-01T10:00:00.000Z');
+  tape.bars[0].settledAt = '2020-01-01T08:00:00Z';
+  assert.throws(() => DataClock.validate(tape), /第 1 条价格有误/);
+});
+
+test('a report with 512 prices and eight versions per quote fits the same import limit', () => {
+  const tape = versionedTape();
+  const sample = tape.bars;
+  tape.bars = Array.from({ length: 512 }, (_, index) => {
+    const marketAt = new Date(Date.UTC(2021, 0, index + 1)).toISOString();
+    const { open } = sample[index % sample.length];
+    return { marketAt, settledAt: marketAt, open, versions: Array.from({ length: 8 }, (_, offset) => ({
+      availableAt: new Date(Date.UTC(2021, 0, index + 1, offset)).toISOString(), value: open + offset
+    })) };
+  });
+  const report = DataClock.report(tape, one);
+  const saved = DataClock.read(JSON.stringify(report, null, 2));
+  assert.deepEqual(DataClock.report(saved.dataset, saved.config), report);
 });

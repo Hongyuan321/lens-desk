@@ -39,12 +39,15 @@ async function main([command, ...args]) {
     return;
   }
   if (command === 'clock') {
-    const { input, seed, delay, candidate, bps, out } = flags(args, ['input', 'seed', 'delay', 'candidate', 'bps', 'out']);
-    if (input && (seed !== undefined || delay !== undefined)) throw Error('价格文件已声明可见时间，请移除样例种子或延迟参数。');
+    const { input, seed, delay, version, candidate, bps, out } = flags(args, ['input', 'seed', 'delay', 'version', 'candidate', 'bps', 'out']);
+    if (version !== undefined && version !== '1' && version !== '2') throw Error('样例版本须为 1 或 2。');
+    if (input && [seed, delay, version].some(value => value !== undefined)) throw Error('价格文件已声明可见时间，请移除样例参数。');
     if (input && (await fs.stat(input)).size > DataClock.maxBytes) throw Error(DataClock.sizeError);
-    const tape = input ? DataClock.decode(await fs.readFile(input, 'utf8')) : DataClock.sample(Number(seed ?? 42), Number(delay ?? 1));
-    const report = DataClock.report(tape, { candidate: candidate ?? DataClock.defaultConfig.candidate,
-      bps: Number(bps ?? DataClock.defaultConfig.bps) });
+    const sample = version === '2' ? DataClock.revisionSample : DataClock.sample;
+    const saved = input ? DataClock.read(await fs.readFile(input, 'utf8')) : null;
+    const tape = saved?.dataset ?? sample(Number(seed ?? 42), Number(delay ?? 1));
+    const report = DataClock.report(tape, { candidate: candidate ?? saved?.config?.candidate ?? DataClock.defaultConfig.candidate,
+      bps: bps === undefined ? saved?.config?.bps ?? DataClock.defaultConfig.bps : Number(bps) });
     const { periods, delayed, usedOlder } = report.result;
     await write(report, out, { periods, delayed, usedOlder });
     return;
@@ -63,7 +66,7 @@ async function main([command, ...args]) {
     console.log(JSON.stringify({ verified: true, ...await Receipt.verify(receipt, Study.run) }));
     return;
   }
-  throw Error('用法 · cli.cjs run [--seed=42] [--out=run.json] | verify run.json | matrix [--from=1] [--count=16] | clock [--input=tape.json] [--delay=1] [--candidate=M8] [--out=clock.json] | clock-matrix [--from=1] [--count=16] [--delays=0,1,4] [--out=matrix.json]');
+  throw Error('用法 · cli.cjs run [--seed=42] [--out=run.json] | verify run.json | matrix [--from=1] [--count=16] | clock [--input=tape.json] [--version=2] [--delay=1] [--candidate=M8] [--out=clock.json] | clock-matrix [--from=1] [--count=16] [--delays=0,1,4] [--out=matrix.json]');
 }
 
 main(process.argv.slice(2)).catch(error => {

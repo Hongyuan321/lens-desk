@@ -20,10 +20,14 @@ const QuantStudy = (() => {
     return { seed, bps, train, test, family };
   }
 
-  function decide(bars, candidate, source) {
-    const signal = bars[source] / bars[source - candidate.lookback] - 1;
+  function decidePair(candidate, source, earlier, latest) {
+    const signal = latest / earlier - 1;
     const position = candidate.family === 'momentum' ? Number(signal > 0) : Number(signal < 0);
     return { source, signal, position };
+  }
+
+  function decide(bars, candidate, source) {
+    return decidePair(candidate, source, bars[source - candidate.lookback], bars[source]);
   }
 
   function plan(bars, candidate, first, last, decideAt = decide) {
@@ -123,6 +127,6 @@ const QuantStudy = (() => {
         medianHold: median('hold'), medianDelta: median('delta') } };
   }
 
-  return { version, defaultConfig, families, candidates, configuration, run, matrix, trainingWindows, trainingRanking, decide };
+  return { version, defaultConfig, families, candidates, configuration, run, matrix, trainingWindows, trainingRanking, decide, decidePair };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = QuantStudy;
