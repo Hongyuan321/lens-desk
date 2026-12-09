@@ -57,6 +57,21 @@
       for (const value of [label, pct(data.net), pct(data.drawdown), data.fills]) row.insertCell().textContent = value;
     }
     $('clock-summary').replaceChildren(table);
+    const training = element('table');
+    const titles = training.createTHead().insertRow();
+    for (const text of ['折', '选参时刻（UTC）', '原结算（UTC）', '原窗未发布', '原窗赢家', '可用窗结算（UTC）', '复算赢家']) {
+      const cell = element('th', text);
+      cell.scope = 'col';
+      titles.append(cell);
+    }
+    const trainingRows = training.createTBody();
+    for (const item of report.result.training) {
+      const row = trainingRows.insertRow();
+      for (const value of [item.fold, item.decisionAt, item.plannedSettlementAt, item.latePrices, item.originalWinner,
+        item.eligibleSettlementAt ?? '无完整可用窗', item.eligibleWinner ?? '跳过']) row.insertCell().textContent = value;
+    }
+    $('clock-training').replaceChildren(report.result.training.length ?
+      training : element('p', '当前价格条数不足以形成完整训练与测试窗口。'));
     const slider = $('clock-slider');
     slider.max = periods - 1;
     const firstChanged = report.result.evidence.findIndex(row => row.delayed &&

@@ -59,6 +59,32 @@ const StudyDataClock = (() => {
     return { net: account.net, drawdown: account.drawdown, fills: account.fills, fees: account.fees };
   }
 
+  function trainingAudit(bars, bps) {
+    const config = { ...Study.defaultConfig, bps };
+    const prices = bars.map(bar => bar.open);
+    const releases = bars.map(bar => epoch(bar.availableAt));
+    const { maxLookback, windows } = Study.trainingWindows(config, bars.length);
+    return windows.map(window => {
+      const cutoff = epoch(bars[window.decision].marketAt);
+      // The earliest lookback input and the last settlement bound the complete training data.
+      const needed = (start, last) => releases.slice(start - 1 - maxLookback, last + 2);
+      const latePrices = needed(window.trainFirst, window.trainLast).filter(time => time > cutoff).length;
+      let first = window.trainFirst;
+      let last = window.trainLast;
+      while (first > maxLookback && needed(first, last).some(time => time > cutoff)) {
+        first--;
+        last--;
+      }
+      const known = first > maxLookback;
+      const originalWinner = Study.trainingRanking(prices, config, window.trainFirst, window.trainLast)[0].id;
+      const eligibleWinner = known ? latePrices ? Study.trainingRanking(prices, config, first, last)[0].id : originalWinner : null;
+      return { fold: window.number, decisionAt: bars[window.decision].marketAt,
+        plannedSettlementAt: bars[window.trainSettlement].marketAt, latePrices, originalWinner,
+        eligibleSettlementAt: known ? bars[last + 1].marketAt : null, eligibleWinner,
+        shift: known ? window.trainFirst - first : null };
+    });
+  }
+
   function run(input, { candidate: id, bps } = defaultConfig) {
     const dataset = validate(input);
     const candidate = Study.candidates.find(item => item.id === id);
@@ -106,7 +132,8 @@ const StudyDataClock = (() => {
     }
     return { config: { candidate: id, bps }, periods: horizon, delayed: evidence.filter(row => row.delayed).length,
       usedOlder: evidence.filter(row => row.observedLag > 0).length,
-      noVisiblePair: evidence.filter(row => row.source === null).length, compare, evidence };
+      noVisiblePair: evidence.filter(row => row.source === null).length, compare, evidence,
+      training: trainingAudit(bars, bps) };
   }
 
   function report(dataset, config) {

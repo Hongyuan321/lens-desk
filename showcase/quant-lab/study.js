@@ -40,24 +40,39 @@ const QuantStudy = (() => {
     })).sort((a, b) => b.net - a.net || a.drawdown - b.drawdown || (a.id < b.id ? -1 : 1));
   }
 
+  function candidatePool(config) {
+    return candidates.filter(candidate => config.family === 'all' || candidate.family === config.family);
+  }
+
+  function trainingWindows(config, size) {
+    const maxLookback = Math.max(...candidatePool(config).map(candidate => candidate.lookback));
+    const first = maxLookback + 1 + config.train + gap;
+    const windows = [];
+    for (let testFirst = first; testFirst + config.test <= size - 1; testFirst += config.test) {
+      const trainFirst = testFirst - config.train - gap;
+      const trainLast = testFirst - gap - 1;
+      windows.push({ number: windows.length + 1, trainFirst, trainLast, trainSettlement: trainLast + 1,
+        decision: testFirst - 1, testFirst, testLast: testFirst + config.test - 1 });
+    }
+    return { first, maxLookback, windows };
+  }
+
+  function trainingRanking(bars, config, first, last) {
+    return rank(bars.slice(0, last + 2), candidatePool(config), first, last, config.bps);
+  }
+
   function run(input = defaultConfig, supplied) {
     const config = configuration(input);
     const bars = supplied ?? Clock.market(config.seed);
-    const selected = candidates.filter(candidate => config.family === 'all' || candidate.family === config.family);
-    const maxLookback = Math.max(...selected.map(candidate => candidate.lookback));
-    const first = maxLookback + 1 + config.train + gap;
+    const selected = candidatePool(config);
+    const { first, windows: schedule } = trainingWindows(config, bars.length);
     const folds = [];
     const decisions = [];
-    for (let testFirst = first; testFirst + config.test <= bars.length - 1; testFirst += config.test) {
-      const testLast = testFirst + config.test - 1;
-      const trainFirst = testFirst - config.train - gap;
-      const trainLast = testFirst - gap - 1;
-      const observed = bars.slice(0, trainLast + 2);
-      const ranking = rank(observed, selected, trainFirst, trainLast, config.bps);
+    for (const window of schedule) {
+      const ranking = trainingRanking(bars, config, window.trainFirst, window.trainLast);
       const winner = ranking[0];
-      folds.push({ number: folds.length + 1, trainFirst, trainLast, trainSettlement: trainLast + 1, decision: testFirst - 1,
-        testFirst, testLast, winner: winner.id, trials: ranking });
-      decisions.push(...plan(bars, winner, testFirst, testLast));
+      folds.push({ ...window, winner: winner.id, trials: ranking });
+      decisions.push(...plan(bars, winner, window.testFirst, window.testLast));
     }
     if (folds.length < 2) throw Error('价格序列不足以形成两段完整样本外窗口。');
     const last = folds.at(-1).testLast;
@@ -107,6 +122,6 @@ const QuantStudy = (() => {
         medianHold: median('hold'), medianDelta: median('delta') } };
   }
 
-  return { version, defaultConfig, families, candidates, configuration, run, matrix };
+  return { version, defaultConfig, families, candidates, configuration, run, matrix, trainingWindows, trainingRanking };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = QuantStudy;

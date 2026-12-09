@@ -2,6 +2,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const DataClock = require('./data-clock.js');
+const Study = require('./study.js');
 
 const one = { candidate: 'M1', bps: 25 };
 
@@ -11,6 +12,35 @@ test('the three policies agree when every price is available at the event time',
   assert.equal(result.usedOlder, 0);
   assert.deepEqual(result.compare.marketClock, result.compare.strict);
   assert.deepEqual(result.compare.strict, result.compare.lastSeen);
+  assert(result.training.every(fold => fold.shift === 0 && fold.latePrices === 0 && fold.originalWinner === fold.eligibleWinner));
+});
+
+test('a late training settlement moves the window back or skips if it lacks warm-up prices', () => {
+  const tape = DataClock.sample(42, 0);
+  const [first, second] = Study.trainingWindows(Study.defaultConfig, tape.bars.length).windows;
+  for (const fold of [first, second]) {
+    tape.bars[fold.trainSettlement].availableAt = tape.bars[fold.testFirst].marketAt;
+  }
+  const { training } = DataClock.run(tape);
+  assert.equal(training[0].latePrices, 1);
+  assert.equal(training[0].eligibleWinner, null);
+  assert.equal(training[0].shift, null);
+  assert.equal(training[1].latePrices, 1);
+  assert.equal(training[1].shift, 1);
+  assert.equal(training[1].eligibleSettlementAt, tape.bars[second.trainSettlement - 1].marketAt);
+  assert.equal(training[1].decisionAt, tape.bars[second.decision].marketAt);
+  const prices = tape.bars.map(bar => bar.open);
+  assert.equal(training[1].eligibleWinner,
+    Study.trainingRanking(prices, Study.defaultConfig, second.trainFirst - 1, second.trainLast - 1)[0].id);
+});
+
+test('the same cutoff accepts a release at the decision and reports insufficient samples separately', () => {
+  const tape = DataClock.sample(42, 0);
+  const first = Study.trainingWindows(Study.defaultConfig, tape.bars.length).windows[0];
+  tape.bars[first.trainSettlement].availableAt = tape.bars[first.decision].marketAt;
+  assert.equal(DataClock.run(tape).training[0].shift, 0);
+  tape.bars = tape.bars.slice(0, 20);
+  assert.deepEqual(DataClock.run(tape).training, []);
 });
 
 test('the latest fully visible pair preserves the candidate lookback when either endpoint is delayed', () => {
