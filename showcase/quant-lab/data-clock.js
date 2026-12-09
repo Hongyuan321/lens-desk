@@ -4,8 +4,10 @@ const StudyDataClock = (() => {
   const Study = typeof module !== 'undefined' && module.exports ? require('./study.js') : QuantStudy;
   const tapeFormat = 'quant-lab-open-tape';
   const reportFormat = 'quant-lab-data-clock';
-  const maxBytes = 512 * 1024;
+  const maxBytes = 1024 * 1024;
+  const sizeError = '价格文件或时钟报告不能超过 1 MB。';
   const defaultConfig = { candidate: 'M8', bps: 25 };
+  const cash = { source: null, signal: null, position: 0 };
 
   function epoch(value) {
     if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value)) return NaN;
@@ -47,7 +49,7 @@ const StudyDataClock = (() => {
   }
 
   function decode(text) {
-    if (typeof text !== 'string' || new TextEncoder().encode(text).length > maxBytes) throw Error('价格文件不能超过 512 KB。');
+    if (typeof text !== 'string' || new TextEncoder().encode(text).length > maxBytes) throw Error(sizeError);
     let value;
     try { value = JSON.parse(text.replace(/^\uFEFF/, '')); }
     catch { throw Error('请选择有效的价格 JSON 文件。'); }
@@ -59,15 +61,17 @@ const StudyDataClock = (() => {
     return { net: account.net, drawdown: account.drawdown, fills: account.fills, fees: account.fees };
   }
 
-  function trainingAudit(bars, bps) {
-    const config = { ...Study.defaultConfig, bps };
-    const prices = bars.map(bar => bar.open);
-    const releases = bars.map(bar => epoch(bar.availableAt));
-    const { maxLookback, windows } = Study.trainingWindows(config, bars.length);
+  function accountFor(prices, first, bps, decisions) {
+    const account = Clock.replay(prices, { first, bps, decisions });
+    if (!Number.isFinite(account.equity) || account.equity <= 0) throw Error('价格跨度无法稳定计算净值，请核对价格单位。');
+    return account;
+  }
+
+  function trainingAudit({ bars, prices, available, market }, config, { maxLookback, windows }) {
     return windows.map(window => {
-      const cutoff = epoch(bars[window.decision].marketAt);
+      const cutoff = market[window.decision];
       // The earliest lookback input and the last settlement bound the complete training data.
-      const needed = (start, last) => releases.slice(start - 1 - maxLookback, last + 2);
+      const needed = (start, last) => available.slice(start - 1 - maxLookback, last + 2);
       const latePrices = needed(window.trainFirst, window.trainLast).filter(time => time > cutoff).length;
       let first = window.trainFirst;
       let last = window.trainLast;
@@ -85,6 +89,50 @@ const StudyDataClock = (() => {
     });
   }
 
+  function availableAt(available, candidate, source) {
+    return Math.max(available[source], available[source - candidate.lookback]);
+  }
+
+  function rollingAudit({ bars, prices, available, market }, { first, windows }, training, bps) {
+    if (!windows.length) return null;
+    const lookup = new Map(Study.candidates.map(candidate => [candidate.id, candidate]));
+    const paths = { marketClock: [], signalsOnly: [], checked: [] };
+    const evidence = [];
+    for (const [index, window] of windows.entries()) {
+      const fold = training[index];
+      const original = lookup.get(fold.originalWinner);
+      const eligible = lookup.get(fold.eligibleWinner);
+      for (let fill = window.testFirst; fill <= window.testLast; fill++) {
+        const source = fill - 1;
+        const cutoff = market[source];
+        const originalReady = availableAt(available, original, source);
+        const eligibleReady = eligible ? availableAt(available, eligible, source) : null;
+        const baseline = Study.decide(prices, original, source);
+        const signalStatus = originalReady <= cutoff ? 'available' : 'late';
+        const status = !eligible ? 'no-window' : eligibleReady <= cutoff ? 'available' : 'late';
+        const signals = signalStatus === 'available' ? baseline : cash;
+        const checked = status === 'available' ? Study.decide(prices, eligible, source) : cash;
+        paths.marketClock.push(baseline);
+        paths.signalsOnly.push(signals);
+        paths.checked.push(checked);
+        evidence.push({ fold: fold.fold, fill, decisionAt: bars[source].marketAt, openingAt: bars[fill].marketAt,
+          originalCandidate: original.id, checkedCandidate: eligible?.id ?? null,
+          originalRequiredAt: new Date(originalReady).toISOString(),
+          checkedRequiredAt: eligibleReady === null ? null : new Date(eligibleReady).toISOString(),
+          signalStatus, status, positions: { marketClock: baseline.position, signalsOnly: signals.position, checked: checked.position } });
+      }
+    }
+    const accounts = Object.fromEntries(Object.entries(paths).map(([id, decisions]) => [id, accountFor(prices, first, bps, decisions)]));
+    for (const [index, row] of evidence.entries()) {
+      row.equity = Object.fromEntries(Object.entries(accounts).map(([id, ledger]) => [id, ledger.rows[index].equity]));
+    }
+    return { periods: evidence.length, skippedFolds: training.filter(fold => fold.eligibleWinner === null).length,
+      signalsOnlyLate: evidence.filter(row => row.signalStatus === 'late').length,
+      checkedLate: evidence.filter(row => row.status === 'late').length,
+      checkedNoWindow: evidence.filter(row => row.status === 'no-window').length,
+      compare: Object.fromEntries(Object.entries(accounts).map(([id, ledger]) => [id, stats(ledger)])), evidence };
+  }
+
   function run(input, { candidate: id, bps } = defaultConfig) {
     const dataset = validate(input);
     const candidate = Study.candidates.find(item => item.id === id);
@@ -96,13 +144,8 @@ const StudyDataClock = (() => {
     const first = candidate.lookback + 1;
     const horizon = bars.length - first - 1;
     const reported = [], strict = [], lastSeen = [], evidence = [];
-    const cash = { source: null, signal: null, position: 0 };
-    const readyAt = source => Math.max(available[source], available[source - candidate.lookback]);
-    function signalAt(source) {
-      const signal = prices[source] / prices[source - candidate.lookback] - 1;
-      const position = candidate.family === 'momentum' ? Number(signal > 0) : Number(signal < 0);
-      return { source, signal, position };
-    }
+    const readyAt = source => availableAt(available, candidate, source);
+    const signalAt = source => Study.decide(prices, candidate, source);
 
     for (let offset = 0; offset < horizon; offset++) {
       const fill = first + offset;
@@ -126,14 +169,15 @@ const StudyDataClock = (() => {
     }
     const compare = {};
     for (const [key, decisions] of Object.entries({ marketClock: reported, strict, lastSeen })) {
-      const account = Clock.replay(prices, { first, bps, decisions });
-      if (!Number.isFinite(account.equity) || account.equity <= 0) throw Error('价格跨度无法稳定计算净值，请核对价格单位。');
-      compare[key] = stats(account);
+      compare[key] = stats(accountFor(prices, first, bps, decisions));
     }
+    const tape = { bars, prices, available, market };
+    const config = { ...Study.defaultConfig, bps };
+    const schedule = Study.trainingWindows(config, bars.length);
+    const training = trainingAudit(tape, config, schedule);
     return { config: { candidate: id, bps }, periods: horizon, delayed: evidence.filter(row => row.delayed).length,
-      usedOlder: evidence.filter(row => row.observedLag > 0).length,
-      noVisiblePair: evidence.filter(row => row.source === null).length, compare, evidence,
-      training: trainingAudit(bars, bps) };
+      usedOlder: evidence.filter(row => row.observedLag > 0).length, noVisiblePair: evidence.filter(row => row.source === null).length,
+      compare, evidence, training, rolling: rollingAudit(tape, schedule, training, bps) };
   }
 
   function report(dataset, config) {
@@ -141,6 +185,6 @@ const StudyDataClock = (() => {
     return { format: reportFormat, version: 1, dataset: normalized, result: run(normalized, config) };
   }
 
-  return { sample, validate, decode, run, report, defaultConfig, maxBytes };
+  return { sample, validate, decode, run, report, defaultConfig, maxBytes, sizeError };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = StudyDataClock;

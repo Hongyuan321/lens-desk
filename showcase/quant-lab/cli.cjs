@@ -40,7 +40,7 @@ async function main([command, ...args]) {
   if (command === 'clock') {
     const { input, seed, delay, candidate, bps, out } = flags(args, ['input', 'seed', 'delay', 'candidate', 'bps', 'out']);
     if (input && (seed !== undefined || delay !== undefined)) throw Error('价格文件已声明可见时间，请移除样例种子或延迟参数。');
-    if (input && (await fs.stat(input)).size > DataClock.maxBytes) throw Error('价格文件不能超过 512 KB。');
+    if (input && (await fs.stat(input)).size > DataClock.maxBytes) throw Error(DataClock.sizeError);
     const tape = input ? DataClock.decode(await fs.readFile(input, 'utf8')) : DataClock.sample(Number(seed ?? 42), Number(delay ?? 1));
     const report = DataClock.report(tape, { candidate: candidate ?? DataClock.defaultConfig.candidate,
       bps: Number(bps ?? DataClock.defaultConfig.bps) });

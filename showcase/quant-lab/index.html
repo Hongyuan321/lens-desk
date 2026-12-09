@@ -77,6 +77,15 @@
       <h3>走步训练结算核对</h3>
       <p class="muted">按默认 42 期训练、18 期测试核对每折选参。尚有价格未发布时，往前查找完整训练窗。</p>
       <div id="clock-training" class="table-scroll"></div>
+      <section aria-labelledby="clock-rolling-title">
+        <h3 id="clock-rolling-title">同区间样本外账本</h3>
+        <p id="clock-rolling-status" class="muted"></p>
+        <div id="clock-rolling-table" class="table-scroll"></div>
+        <div class="clock-evidence" id="clock-rolling-box" hidden>
+          <label><span id="clock-rolling-label">查看样本外单期</span><input id="clock-rolling-slider" type="range" min="0" value="0"></label>
+          <dl id="clock-rolling-evidence" class="facts"></dl>
+        </div>
+      </section>
     </section>
     <section id="audit" class="panel split-panel" aria-labelledby="audit-title">
       <div class="row"><h2 id="audit-title">研究复核</h2><span id="audit-mode" class="muted" role="status"></span></div>

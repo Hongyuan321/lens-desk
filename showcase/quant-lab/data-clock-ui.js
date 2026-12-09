@@ -15,6 +15,30 @@
     return node;
   }
 
+  function table(headers, rows) {
+    const result = element('table');
+    const title = result.createTHead().insertRow();
+    for (const label of headers) {
+      const cell = element('th', label);
+      cell.scope = 'col';
+      title.append(cell);
+    }
+    const body = result.createTBody();
+    for (const values of rows) {
+      const row = body.insertRow();
+      for (const value of values) row.insertCell().textContent = value;
+    }
+    return result;
+  }
+
+  function facts(id, values) {
+    $(id).replaceChildren(...values.map(([label, value]) => {
+      const cell = element('div');
+      cell.append(element('dt', label), element('dd', value));
+      return cell;
+    }));
+  }
+
   function showPoint(index) {
     const row = current.result.evidence[index];
     $('clock-slider-title').textContent = `查看单期 · ${index + 1} / ${current.result.periods}`;
@@ -22,56 +46,64 @@
       '原定信号需要的价格晚于决策时点才可见。' : '原定的两条价格在决策时均可见。';
     const available = row.source === null ? '暂无完整可见价格对' :
       `${current.dataset.bars[row.source].marketAt} · 滞后 ${row.observedLag} 个开盘`;
-    $('clock-evidence').replaceChildren(...[
+    facts('clock-evidence', [
       ['决策时间（UTC）', row.decisionAt],
       ['下次模拟成交（UTC）', row.openingAt],
       ['原定价格对最迟可见（UTC）', row.requiredAt],
       ['最近可见价格对的末端', available],
       ['最近价格对最迟可见（UTC）', row.sourceReadyAt || '尚无可见价格对'],
       ['三条对照的仓位', `乐观 ${position(row.marketPosition)} · 严格 ${position(row.strictPosition)} · 最近可见 ${position(row.asOfPosition)}`]
-    ].map(([label, text]) => {
-      const cell = element('div');
-      cell.append(element('dt', label), element('dd', text));
-      return cell;
-    }));
+    ]);
+  }
+
+  function showRollingPoint(index) {
+    const rolling = current.result.rolling;
+    const row = rolling.evidence[index];
+    $('clock-rolling-label').textContent = `查看样本外单期 · ${index + 1} / ${rolling.periods}`;
+    const status = { available: '通过', late: '信号晚到，持现金', 'no-window': '无完整训练窗，持现金' };
+    facts('clock-rolling-evidence', [
+      ['决策时间（UTC）', row.decisionAt],
+      ['状态', status[row.status]],
+      ['原窗候选 → 核对后候选', row.originalCandidate + ' → ' + (row.checkedCandidate ?? '跳过')],
+      ['核对后价格最迟可见（UTC）', row.checkedRequiredAt ?? '无待用价格对'],
+      ['原路 / 只查信号 / 双核对', Object.values(row.positions).map(position).join(' / ')],
+      ['核对后净值（初值 100）', (row.equity.checked * 100).toFixed(2)]
+    ]);
+  }
+
+  function renderRolling(rolling) {
+    $('clock-rolling-box').hidden = !rolling;
+    $('clock-rolling-table').replaceChildren();
+    if (!rolling) {
+      $('clock-rolling-status').textContent = '当前价格条数不足以形成样本外区间。';
+      return;
+    }
+    $('clock-rolling-status').textContent = `连续跑 ${rolling.periods} 期。双核对路径因无训练窗持现金 ${rolling.checkedNoWindow} 期，因信号晚到持现金 ${rolling.checkedLate} 期。`;
+    const labels = { marketClock: '原窗选参，假设即时可见', signalsOnly: '沿用原窗选参，只核对信号', checked: '同时核对训练窗与信号' };
+    $('clock-rolling-table').append(table(['路径', '净收益', '最大回撤', '成交次数'], Object.entries(rolling.compare)
+      .map(([key, data]) => [labels[key], pct(data.net), pct(data.drawdown), data.fills])));
+    const slider = $('clock-rolling-slider');
+    slider.max = rolling.periods - 1;
+    const changed = rolling.evidence.findIndex(row => row.positions.checked !== row.positions.marketClock);
+    slider.value = Math.max(0, changed);
+    showRollingPoint(slider.valueAsNumber);
   }
 
   function render(report) {
     current = report;
     const { compare, periods, delayed, usedOlder } = report.result;
     $('clock-source').textContent = `${report.dataset.label} · 检查 ${periods} 期 · ${delayed} 期信号未按时可见 · ${usedOlder} 期用了更早的价格对`;
-    const table = element('table');
-    const headers = table.createTHead().insertRow();
-    for (const label of ['执行方式', '净收益', '最大回撤', '成交次数']) {
-      const cell = element('th', label);
-      cell.scope = 'col';
-      headers.append(cell);
-    }
-    const body = table.createTBody();
-    for (const [label, data] of [
+    $('clock-summary').replaceChildren(table(['执行方式', '净收益', '最大回撤', '成交次数'], [
       ['仅按行情时钟（乐观对照）', compare.marketClock],
       ['严格可见（缺信号持现金）', compare.strict],
       ['最近可见（保持回看长度）', compare.lastSeen]
-    ]) {
-      const row = body.insertRow();
-      for (const value of [label, pct(data.net), pct(data.drawdown), data.fills]) row.insertCell().textContent = value;
-    }
-    $('clock-summary').replaceChildren(table);
-    const training = element('table');
-    const titles = training.createTHead().insertRow();
-    for (const text of ['折', '选参时刻（UTC）', '原结算（UTC）', '原窗未发布', '原窗赢家', '可用窗结算（UTC）', '复算赢家']) {
-      const cell = element('th', text);
-      cell.scope = 'col';
-      titles.append(cell);
-    }
-    const trainingRows = training.createTBody();
-    for (const item of report.result.training) {
-      const row = trainingRows.insertRow();
-      for (const value of [item.fold, item.decisionAt, item.plannedSettlementAt, item.latePrices, item.originalWinner,
-        item.eligibleSettlementAt ?? '无完整可用窗', item.eligibleWinner ?? '跳过']) row.insertCell().textContent = value;
-    }
-    $('clock-training').replaceChildren(report.result.training.length ?
-      training : element('p', '当前价格条数不足以形成完整训练与测试窗口。'));
+    ].map(([label, data]) => [label, pct(data.net), pct(data.drawdown), data.fills])));
+    $('clock-training').replaceChildren(report.result.training.length ? table(
+      ['折', '选参时刻（UTC）', '原结算（UTC）', '原窗未发布', '原窗赢家', '可用窗结算（UTC）', '复算赢家'],
+      report.result.training.map(item => [item.fold, item.decisionAt, item.plannedSettlementAt, item.latePrices, item.originalWinner,
+        item.eligibleSettlementAt ?? '无完整可用窗', item.eligibleWinner ?? '跳过'])) :
+      element('p', '当前价格条数不足以形成完整训练与测试窗口。'));
+    renderRolling(report.result.rolling);
     const slider = $('clock-slider');
     slider.max = periods - 1;
     const firstChanged = report.result.evidence.findIndex(row => row.delayed &&
@@ -96,6 +128,7 @@
     } catch (error) { $('clock-message').textContent = error.message; }
   });
   $('clock-slider').addEventListener('input', event => showPoint(event.target.valueAsNumber));
+  $('clock-rolling-slider').addEventListener('input', event => showRollingPoint(event.target.valueAsNumber));
   $('clock-open').addEventListener('click', () => $('clock-file').click());
   $('clock-file').addEventListener('change', async event => {
     const file = event.target.files[0];
@@ -103,7 +136,7 @@
     if (!file) return;
     const request = ++revision;
     try {
-      if (file.size > DataClock.maxBytes) throw Error('价格文件不能超过 512 KB。');
+      if (file.size > DataClock.maxBytes) throw Error(DataClock.sizeError);
       const tape = DataClock.decode(await file.text());
       if (request !== revision) return;
       render(calculate(tape));

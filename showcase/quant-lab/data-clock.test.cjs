@@ -3,6 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const DataClock = require('./data-clock.js');
 const Study = require('./study.js');
+const Clock = require('../quant-clock/engine.js');
 
 const one = { candidate: 'M1', bps: 25 };
 
@@ -13,6 +14,44 @@ test('the three policies agree when every price is available at the event time',
   assert.deepEqual(result.compare.marketClock, result.compare.strict);
   assert.deepEqual(result.compare.strict, result.compare.lastSeen);
   assert(result.training.every(fold => fold.shift === 0 && fold.latePrices === 0 && fold.originalWinner === fold.eligibleWinner));
+  const walk = Study.run().results.walk;
+  assert.equal(result.rolling.periods, walk.rows.length);
+  assert.equal(result.rolling.skippedFolds, 0);
+  assert.equal(result.rolling.compare.checked.net, walk.net);
+  assert.deepEqual(result.rolling.compare.marketClock, result.rolling.compare.signalsOnly);
+  assert.deepEqual(result.rolling.compare.signalsOnly, result.rolling.compare.checked);
+});
+
+test('out-of-sample ledger follows checked candidates and keeps capital across folds', () => {
+  const tape = DataClock.sample(42, 4);
+  const result = DataClock.run(tape);
+  const { rolling } = result;
+  assert.equal(rolling.periods, 90);
+  assert.equal(rolling.skippedFolds, 1);
+  assert.equal(rolling.checkedNoWindow, 18);
+  assert.equal(result.training[2].eligibleWinner, 'R3');
+  assert(rolling.evidence.slice(0, 18).every(row => row.status === 'no-window' && row.equity.checked === 1));
+  assert(rolling.evidence.filter(row => row.fold === 3).every(row => row.checkedCandidate === 'R3'));
+  assert(rolling.evidence.filter(row => row.status === 'available').every(row => row.checkedRequiredAt <= row.decisionAt));
+  assert(rolling.evidence.filter(row => row.status === 'late').every(row => row.positions.checked === 0));
+  const account = Clock.replay(tape.bars.map(bar => bar.open), {
+    first: rolling.evidence[0].fill, bps: 25,
+    decisions: rolling.evidence.map(row => ({ source: null, signal: null, position: row.positions.checked }))
+  });
+  assert.equal(account.net, rolling.compare.checked.net);
+  assert.deepEqual(account.rows.map(row => row.equity), rolling.evidence.map(row => row.equity.checked));
+});
+
+test('a report at the supported tape limit can still be reopened', () => {
+  const tape = DataClock.sample();
+  const sample = tape.bars;
+  tape.bars = Array.from({ length: 512 }, (_, index) => ({
+    marketAt: new Date(Date.UTC(2021, 0, index + 1)).toISOString(),
+    availableAt: new Date(Date.UTC(2021, 0, index + 1 + (index % 5 === 0 ? 4 : 0))).toISOString(),
+    open: sample[index % sample.length].open
+  }));
+  const report = DataClock.report(tape);
+  assert.deepEqual(DataClock.decode(JSON.stringify(report, null, 2)), tape);
 });
 
 test('a late training settlement moves the window back or skips if it lacks warm-up prices', () => {
@@ -94,5 +133,5 @@ test('reopening a report reloads timestamps and ignores any edited analysis', ()
   const tape = DataClock.decode(JSON.stringify(edited));
   assert.deepEqual(DataClock.report(tape), original);
   assert.throws(() => DataClock.decode('{'), /有效的/);
-  assert.throws(() => DataClock.decode('字'.repeat(DataClock.maxBytes)), /512 KB/);
+  assert.throws(() => DataClock.decode('字'.repeat(Math.floor(DataClock.maxBytes / 3) + 1)), /1 MB/);
 });
