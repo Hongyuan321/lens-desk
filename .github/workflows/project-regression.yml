@@ -23,8 +23,13 @@ jobs:
         with:
           node-version: '22'
       - name: Run project suites
-        run: node --test test/*.test.js showcase/music-ai/plan.test.cjs showcase/quant-clock/engine.test.cjs showcase/quant-lab/study.test.cjs
+        run: node --test test/*.test.js showcase/music-ai/plan.test.cjs showcase/quant-clock/engine.test.cjs showcase/quant-lab/*.test.cjs
       - name: Verify a fresh research receipt
         run: |
           node showcase/quant-lab/cli.cjs run --seed=42 --out="$RUNNER_TEMP/quant-study-run.json"
           node showcase/quant-lab/cli.cjs verify "$RUNNER_TEMP/quant-study-run.json"
+      - name: Replay the data clock report
+        run: |
+          node showcase/quant-lab/cli.cjs clock --out="$RUNNER_TEMP/data-clock.json"
+          node showcase/quant-lab/cli.cjs clock --input="$RUNNER_TEMP/data-clock.json" --out="$RUNNER_TEMP/data-clock-replay.json"
+          cmp "$RUNNER_TEMP/data-clock.json" "$RUNNER_TEMP/data-clock-replay.json"
