@@ -20,6 +20,38 @@ test('the three policies agree when every price is available at the event time',
   assert.equal(result.rolling.compare.checked.net, walk.net);
   assert.deepEqual(result.rolling.compare.marketClock, result.rolling.compare.signalsOnly);
   assert.deepEqual(result.rolling.compare.signalsOnly, result.rolling.compare.checked);
+  assert.deepEqual(result.rolling.compare.checked, result.rolling.compare.pointInTime);
+});
+
+test('a complete training window with no historically visible signals cannot select a candidate', () => {
+  const tape = DataClock.sample(42, 0);
+  tape.bars = tape.bars.map(row => ({
+    ...row, availableAt: new Date(Date.parse(row.marketAt) + 86400000).toISOString()
+  }));
+  const result = DataClock.run(tape);
+  assert(result.training.every(fold => fold.eligibleWinner && fold.pointInTimeWinner === null && fold.pointInTimeSignals === 0));
+  const { rolling } = result;
+  assert(rolling.evidence.every(row => row.pointInTimeStatus === 'no-training-signals' && row.positions.pointInTime === 0));
+  assert.equal(rolling.pointInTimeNoFit, rolling.periods);
+  assert.equal(rolling.compare.pointInTime.fills, 0);
+});
+
+test('historical winner derives its coverage from the original decision times', () => {
+  const tape = DataClock.sample(42, 4);
+  const { training, rolling } = DataClock.run(tape);
+  for (const [index, fold] of training.entries()) {
+    if (!fold.pointInTimeWinner) continue;
+    const candidate = Study.candidates.find(item => item.id === fold.pointInTimeWinner);
+    const windows = Study.trainingWindows(Study.defaultConfig, tape.bars.length).windows;
+    let count = 0;
+    for (let fill = windows[index].trainFirst - fold.shift; fill <= windows[index].trainLast - fold.shift; fill++) {
+      const source = fill - 1;
+      const [first, end] = [tape.bars[source - candidate.lookback], tape.bars[source]];
+      if (first.availableAt <= end.marketAt && end.availableAt <= end.marketAt) count++;
+    }
+    assert.equal(fold.pointInTimeSignals, count);
+  }
+  assert(rolling.evidence.filter(row => row.pointInTimeStatus === 'available').every(row => row.pointInTimeRequiredAt <= row.decisionAt));
 });
 
 test('out-of-sample ledger follows checked candidates and keeps capital across folds', () => {

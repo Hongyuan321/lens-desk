@@ -60,14 +60,15 @@
     const rolling = current.result.rolling;
     const row = rolling.evidence[index];
     $('clock-rolling-label').textContent = `查看样本外单期 · ${index + 1} / ${rolling.periods}`;
-    const status = { available: '通过', late: '信号晚到，持现金', 'no-window': '无完整训练窗，持现金' };
+    const status = { available: '通过', late: '信号晚到，持现金', 'no-window': '无完整训练窗，持现金',
+      'no-training-signals': '训练期无可见信号，持现金' };
     facts('clock-rolling-evidence', [
       ['决策时间（UTC）', row.decisionAt],
-      ['状态', status[row.status]],
-      ['原窗候选 → 核对后候选', row.originalCandidate + ' → ' + (row.checkedCandidate ?? '跳过')],
-      ['核对后价格最迟可见（UTC）', row.checkedRequiredAt ?? '无待用价格对'],
-      ['原路 / 只查信号 / 双核对', Object.values(row.positions).map(position).join(' / ')],
-      ['核对后净值（初值 100）', (row.equity.checked * 100).toFixed(2)]
+      ['逐时点路径状态', status[row.pointInTimeStatus]],
+      ['原窗 / 可用窗 / 逐时点候选', [row.originalCandidate, row.checkedCandidate, row.pointInTimeCandidate].map(id => id ?? '跳过').join(' / ')],
+      ['逐时点价格最迟可见（UTC）', row.pointInTimeRequiredAt ?? '无待用价格对'],
+      ['四条路径仓位（按表格顺序）', Object.values(row.positions).map(position).join(' / ')],
+      ['逐时点净值（初值 100）', (row.equity.pointInTime * 100).toFixed(2)]
     ]);
   }
 
@@ -78,13 +79,14 @@
       $('clock-rolling-status').textContent = '当前价格条数不足以形成样本外区间。';
       return;
     }
-    $('clock-rolling-status').textContent = `连续跑 ${rolling.periods} 期。双核对路径因无训练窗持现金 ${rolling.checkedNoWindow} 期，因信号晚到持现金 ${rolling.checkedLate} 期。`;
-    const labels = { marketClock: '原窗选参，假设即时可见', signalsOnly: '沿用原窗选参，只核对信号', checked: '同时核对训练窗与信号' };
+    $('clock-rolling-status').textContent = `连续跑 ${rolling.periods} 期。逐时点路径因无可选候选持现金 ${rolling.pointInTimeNoFit} 期，因样本外信号晚到持现金 ${rolling.pointInTimeLate} 期。`;
+    const labels = { marketClock: '原窗选参，假设即时可见', signalsOnly: '沿用原窗选参，只核对样本外信号',
+      checked: '可用窗选参，核对样本外信号', pointInTime: '训练和样本外均逐时点核对' };
     $('clock-rolling-table').append(table(['路径', '净收益', '最大回撤', '成交次数'], Object.entries(rolling.compare)
       .map(([key, data]) => [labels[key], pct(data.net), pct(data.drawdown), data.fills])));
     const slider = $('clock-rolling-slider');
     slider.max = rolling.periods - 1;
-    const changed = rolling.evidence.findIndex(row => row.positions.checked !== row.positions.marketClock);
+    const changed = rolling.evidence.findIndex(row => row.positions.pointInTime !== row.positions.marketClock);
     slider.value = Math.max(0, changed);
     showRollingPoint(slider.valueAsNumber);
   }
@@ -99,9 +101,10 @@
       ['最近可见（保持回看长度）', compare.lastSeen]
     ].map(([label, data]) => [label, pct(data.net), pct(data.drawdown), data.fills])));
     $('clock-training').replaceChildren(report.result.training.length ? table(
-      ['折', '选参时刻（UTC）', '原结算（UTC）', '原窗未发布', '原窗赢家', '可用窗结算（UTC）', '复算赢家'],
+      ['折', '选参时刻（UTC）', '原结算（UTC）', '原窗未发布', '原窗赢家', '可用窗结算（UTC）', '可用窗赢家', '逐时点赢家', '赢家可见信号'],
       report.result.training.map(item => [item.fold, item.decisionAt, item.plannedSettlementAt, item.latePrices, item.originalWinner,
-        item.eligibleSettlementAt ?? '无完整可用窗', item.eligibleWinner ?? '跳过'])) :
+        item.eligibleSettlementAt ?? '无完整可用窗', item.eligibleWinner ?? '跳过',
+        item.pointInTimeWinner ?? '跳过', item.pointInTimeSignals + ' / 42'])) :
       element('p', '当前价格条数不足以形成完整训练与测试窗口。'));
     renderRolling(report.result.rolling);
     const slider = $('clock-slider');

@@ -67,6 +67,21 @@ const StudyDataClock = (() => {
     return account;
   }
 
+  function availableAt(available, candidate, source) {
+    return Math.max(available[source], available[source - candidate.lookback]);
+  }
+
+  function historicalWinner({ prices, available, market }, config, first, last) {
+    const coverage = new Map();
+    const ranking = Study.trainingRanking(prices, config, first, last, (observed, candidate, source) => {
+      if (availableAt(available, candidate, source) > market[source]) return cash;
+      coverage.set(candidate.id, (coverage.get(candidate.id) ?? 0) + 1);
+      return Study.decide(observed, candidate, source);
+    });
+    const winner = ranking.find(row => coverage.has(row.id));
+    return { pointInTimeWinner: winner?.id ?? null, pointInTimeSignals: coverage.get(winner?.id) ?? 0 };
+  }
+
   function trainingAudit({ bars, prices, available, market }, config, { maxLookback, windows }) {
     return windows.map(window => {
       const cutoff = market[window.decision];
@@ -85,41 +100,46 @@ const StudyDataClock = (() => {
       return { fold: window.number, decisionAt: bars[window.decision].marketAt,
         plannedSettlementAt: bars[window.trainSettlement].marketAt, latePrices, originalWinner,
         eligibleSettlementAt: known ? bars[last + 1].marketAt : null, eligibleWinner,
-        shift: known ? window.trainFirst - first : null };
+        shift: known ? window.trainFirst - first : null,
+        ...(known ? historicalWinner({ prices, available, market }, config, first, last) :
+          { pointInTimeWinner: null, pointInTimeSignals: 0 }) };
     });
   }
 
-  function availableAt(available, candidate, source) {
-    return Math.max(available[source], available[source - candidate.lookback]);
-  }
-
-  function rollingAudit({ bars, prices, available, market }, { first, windows }, training, bps) {
+  function rollingAudit(tape, { first, windows }, training, bps) {
     if (!windows.length) return null;
+    const { bars, prices, available, market } = tape;
     const lookup = new Map(Study.candidates.map(candidate => [candidate.id, candidate]));
-    const paths = { marketClock: [], signalsOnly: [], checked: [] };
+    const paths = { marketClock: [], signalsOnly: [], checked: [], pointInTime: [] };
     const evidence = [];
+    const visibility = (candidate, source, inactive) => {
+      if (!candidate) return { status: inactive, requiredAt: null, decision: cash };
+      const ready = availableAt(available, candidate, source);
+      const timely = ready <= market[source];
+      return { status: timely ? 'available' : 'late', requiredAt: new Date(ready).toISOString(),
+        decision: timely ? Study.decide(prices, candidate, source) : cash };
+    };
     for (const [index, window] of windows.entries()) {
       const fold = training[index];
       const original = lookup.get(fold.originalWinner);
       const eligible = lookup.get(fold.eligibleWinner);
+      const pointInTime = lookup.get(fold.pointInTimeWinner);
       for (let fill = window.testFirst; fill <= window.testLast; fill++) {
         const source = fill - 1;
-        const cutoff = market[source];
-        const originalReady = availableAt(available, original, source);
-        const eligibleReady = eligible ? availableAt(available, eligible, source) : null;
         const baseline = Study.decide(prices, original, source);
-        const signalStatus = originalReady <= cutoff ? 'available' : 'late';
-        const status = !eligible ? 'no-window' : eligibleReady <= cutoff ? 'available' : 'late';
-        const signals = signalStatus === 'available' ? baseline : cash;
-        const checked = status === 'available' ? Study.decide(prices, eligible, source) : cash;
+        const signals = visibility(original, source);
+        const checked = visibility(eligible, source, 'no-window');
+        const historical = visibility(pointInTime, source, eligible ? 'no-training-signals' : 'no-window');
         paths.marketClock.push(baseline);
-        paths.signalsOnly.push(signals);
-        paths.checked.push(checked);
+        paths.signalsOnly.push(signals.decision);
+        paths.checked.push(checked.decision);
+        paths.pointInTime.push(historical.decision);
         evidence.push({ fold: fold.fold, fill, decisionAt: bars[source].marketAt, openingAt: bars[fill].marketAt,
-          originalCandidate: original.id, checkedCandidate: eligible?.id ?? null,
-          originalRequiredAt: new Date(originalReady).toISOString(),
-          checkedRequiredAt: eligibleReady === null ? null : new Date(eligibleReady).toISOString(),
-          signalStatus, status, positions: { marketClock: baseline.position, signalsOnly: signals.position, checked: checked.position } });
+          originalCandidate: original.id, checkedCandidate: eligible?.id ?? null, pointInTimeCandidate: pointInTime?.id ?? null,
+          originalRequiredAt: signals.requiredAt, checkedRequiredAt: checked.requiredAt, pointInTimeRequiredAt: historical.requiredAt,
+          signalStatus: signals.status, status: checked.status, pointInTimeStatus: historical.status,
+          positions: { marketClock: baseline.position, signalsOnly: signals.decision.position,
+            checked: checked.decision.position, pointInTime: historical.decision.position } });
       }
     }
     const accounts = Object.fromEntries(Object.entries(paths).map(([id, decisions]) => [id, accountFor(prices, first, bps, decisions)]));
@@ -130,6 +150,8 @@ const StudyDataClock = (() => {
       signalsOnlyLate: evidence.filter(row => row.signalStatus === 'late').length,
       checkedLate: evidence.filter(row => row.status === 'late').length,
       checkedNoWindow: evidence.filter(row => row.status === 'no-window').length,
+      pointInTimeLate: evidence.filter(row => row.pointInTimeStatus === 'late').length,
+      pointInTimeNoFit: evidence.filter(row => ['no-window', 'no-training-signals'].includes(row.pointInTimeStatus)).length,
       compare: Object.fromEntries(Object.entries(accounts).map(([id, ledger]) => [id, stats(ledger)])), evidence };
   }
 

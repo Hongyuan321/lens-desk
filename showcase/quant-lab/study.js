@@ -26,8 +26,8 @@ const QuantStudy = (() => {
     return { source, signal, position };
   }
 
-  function plan(bars, candidate, first, last) {
-    return Array.from({ length: last - first + 1 }, (_, index) => decide(bars, candidate, first + index - 1));
+  function plan(bars, candidate, first, last, decideAt = decide) {
+    return Array.from({ length: last - first + 1 }, (_, index) => decideAt(bars, candidate, first + index - 1));
   }
 
   function summary(ledger) {
@@ -35,9 +35,9 @@ const QuantStudy = (() => {
     return { net, drawdown, fills, fees, violations };
   }
 
-  function rank(bars, candidates, first, last, bps) {
+  function rank(bars, candidates, first, last, bps, decideAt) {
     return candidates.map(candidate => ({
-      ...candidate, ...summary(Clock.replay(bars, { bps, first, decisions: plan(bars, candidate, first, last) }))
+      ...candidate, ...summary(Clock.replay(bars, { bps, first, decisions: plan(bars, candidate, first, last, decideAt) }))
     })).sort((a, b) => b.net - a.net || a.drawdown - b.drawdown || (a.id < b.id ? -1 : 1));
   }
 
@@ -58,8 +58,8 @@ const QuantStudy = (() => {
     return { first, maxLookback, windows };
   }
 
-  function trainingRanking(bars, config, first, last) {
-    return rank(bars.slice(0, last + 2), candidatePool(config), first, last, config.bps);
+  function trainingRanking(bars, config, first, last, decideAt) {
+    return rank(bars.slice(0, last + 2), candidatePool(config), first, last, config.bps, decideAt);
   }
 
   function run(input = defaultConfig, supplied) {
