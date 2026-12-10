@@ -84,6 +84,23 @@ const PayrollBackfill = (() => {
     return { format: 'quant-lab-payroll-window-comparison', version: 1, earlier: first, later: second, metrics };
   }
 
-  return { compile, asOf, run, compare };
+  function thresholdTrace(comparison, threshold) {
+    if (!Number.isInteger(threshold) || Math.abs(threshold) > 50000000) throw Error('岗位门槛须为范围内的整数。');
+    function windowTrace(report) {
+      const affected = report.rows.flatMap(row => {
+        const versions = row.versions.map(quote => ({ ...quote, passed: quote.value >= threshold }));
+        const [first, second, third] = versions;
+        if (first.passed === second.passed && first.passed === third.passed) return [];
+        return [{ month: row.month, restored: first.passed === third.passed, versions }];
+      });
+      const restored = affected.filter(row => row.restored).length;
+      return { sampleFrom: report.sampleFrom, sampleThrough: report.sampleThrough, total: report.rows.length,
+        lasting: affected.length - restored, restored, affected };
+    }
+    return { format: 'quant-lab-payroll-threshold-trace', version: 1, threshold,
+      earlier: windowTrace(comparison.earlier), later: windowTrace(comparison.later) };
+  }
+
+  return { compile, asOf, run, compare, thresholdTrace };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PayrollBackfill;

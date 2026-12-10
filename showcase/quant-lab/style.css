@@ -80,6 +80,7 @@ tr.winner td { color: var(--accent); }
 .macro-versions { padding-left: 24px; font-size: .86rem; }
 .macro-versions li { margin-block: 6px; }
 .macro-emphasis { color: var(--accent); font-weight: 660; }
+#payroll-threshold-trace label { max-width: 250px; margin-block: 7px; }
 .clock-evidence { padding: .66rem .75rem; border: 1px solid var(--line); border-radius: 7px; margin-top: 10px; }
 .clock-evidence input[type="range"] { accent-color: var(--accent); min-height: auto; padding-inline: 0; }
 .clock-evidence p { margin: 4px 0; }

@@ -127,6 +127,20 @@
           <tbody id="payroll-backfill-rows"></tbody>
         </table>
       </div>
+      <section id="payroll-threshold-trace" class="clock-evidence" aria-labelledby="threshold-title" hidden>
+        <h3 id="threshold-title">调整门槛 · 查看三版判断</h3>
+        <p class="muted">试试 100,000 个岗位。只有第三版与首报作对照时，可能漏掉中间曾经发生的变化。</p>
+        <label for="payroll-threshold-value">岗位数至少为
+          <input id="payroll-threshold-value" type="number" min="-50000000" max="50000000" step="1" value="100000" required>
+        </label>
+        <p id="payroll-threshold-status" class="status" role="status"></p>
+        <div class="table-scroll">
+          <table id="payroll-threshold-table" hidden>
+            <thead><tr><th scope="col">窗口与月份</th><th scope="col">初报</th><th scope="col">第二版</th><th scope="col">第三版</th><th scope="col">结论</th></tr></thead>
+            <tbody id="payroll-threshold-rows"></tbody>
+          </table>
+        </div>
+      </section>
     </section>
     <section class="panel" aria-labelledby="setup-title">
       <div class="row"><h2 id="setup-title">实验参数</h2><span id="active-config" class="muted"></span></div>

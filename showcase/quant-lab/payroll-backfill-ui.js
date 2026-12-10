@@ -10,6 +10,7 @@
   const status = $('payroll-backfill-status');
   const guideStatus = $('guide-status');
   const windowPicker = $('payroll-backfill-window');
+  const threshold = $('payroll-threshold-value');
   let snapshots, result;
 
   function renderWindow() {
@@ -74,11 +75,42 @@
     $('payroll-backfill-compare').hidden = false;
     $('payroll-backfill-window-label').hidden = false;
     $('payroll-backfill-table').hidden = false;
+    $('payroll-threshold-trace').hidden = false;
     download.disabled = guideDownload.disabled = false;
     guideJune.hidden = false;
     renderWindow();
+    renderThreshold();
     status.textContent = '已复跑两段。切换逐月明细，再点日期即可打开该版的 BLS 原公告。';
     guideStatus.textContent = `复跑结果 · 前段改写 ${report.earlier.anyRuleChanged.length}／${report.earlier.rows.length}，后段 ${report.later.anyRuleChanged.length}／${report.later.rows.length} 个月。`;
+  }
+
+  function renderThreshold() {
+    const message = $('payroll-threshold-status');
+    const table = $('payroll-threshold-table');
+    const rows = $('payroll-threshold-rows');
+    rows.replaceChildren();
+    if (!threshold.validity.valid) {
+      message.textContent = '请输入范围内的整数门槛。';
+      table.hidden = true;
+      return;
+    }
+    const trace = PayrollBackfill.thresholdTrace(result, threshold.valueAsNumber);
+    message.textContent = `前段第三版改写 ${trace.earlier.lasting} 个月、中途翻转后恢复 ${trace.earlier.restored} 个月。后段分别为 ${trace.later.lasting} 和 ${trace.later.restored} 个月。`;
+    for (const [label, window] of [['前段', trace.earlier], ['后段', trace.later]]) {
+      for (const affected of window.affected) {
+        const row = rows.insertRow();
+        row.insertCell().textContent = `${label} ${affected.month}`;
+        for (const quote of affected.versions) {
+          const link = document.createElement('a');
+          link.href = quote.source;
+          link.className = 'text-link';
+          link.textContent = `${signed.format(quote.value)} · ${quote.passed ? '达标' : '未达标'}`;
+          row.insertCell().append(link);
+        }
+        row.insertCell().textContent = affected.restored ? '中途翻转后恢复' : '第三版与首报不同';
+      }
+    }
+    table.hidden = !rows.rows.length;
   }
 
   async function loadSnapshot(file) {
@@ -108,6 +140,7 @@
   }
 
   windowPicker.addEventListener('change', renderWindow);
+  threshold.addEventListener('input', renderThreshold);
   button.addEventListener('click', replay);
   guideRun.addEventListener('click', replay);
   guideJune.addEventListener('click', () => {

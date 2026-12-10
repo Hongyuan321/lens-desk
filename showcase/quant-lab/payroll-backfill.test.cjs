@@ -78,3 +78,24 @@ test('the comparison CLI rebuilds the paired evidence byte for byte', () => {
   const output = execFileSync(process.execPath, [path.join(__dirname, 'payroll-backfill.cjs'), '--compare']);
   assert.deepEqual(output, readFileSync(path.join(__dirname, 'payroll-window-comparison.json')));
 });
+
+test('a temporary revision flip is visible even when the first and third decisions agree', () => {
+  const comparison = Backfill.compare(earlier, sample);
+  const trace = Backfill.thresholdTrace(comparison, 100000);
+  const july = trace.earlier.affected.find(row => row.month === '2024-07');
+  assert.equal(trace.earlier.restored, 1);
+  assert.equal(trace.earlier.lasting, 1);
+  assert.equal(trace.later.restored, 0);
+  assert.equal(trace.later.lasting, 2);
+  assert.equal(july.restored, true);
+  assert.deepEqual(july.versions.map(version => [version.value, version.passed]), [
+    [114000, true], [89000, false], [144000, true]
+  ]);
+  assert.match(july.versions[1].source, /empsit_09062024\.htm/);
+  assert.equal(Backfill.thresholdTrace(comparison, 89000).earlier.restored, 0);
+  assert.throws(() => Backfill.thresholdTrace(comparison, 100000.5), /整数/);
+  const fromCLI = execFileSync(process.execPath, [
+    path.join(__dirname, 'payroll-backfill.cjs'), '--compare', '--threshold=100000'
+  ]);
+  assert.deepEqual(fromCLI, readFileSync(path.join(__dirname, 'payroll-threshold-evidence.json')));
+});

@@ -7,11 +7,15 @@ const earlier = require('./payroll-vintages-earlier.json');
 async function main(args) {
   const outputs = args.filter(arg => /^--out=.+/.test(arg));
   const comparisons = args.filter(arg => arg === '--compare');
-  if (outputs.length > 1 || comparisons.length > 1 || outputs.length + comparisons.length !== args.length) {
-    throw Error('用法 · payroll-backfill.cjs [--compare] [--out=report.json]');
+  const thresholds = args.filter(arg => /^--threshold=-?\d+$/.test(arg));
+  if (outputs.length > 1 || comparisons.length > 1 || thresholds.length > 1 ||
+      (thresholds.length && !comparisons.length) || outputs.length + comparisons.length + thresholds.length !== args.length) {
+    throw Error('用法 · payroll-backfill.cjs [--compare [--threshold=100000]] [--out=report.json]');
   }
   const output = outputs[0]?.slice(6);
-  const report = comparisons.length ? Backfill.compare(earlier, data) : Backfill.run(data);
+  const comparison = comparisons.length ? Backfill.compare(earlier, data) : null;
+  const report = thresholds.length ? Backfill.thresholdTrace(comparison, Number(thresholds[0].slice(12))) :
+    comparison ?? Backfill.run(data);
   const text = JSON.stringify(report, null, 2) + '\n';
   if (output) await fs.writeFile(output, text, { encoding: 'utf8', flag: 'wx' });
   else process.stdout.write(text);

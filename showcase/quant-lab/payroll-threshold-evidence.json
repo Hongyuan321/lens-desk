@@ -1,0 +1,131 @@
+{
+  "format": "quant-lab-payroll-threshold-trace",
+  "version": 1,
+  "threshold": 100000,
+  "earlier": {
+    "sampleFrom": "2023-09",
+    "sampleThrough": "2024-08",
+    "total": 12,
+    "lasting": 1,
+    "restored": 1,
+    "affected": [
+      {
+        "month": "2024-07",
+        "restored": true,
+        "versions": [
+          {
+            "stage": 1,
+            "publishedAt": "2024-08-02T12:30:00.000Z",
+            "value": 114000,
+            "source": "https://www.bls.gov/news.release/archives/empsit_08022024.htm",
+            "passed": true
+          },
+          {
+            "stage": 2,
+            "publishedAt": "2024-09-06T12:30:00.000Z",
+            "value": 89000,
+            "source": "https://www.bls.gov/news.release/archives/empsit_09062024.htm",
+            "passed": false
+          },
+          {
+            "stage": 3,
+            "publishedAt": "2024-10-04T12:30:00.000Z",
+            "value": 144000,
+            "source": "https://www.bls.gov/news.release/archives/empsit_10042024.htm",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "month": "2024-08",
+        "restored": false,
+        "versions": [
+          {
+            "stage": 1,
+            "publishedAt": "2024-09-06T12:30:00.000Z",
+            "value": 142000,
+            "source": "https://www.bls.gov/news.release/archives/empsit_09062024.htm",
+            "passed": true
+          },
+          {
+            "stage": 2,
+            "publishedAt": "2024-10-04T12:30:00.000Z",
+            "value": 159000,
+            "source": "https://www.bls.gov/news.release/archives/empsit_10042024.htm",
+            "passed": true
+          },
+          {
+            "stage": 3,
+            "publishedAt": "2024-11-01T12:30:00.000Z",
+            "value": 78000,
+            "source": "https://www.bls.gov/news.release/archives/empsit_11012024.htm",
+            "passed": false
+          }
+        ]
+      }
+    ]
+  },
+  "later": {
+    "sampleFrom": "2024-09",
+    "sampleThrough": "2025-08",
+    "total": 12,
+    "lasting": 2,
+    "restored": 0,
+    "affected": [
+      {
+        "month": "2025-05",
+        "restored": false,
+        "versions": [
+          {
+            "stage": 1,
+            "publishedAt": "2025-06-06T12:30:00.000Z",
+            "value": 139000,
+            "source": "https://www.bls.gov/news.release/archives/empsit_06062025.htm",
+            "passed": true
+          },
+          {
+            "stage": 2,
+            "publishedAt": "2025-07-03T12:30:00.000Z",
+            "value": 144000,
+            "source": "https://www.bls.gov/news.release/archives/empsit_07032025.htm",
+            "passed": true
+          },
+          {
+            "stage": 3,
+            "publishedAt": "2025-08-01T12:30:00.000Z",
+            "value": 19000,
+            "source": "https://www.bls.gov/news.release/archives/empsit_08012025.htm",
+            "passed": false
+          }
+        ]
+      },
+      {
+        "month": "2025-06",
+        "restored": false,
+        "versions": [
+          {
+            "stage": 1,
+            "publishedAt": "2025-07-03T12:30:00.000Z",
+            "value": 147000,
+            "source": "https://www.bls.gov/news.release/archives/empsit_07032025.htm",
+            "passed": true
+          },
+          {
+            "stage": 2,
+            "publishedAt": "2025-08-01T12:30:00.000Z",
+            "value": 14000,
+            "source": "https://www.bls.gov/news.release/archives/empsit_08012025.htm",
+            "passed": false
+          },
+          {
+            "stage": 3,
+            "publishedAt": "2025-09-05T12:30:00.000Z",
+            "value": -13000,
+            "source": "https://www.bls.gov/news.release/archives/empsit_09052025.htm",
+            "passed": false
+          }
+        ]
+      }
+    ]
+  }
+}
