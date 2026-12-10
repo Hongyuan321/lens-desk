@@ -4,6 +4,7 @@ const { once } = require('node:events');
 const { readFile } = require('node:fs/promises');
 const { chromium } = require('playwright');
 const { createServer } = require('./server.cjs');
+const { review } = require('./gateway.cjs');
 const Backfill = require('./payroll-backfill.js');
 const MacroReceipt = require('./macro-receipt.js');
 const payroll = require('./bls-payrolls.json');
@@ -81,9 +82,28 @@ async function testMacro(page) {
   assert.equal(await preview.isHidden(), true);
 }
 
+async function testAudit(page) {
+  const question = page.locator('#question');
+  const ask = page.locator('#ask');
+  const result = page.locator('#audit-result');
+  await question.fill('查 CPI 并且要核对佣金。');
+  await ask.click();
+  await result.getByRole('heading', { name: /C01/ }).waitFor();
+  assert.match(await result.innerText(), /模型原始选择 · 超出范围/);
+  assert.equal(await result.getByRole('link', { name: '宏观发布回放' }).getAttribute('href'), '#macro-clock');
+  await question.fill('看 11 月 CPI 和明天的航班。');
+  await ask.click();
+  await result.getByText(/请把剩下的问题单独提出/).waitFor();
+  assert.equal(await result.getByRole('heading').count(), 0);
+  assert.equal(await result.getByRole('link', { name: '宏观发布回放' }).count(), 1);
+}
+
 async function main() {
   const browser = await chromium.launch({ executablePath: process.env.QUANT_CHROMIUM_PATH || undefined });
-  const server = createServer();
+  const server = createServer({ audit: request => review(request, {
+    // Fix the proposed model decision so this browser test exercises a wrong choice.
+    ask: async () => ({ check: 'unsupported' })
+  }) });
   try {
     await once(server.listen(4185, '127.0.0.1'), 'listening');
     const page = await browser.newPage({ viewport: { width: 375, height: 850 }, acceptDownloads: true });
@@ -92,9 +112,10 @@ async function main() {
     await page.goto(url);
     await testBackfill(page);
     await testMacro(page);
+    await testAudit(page);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(pageErrors, []);
-    console.log('PASS · 375px keyboard navigation, payroll evidence, macro sharing and receipt verification');
+    console.log('PASS · 375px keyboard navigation, payroll evidence, macro receipts and compound audit routing');
   } finally {
     await browser.close();
     if (server.listening) await new Promise(resolve => server.close(resolve));

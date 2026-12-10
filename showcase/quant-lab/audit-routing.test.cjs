@@ -32,6 +32,25 @@ test('a mixed request can run the audit and link to a second module without inve
   assert.equal(Audit.plan('今天买机票的成本多少？', 'friction').status, 'unsupported');
 });
 
+test('compound data questions retain the second request and references about one announcement stay together', async () => {
+  const known = await review({ config: Study.defaultConfig, question: '查 CPI 并且要核对佣金。' }, {
+    ask: async () => ({ check: 'unsupported' })
+  });
+  assert.equal(known.raw, 'unsupported');
+  assert.deepEqual(known.destinations, ['macro']);
+  assert.deepEqual(known.reports.map(report => report.id), ['C01']);
+  for (const question of ['看 11 月 CPI。顺便解释这张图。', '看 11 月 CPI 和明天的航班。']) {
+    const plan = Audit.plan(question, 'temporal');
+    assert.equal(plan.status, 'clarify');
+    assert.deepEqual(plan.destinations, ['macro']);
+    assert.deepEqual(plan.checks, []);
+  }
+  const exchange = Audit.plan('看 11 月 CPI，同时核对选参。');
+  assert.deepEqual(exchange.destinations, ['macro']);
+  assert.deepEqual(exchange.checks, ['selection']);
+  assert.equal(Audit.plan('FOMC 公告和实施是同一天吗？').status, 'redirect');
+});
+
 test('rule and model routing can ask for clarification and never silently default to temporal', async () => {
   const uncertain = await review({ config: Study.defaultConfig, question: '这个实验到底该信哪部分？' }, {
     ask: async () => ({ check: 'clarify' })

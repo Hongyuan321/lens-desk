@@ -57,3 +57,7 @@ node --test showcase/quant-lab/audit-routing.test.cjs
 ```
 
 [固定题目](audit-split-cases.json) · [逐次模型原始返回与合并结果](audit-split-evidence.json)
+
+## 数据查询与检查混合时
+
+增加「查 CPI 并且核对佣金」和「看 11 月 CPI，同时核对选参」的验收。明确的复核项会执行，宏观数据项提供回放入口。还有没识别的子问题时，页面保留已经找到的入口并请提问者补充。例如「看 CPI 和明天的航班」会保留宏观入口，要求分开提问。问同一份决议的「公告和实施」仍作为一个问题处理。

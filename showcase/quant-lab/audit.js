@@ -33,26 +33,36 @@ const StudyAudit = (() => {
     return null;
   }
 
+  function checksFor(part) {
+    return unrelated.test(part) ? [] : Object.keys(cues).filter(check => cues[check].test(part));
+  }
+
   function plan(question, raw = null) {
     const text = questionText(question);
     const links = new Set();
     const evidence = new Set();
     const other = [];
     const trim = part => part.trim().replace(/^[，,\s]+|[，,\s]+$/g, '');
-    const parts = text.split(/[。！？!?；;\n]+|[，,]?(?:另外|顺便|还想问|再帮我|并检查|也看看)/)
-      .flatMap(part => destinationFor(part) ? part.split(/以及|同时(?:看|查|核对)|[和与、]/) : [part]).map(trim).filter(Boolean);
+    const parts = text.split(/[。！？!?；;\n]+|[，,]?(?:另外|顺便|还想问|再帮我|并且|并检查|也看看|同时(?:请|帮我|也)?(?:看|查|核对|检查))/)
+      .map(trim).filter(Boolean).flatMap(part => {
+        if (!destinationFor(part)) return [part];
+        const choices = part.split(/以及|[和与、]/).map(trim).filter(Boolean);
+        // Keep a reference such as “公告和实施” together unless the other part has its own intent.
+        return choices.every(choice => destinationFor(choice) || checksFor(choice).length || unrelated.test(choice)) ? choices : [part];
+      });
     for (const part of parts) {
       const destination = destinationFor(part);
       if (destination) { links.add(destination); continue; }
-      const hits = unrelated.test(part) ? [] : Object.keys(cues).filter(check => cues[check].test(part));
+      const hits = checksFor(part);
       if (hits.length) hits.forEach(check => evidence.add(check));
       else other.push(part);
     }
     const matched = Object.keys(checks).filter(check => evidence.has(check));
     const linksTo = [...links];
-    if (matched.length && other.length) {
+    if ((matched.length || linksTo.length) && other.length) {
       return { status: 'clarify', checks: [], matched, destinations: linksTo, decisionSource: 'rules',
-        message: '识别到部分复核需求。请把剩下的问题单独提出，或直接选择要执行的检查。' };
+        message: linksTo.length ? '已找到数据查询的入口。请把剩下的问题单独提出，或直接选择要执行的检查。' :
+          '识别到部分复核需求。请把剩下的问题单独提出，或直接选择要执行的检查。' };
     }
     if (matched.length) {
       return { status: 'run', checks: matched, matched, destinations: linksTo, decisionSource: 'rules',
