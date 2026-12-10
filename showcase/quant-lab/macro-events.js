@@ -50,19 +50,26 @@ const OfficialMacroEvents = (() => {
     },
     {
       id: 'cpi-2026-11', kind: 'cpi', label: '11 月 CPI', period: '2026-11', at: '2026-12-10T13:30:00.000Z',
+      monthlyPct: -0.1, annualPct: 3.7, releaseId: 'USDL-26-1764',
+      source: 'https://www.bls.gov/news.release/cpi.htm',
+      sourceLabel: 'BLS 当期公告（滚动地址）', sourceArchive: 'https://www.bls.gov/bls/news-release/cpi.htm'
+    },
+    {
+      id: 'cpi-2026-12', kind: 'cpi', label: '12 月 CPI', period: '2026-12', at: '2027-01-13T13:30:00.000Z',
       scheduled: true, source: 'https://www.bls.gov/schedule/news_release/cpi.htm'
     }
   ];
 
   const windows = [
     { id: 'tightening-2022', label: '2022 年 5–7 月 · 加息阶段', from: '2022-05-04', until: '2022-08-01' },
-    { id: 'releases-2026', label: '2026 年 10–12 月 · 近期公告', from: '2026-10-01', until: '2027-01-01' }
+    { id: 'releases-2026', label: '2026 年 10 月起 · 近期公告', from: '2026-10-01', until: '2027-01-14' }
   ];
 
   const presets = [
     ['决议公布前', '2026-12-09T18:59:59.999Z'],
     ['决议公布时', '2026-12-09T19:00:00.000Z'],
-    ['11 月 CPI 计划发布时', '2026-12-10T13:30:00.000Z'],
+    ['11 月 CPI 公布前', '2026-12-10T13:29:59.999Z'],
+    ['11 月 CPI 公布时', '2026-12-10T13:30:00.000Z'],
     ['历史 · 2022 年 6 月决议', '2022-06-15T18:00:00.000Z'],
     ['历史 · 2022 年 6 月 CPI', '2022-07-13T12:30:00.000Z']
   ];

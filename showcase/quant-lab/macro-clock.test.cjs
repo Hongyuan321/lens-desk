@@ -114,12 +114,24 @@ test('a CPI release updates the monthly rate and preserves a missing annual comp
 });
 
 test('a scheduled CPI cannot become an observation when its calendar time passes', () => {
-  const report = Events.withEvents(Clock.report(sample, { cutoff: '2026-12-10T13:30:00.000Z' }));
-  const future = report.officialEvents.timeline.find(event => event.id === 'cpi-2026-11');
+  const report = Events.withEvents(Clock.report(sample, { cutoff: '2027-01-13T13:30:00.000Z' }));
+  const future = report.officialEvents.timeline.find(event => event.id === 'cpi-2026-12');
   assert.equal(future.status, 'schedule-only');
   assert.equal('monthlyPct' in future, false);
-  assert.equal(report.officialEvents.compare[0].asOf.period, '2026-10');
+  assert.equal(report.officialEvents.compare[0].asOf.period, '2026-11');
   assert.equal(report.rows.at(-1).asOf.value, -6000);
+});
+
+test('November CPI becomes visible exactly at official publication and preserves the FOMC snapshot', () => {
+  const fomc = Events.atCutoff('2026-12-09T19:00:00.000Z');
+  const prior = Events.atCutoff('2026-12-10T13:29:59.999Z');
+  const at = Events.atCutoff('2026-12-10T13:30:00.000Z');
+  assert.equal(fomc.compare[0].asOf.period, '2026-10');
+  assert.equal(prior.compare[0].asOf.monthlyPct, 0.4);
+  assert.equal(prior.compare[0].asOf.annualPct, null);
+  assert.equal(at.compare[0].asOf.monthlyPct, -0.1);
+  assert.equal(at.compare[0].asOf.annualPct, 3.7);
+  assert.equal(at.compare[0].asOf.releaseId, 'USDL-26-1764');
 });
 
 test('the 2022 history window excludes later releases and never carries records across uncovered years', () => {
@@ -139,9 +151,9 @@ test('the 2022 history window excludes later releases and never carries records 
 test('the published review cases reproduce their declared outputs', () => {
   const { run } = require('./review-cases.cjs');
   const all = run();
-  assert.equal(all.total, 5);
+  assert.equal(all.total, 6);
   assert.equal(all.passed, all.total, JSON.stringify(all.cases.filter(record => !record.pass)));
-  assert.equal(all.assertions, 17);
+  assert.equal(all.assertions, 21);
   assert.equal(run('MACRO-2022-CPI').total, 1);
   assert.throws(() => run('UNKNOWN'), /没有找到/);
 });

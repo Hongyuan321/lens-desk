@@ -46,7 +46,9 @@
           cell.textContent = '此快照在该时点前无记录';
           continue;
         }
-        cell.append(event.label + ' · ' + officialValue(event), ' · ', sourceLink(event, '原公告'));
+        cell.append(event.label + ' · ' + officialValue(event), ' · ', sourceLink(event, event.sourceLabel ?? '原公告'));
+        if (event.releaseId) cell.append(' · ' + event.releaseId);
+        if (event.sourceArchive) cell.append(' · ', sourceLink({ source: event.sourceArchive }, '官方归档目录'));
         if (event.missingSource) cell.append(' · ', sourceLink({ source: event.missingSource }, '缺报说明'));
         if (event.effectiveDate) cell.append(` · ${event.effectiveDate} 实施 · `,
           sourceLink({ source: event.effectiveSource }, '实施文件'));
@@ -57,7 +59,7 @@
     $('macro-event-timeline').replaceChildren(...evidence.timeline.map(event => {
       const item = document.createElement('li');
       item.append(`${event.at.slice(0, 16).replace('T', ' ')} UTC · ${event.label} · ${labels[event.status]} · `,
-        sourceLink(event, event.scheduled ? '官方日程' : '原公告'));
+        sourceLink(event, event.scheduled ? '官方日程' : event.sourceLabel ?? '原公告'));
       return item;
     }));
   }
