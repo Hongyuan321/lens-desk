@@ -134,6 +134,9 @@
           <input id="payroll-threshold-value" type="number" min="-50000000" max="50000000" step="1" value="100000" required>
         </label>
         <p id="payroll-threshold-status" class="status" role="status"></p>
+        <div class="threshold-key" aria-hidden="true"><span>前段</span><span>后段</span></div>
+        <canvas id="payroll-threshold-curve" role="img" aria-label="岗位门槛与至少一次翻转的月份数量。可用岗位数输入框查看任一点。"></canvas>
+        <p id="payroll-threshold-interval" class="muted"></p>
         <div class="table-scroll">
           <table id="payroll-threshold-table" hidden>
             <thead><tr><th scope="col">窗口与月份</th><th scope="col">初报</th><th scope="col">第二版</th><th scope="col">第三版</th><th scope="col">结论</th></tr></thead>

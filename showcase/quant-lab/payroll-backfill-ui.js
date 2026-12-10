@@ -11,7 +11,9 @@
   const guideStatus = $('guide-status');
   const windowPicker = $('payroll-backfill-window');
   const threshold = $('payroll-threshold-value');
-  let snapshots, result;
+  const curve = $('payroll-threshold-curve');
+  const axisLabels = new Intl.NumberFormat('zh-CN');
+  let snapshots, result, sweep, bounds;
 
   function renderWindow() {
     const report = result[windowPicker.value];
@@ -54,6 +56,7 @@
 
   function render(report) {
     result = report;
+    sweep = PayrollBackfill.thresholdSweep(report);
     const period = window => `${window.sampleFrom} 至 ${window.sampleThrough}`;
     const proportion = (count, window) => `${count} / ${window.rows.length}（${(count * 100 / window.rows.length).toFixed(1)}%）`;
     $('payroll-earlier-label').textContent = period(report.earlier);
@@ -86,15 +89,22 @@
 
   function renderThreshold() {
     const message = $('payroll-threshold-status');
+    const interval = $('payroll-threshold-interval');
     const table = $('payroll-threshold-table');
     const rows = $('payroll-threshold-rows');
     rows.replaceChildren();
+    drawCurve();
     if (!threshold.validity.valid) {
       message.textContent = '请输入范围内的整数门槛。';
+      interval.textContent = '';
       table.hidden = true;
       return;
     }
-    const trace = PayrollBackfill.thresholdTrace(result, threshold.valueAsNumber);
+    const value = threshold.valueAsNumber;
+    const trace = PayrollBackfill.thresholdTrace(result, value);
+    const band = sweep.intervals.find(item => item.from <= value && value <= item.through);
+    interval.textContent = band ? `门槛从 ${axisLabels.format(band.from)} 调到 ${axisLabels.format(band.through)} 个岗位，各月三版判断均保持当前状态。` :
+      '当前门槛超出图示范围。';
     message.textContent = `前段第三版改写 ${trace.earlier.lasting} 个月、中途翻转后恢复 ${trace.earlier.restored} 个月。后段分别为 ${trace.later.lasting} 和 ${trace.later.restored} 个月。`;
     for (const [label, window] of [['前段', trace.earlier], ['后段', trace.later]]) {
       for (const affected of window.affected) {
@@ -111,6 +121,61 @@
       }
     }
     table.hidden = !rows.rows.length;
+  }
+
+  function drawCurve() {
+    const width = curve.clientWidth;
+    const height = curve.clientHeight;
+    if (!sweep || !width || !height) return;
+    const scale = window.devicePixelRatio || 1;
+    curve.width = Math.round(width * scale);
+    curve.height = Math.round(height * scale);
+    const ctx = curve.getContext('2d');
+    ctx.scale(scale, scale);
+    const left = 25, right = width - 19, top = 12, bottom = height - 27;
+    bounds = { left, right };
+    const total = state => state.lasting + state.restored;
+    const maximum = Math.max(1, ...sweep.intervals.flatMap(item => [total(item.earlier), total(item.later)]));
+    const x = value => left + (value - sweep.from) / (sweep.through - sweep.from || 1) * (right - left);
+    const y = count => bottom - count / maximum * (bottom - top);
+    const ticks = [...new Set([0, Math.floor(maximum / 2), maximum])];
+    ctx.font = '11px system-ui';
+    ctx.fillStyle = '#abb5c5';
+    ctx.strokeStyle = '#343d4e';
+    ctx.textAlign = 'right';
+    for (const tick of ticks) {
+      ctx.fillText(String(tick), left - 6, y(tick) + 4);
+      ctx.beginPath();
+      ctx.moveTo(left, y(tick));
+      ctx.lineTo(right, y(tick));
+      ctx.stroke();
+    }
+    ctx.textAlign = 'left';
+    ctx.fillText(axisLabels.format(sweep.from), left, height - 8);
+    ctx.textAlign = 'right';
+    ctx.fillText(axisLabels.format(sweep.through), right, height - 8);
+    const value = threshold.valueAsNumber;
+    if (threshold.validity.valid && value >= sweep.from && value <= sweep.through) {
+      ctx.strokeStyle = '#abb5c5';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(x(value), top);
+      ctx.lineTo(x(value), bottom);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.lineWidth = 2;
+    for (const [key, color] of [['earlier', '#80bee9'], ['later', '#cde986']]) {
+      ctx.strokeStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(left, y(total(sweep.intervals[0][key])));
+      sweep.intervals.forEach((item, index) => {
+        const level = y(total(item[key]));
+        ctx.lineTo(x(item.from), level);
+        ctx.lineTo(x(sweep.intervals[index + 1]?.from ?? sweep.through), level);
+      });
+      ctx.stroke();
+    }
   }
 
   async function loadSnapshot(file) {
@@ -141,6 +206,13 @@
 
   windowPicker.addEventListener('change', renderWindow);
   threshold.addEventListener('input', renderThreshold);
+  new ResizeObserver(drawCurve).observe(curve);
+  curve.addEventListener('click', event => {
+    if (!bounds || bounds.right <= bounds.left) return;
+    const fraction = Math.min(1, Math.max(0, (event.offsetX - bounds.left) / (bounds.right - bounds.left)));
+    threshold.value = Math.round(sweep.from + fraction * (sweep.through - sweep.from));
+    renderThreshold();
+  });
   button.addEventListener('click', replay);
   guideRun.addEventListener('click', replay);
   guideJune.addEventListener('click', () => {

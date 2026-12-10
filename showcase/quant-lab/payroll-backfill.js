@@ -1,6 +1,7 @@
 'use strict';
 const PayrollBackfill = (() => {
   const Clock = typeof module !== 'undefined' && module.exports ? require('./macro-clock.js') : PayrollClock;
+  const thresholdLimit = 50000000;
   const rules = [
     { id: 'gain-50k', label: '新增至少 50,000 个岗位', passes: value => value >= 50000 },
     { id: 'growth', label: '岗位净增长（大于零）', passes: value => value > 0 }
@@ -85,7 +86,7 @@ const PayrollBackfill = (() => {
   }
 
   function thresholdTrace(comparison, threshold) {
-    if (!Number.isInteger(threshold) || Math.abs(threshold) > 50000000) throw Error('岗位门槛须为范围内的整数。');
+    if (!Number.isInteger(threshold) || Math.abs(threshold) > thresholdLimit) throw Error('岗位门槛须为范围内的整数。');
     function windowTrace(report) {
       const affected = report.rows.flatMap(row => {
         const versions = row.versions.map(quote => ({ ...quote, passed: quote.value >= threshold }));
@@ -101,6 +102,24 @@ const PayrollBackfill = (() => {
       earlier: windowTrace(comparison.earlier), later: windowTrace(comparison.later) };
   }
 
-  return { compile, asOf, run, compare, thresholdTrace };
+  function thresholdSweep(comparison) {
+    const values = [comparison.earlier, comparison.later]
+      .flatMap(window => window.rows.flatMap(row => row.versions.map(quote => quote.value)));
+    const bounded = value => Math.max(-thresholdLimit, Math.min(thresholdLimit, value));
+    const from = bounded(Math.min(...values));
+    const through = bounded(Math.max(...values) + 1);
+    // A quote still passes at equality. It fails at the next integer.
+    const edges = [...new Set([from, ...values.map(value => value + 1).filter(value => from < value && value <= through)])]
+      .sort((a, b) => a - b);
+    const counts = window => ({ lasting: window.lasting, restored: window.restored });
+    return { format: 'quant-lab-payroll-threshold-sweep', version: 1, from, through,
+      intervals: edges.map((edge, index) => {
+        const trace = thresholdTrace(comparison, edge);
+        return { from: edge, through: (edges[index + 1] ?? through + 1) - 1,
+          earlier: counts(trace.earlier), later: counts(trace.later) };
+      }) };
+  }
+
+  return { compile, asOf, run, compare, thresholdTrace, thresholdSweep };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PayrollBackfill;

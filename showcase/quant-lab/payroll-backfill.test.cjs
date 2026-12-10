@@ -99,3 +99,31 @@ test('a temporary revision flip is visible even when the first and third decisio
   ]);
   assert.deepEqual(fromCLI, readFileSync(path.join(__dirname, 'payroll-threshold-evidence.json')));
 });
+
+test('the threshold sweep changes only after an estimate and covers every integer without gaps', () => {
+  const pair = Backfill.compare(earlier, sample);
+  const sweep = Backfill.thresholdSweep(pair);
+  assert.equal(sweep.from, -26000);
+  assert.equal(sweep.through, 353001);
+  assert.equal(sweep.intervals.length, 68);
+  let next = sweep.from;
+  for (const interval of sweep.intervals) {
+    assert.equal(interval.from, next);
+    assert(interval.through >= interval.from);
+    next = interval.through + 1;
+    for (const value of [interval.from, interval.through]) {
+      const trace = Backfill.thresholdTrace(pair, value);
+      for (const key of ['earlier', 'later']) {
+        assert.equal(trace[key].lasting, interval[key].lasting);
+        assert.equal(trace[key].restored, interval[key].restored);
+      }
+    }
+  }
+  assert.equal(next - 1, sweep.through);
+  function julyRestored(threshold) {
+    return Backfill.thresholdTrace(pair, threshold).earlier.affected.some(row => row.month === '2024-07' && row.restored);
+  }
+  assert.deepEqual([89000, 89001, 114000, 114001].map(julyRestored), [false, true, true, false]);
+  const fromCLI = execFileSync(process.execPath, [path.join(__dirname, 'payroll-backfill.cjs'), '--compare', '--sweep']);
+  assert.deepEqual(fromCLI, readFileSync(path.join(__dirname, 'payroll-threshold-sweep.json')));
+});

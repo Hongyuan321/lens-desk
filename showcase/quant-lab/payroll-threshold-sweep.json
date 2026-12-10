@@ -1,0 +1,824 @@
+{
+  "format": "quant-lab-payroll-threshold-sweep",
+  "version": 1,
+  "from": -26000,
+  "through": 353001,
+  "intervals": [
+    {
+      "from": -26000,
+      "through": -26000,
+      "earlier": {
+        "lasting": 0,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 0,
+        "restored": 0
+      }
+    },
+    {
+      "from": -25999,
+      "through": -13000,
+      "earlier": {
+        "lasting": 0,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 1,
+        "restored": 0
+      }
+    },
+    {
+      "from": -12999,
+      "through": -4000,
+      "earlier": {
+        "lasting": 0,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 2,
+        "restored": 0
+      }
+    },
+    {
+      "from": -3999,
+      "through": 12000,
+      "earlier": {
+        "lasting": 0,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 2,
+        "restored": 0
+      }
+    },
+    {
+      "from": 12001,
+      "through": 14000,
+      "earlier": {
+        "lasting": 0,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 3,
+        "restored": 0
+      }
+    },
+    {
+      "from": 14001,
+      "through": 19000,
+      "earlier": {
+        "lasting": 0,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 3,
+        "restored": 0
+      }
+    },
+    {
+      "from": 19001,
+      "through": 22000,
+      "earlier": {
+        "lasting": 0,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 4,
+        "restored": 0
+      }
+    },
+    {
+      "from": 22001,
+      "through": 36000,
+      "earlier": {
+        "lasting": 0,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 3,
+        "restored": 0
+      }
+    },
+    {
+      "from": 36001,
+      "through": 43000,
+      "earlier": {
+        "lasting": 0,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 3,
+        "restored": 0
+      }
+    },
+    {
+      "from": 43001,
+      "through": 72000,
+      "earlier": {
+        "lasting": 0,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 2,
+        "restored": 0
+      }
+    },
+    {
+      "from": 72001,
+      "through": 73000,
+      "earlier": {
+        "lasting": 0,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 3,
+        "restored": 0
+      }
+    },
+    {
+      "from": 73001,
+      "through": 78000,
+      "earlier": {
+        "lasting": 0,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 2,
+        "restored": 1
+      }
+    },
+    {
+      "from": 78001,
+      "through": 79000,
+      "earlier": {
+        "lasting": 1,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 2,
+        "restored": 1
+      }
+    },
+    {
+      "from": 79001,
+      "through": 89000,
+      "earlier": {
+        "lasting": 1,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 2,
+        "restored": 0
+      }
+    },
+    {
+      "from": 89001,
+      "through": 102000,
+      "earlier": {
+        "lasting": 1,
+        "restored": 1
+      },
+      "later": {
+        "lasting": 2,
+        "restored": 0
+      }
+    },
+    {
+      "from": 102001,
+      "through": 105000,
+      "earlier": {
+        "lasting": 1,
+        "restored": 1
+      },
+      "later": {
+        "lasting": 3,
+        "restored": 0
+      }
+    },
+    {
+      "from": 105001,
+      "through": 108000,
+      "earlier": {
+        "lasting": 2,
+        "restored": 1
+      },
+      "later": {
+        "lasting": 3,
+        "restored": 0
+      }
+    },
+    {
+      "from": 108001,
+      "through": 111000,
+      "earlier": {
+        "lasting": 3,
+        "restored": 1
+      },
+      "later": {
+        "lasting": 3,
+        "restored": 0
+      }
+    },
+    {
+      "from": 111001,
+      "through": 114000,
+      "earlier": {
+        "lasting": 3,
+        "restored": 1
+      },
+      "later": {
+        "lasting": 4,
+        "restored": 0
+      }
+    },
+    {
+      "from": 114001,
+      "through": 117000,
+      "earlier": {
+        "lasting": 4,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 4,
+        "restored": 0
+      }
+    },
+    {
+      "from": 117001,
+      "through": 118000,
+      "earlier": {
+        "lasting": 4,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 4,
+        "restored": 0
+      }
+    },
+    {
+      "from": 118001,
+      "through": 120000,
+      "earlier": {
+        "lasting": 5,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 4,
+        "restored": 0
+      }
+    },
+    {
+      "from": 120001,
+      "through": 125000,
+      "earlier": {
+        "lasting": 5,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 5,
+        "restored": 0
+      }
+    },
+    {
+      "from": 125001,
+      "through": 139000,
+      "earlier": {
+        "lasting": 5,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 5,
+        "restored": 0
+      }
+    },
+    {
+      "from": 139001,
+      "through": 142000,
+      "earlier": {
+        "lasting": 5,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 4,
+        "restored": 1
+      }
+    },
+    {
+      "from": 142001,
+      "through": 143000,
+      "earlier": {
+        "lasting": 4,
+        "restored": 1
+      },
+      "later": {
+        "lasting": 4,
+        "restored": 1
+      }
+    },
+    {
+      "from": 143001,
+      "through": 144000,
+      "earlier": {
+        "lasting": 4,
+        "restored": 1
+      },
+      "later": {
+        "lasting": 3,
+        "restored": 1
+      }
+    },
+    {
+      "from": 144001,
+      "through": 147000,
+      "earlier": {
+        "lasting": 3,
+        "restored": 1
+      },
+      "later": {
+        "lasting": 3,
+        "restored": 0
+      }
+    },
+    {
+      "from": 147001,
+      "through": 150000,
+      "earlier": {
+        "lasting": 3,
+        "restored": 1
+      },
+      "later": {
+        "lasting": 2,
+        "restored": 1
+      }
+    },
+    {
+      "from": 150001,
+      "through": 151000,
+      "earlier": {
+        "lasting": 2,
+        "restored": 1
+      },
+      "later": {
+        "lasting": 2,
+        "restored": 1
+      }
+    },
+    {
+      "from": 151001,
+      "through": 158000,
+      "earlier": {
+        "lasting": 2,
+        "restored": 1
+      },
+      "later": {
+        "lasting": 1,
+        "restored": 1
+      }
+    },
+    {
+      "from": 158001,
+      "through": 159000,
+      "earlier": {
+        "lasting": 2,
+        "restored": 1
+      },
+      "later": {
+        "lasting": 2,
+        "restored": 0
+      }
+    },
+    {
+      "from": 159001,
+      "through": 165000,
+      "earlier": {
+        "lasting": 2,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 2,
+        "restored": 0
+      }
+    },
+    {
+      "from": 165001,
+      "through": 173000,
+      "earlier": {
+        "lasting": 2,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 2,
+        "restored": 0
+      }
+    },
+    {
+      "from": 173001,
+      "through": 175000,
+      "earlier": {
+        "lasting": 2,
+        "restored": 1
+      },
+      "later": {
+        "lasting": 2,
+        "restored": 0
+      }
+    },
+    {
+      "from": 175001,
+      "through": 177000,
+      "earlier": {
+        "lasting": 1,
+        "restored": 1
+      },
+      "later": {
+        "lasting": 2,
+        "restored": 0
+      }
+    },
+    {
+      "from": 177001,
+      "through": 179000,
+      "earlier": {
+        "lasting": 1,
+        "restored": 1
+      },
+      "later": {
+        "lasting": 1,
+        "restored": 0
+      }
+    },
+    {
+      "from": 179001,
+      "through": 182000,
+      "earlier": {
+        "lasting": 1,
+        "restored": 1
+      },
+      "later": {
+        "lasting": 1,
+        "restored": 0
+      }
+    },
+    {
+      "from": 182001,
+      "through": 185000,
+      "earlier": {
+        "lasting": 2,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 1,
+        "restored": 0
+      }
+    },
+    {
+      "from": 185001,
+      "through": 199000,
+      "earlier": {
+        "lasting": 2,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 1,
+        "restored": 0
+      }
+    },
+    {
+      "from": 199001,
+      "through": 206000,
+      "earlier": {
+        "lasting": 1,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 1,
+        "restored": 0
+      }
+    },
+    {
+      "from": 206001,
+      "through": 212000,
+      "earlier": {
+        "lasting": 0,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 1,
+        "restored": 0
+      }
+    },
+    {
+      "from": 212001,
+      "through": 216000,
+      "earlier": {
+        "lasting": 0,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 1,
+        "restored": 1
+      }
+    },
+    {
+      "from": 216001,
+      "through": 218000,
+      "earlier": {
+        "lasting": 2,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 1,
+        "restored": 1
+      }
+    },
+    {
+      "from": 218001,
+      "through": 223000,
+      "earlier": {
+        "lasting": 2,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 1,
+        "restored": 1
+      }
+    },
+    {
+      "from": 223001,
+      "through": 227000,
+      "earlier": {
+        "lasting": 2,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 1,
+        "restored": 2
+      }
+    },
+    {
+      "from": 227001,
+      "through": 228000,
+      "earlier": {
+        "lasting": 2,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 2,
+        "restored": 1
+      }
+    },
+    {
+      "from": 228001,
+      "through": 229000,
+      "earlier": {
+        "lasting": 2,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 1,
+        "restored": 1
+      }
+    },
+    {
+      "from": 229001,
+      "through": 236000,
+      "earlier": {
+        "lasting": 2,
+        "restored": 1
+      },
+      "later": {
+        "lasting": 1,
+        "restored": 1
+      }
+    },
+    {
+      "from": 236001,
+      "through": 254000,
+      "earlier": {
+        "lasting": 3,
+        "restored": 1
+      },
+      "later": {
+        "lasting": 1,
+        "restored": 1
+      }
+    },
+    {
+      "from": 254001,
+      "through": 255000,
+      "earlier": {
+        "lasting": 3,
+        "restored": 1
+      },
+      "later": {
+        "lasting": 2,
+        "restored": 0
+      }
+    },
+    {
+      "from": 255001,
+      "through": 256000,
+      "earlier": {
+        "lasting": 3,
+        "restored": 1
+      },
+      "later": {
+        "lasting": 1,
+        "restored": 0
+      }
+    },
+    {
+      "from": 256001,
+      "through": 261000,
+      "earlier": {
+        "lasting": 4,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 2,
+        "restored": 0
+      }
+    },
+    {
+      "from": 261001,
+      "through": 262000,
+      "earlier": {
+        "lasting": 4,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 1,
+        "restored": 0
+      }
+    },
+    {
+      "from": 262001,
+      "through": 270000,
+      "earlier": {
+        "lasting": 5,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 1,
+        "restored": 0
+      }
+    },
+    {
+      "from": 270001,
+      "through": 272000,
+      "earlier": {
+        "lasting": 5,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 1,
+        "restored": 0
+      }
+    },
+    {
+      "from": 272001,
+      "through": 275000,
+      "earlier": {
+        "lasting": 4,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 1,
+        "restored": 0
+      }
+    },
+    {
+      "from": 275001,
+      "through": 290000,
+      "earlier": {
+        "lasting": 3,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 1,
+        "restored": 0
+      }
+    },
+    {
+      "from": 290001,
+      "through": 297000,
+      "earlier": {
+        "lasting": 2,
+        "restored": 1
+      },
+      "later": {
+        "lasting": 1,
+        "restored": 0
+      }
+    },
+    {
+      "from": 297001,
+      "through": 303000,
+      "earlier": {
+        "lasting": 2,
+        "restored": 1
+      },
+      "later": {
+        "lasting": 1,
+        "restored": 0
+      }
+    },
+    {
+      "from": 303001,
+      "through": 307000,
+      "earlier": {
+        "lasting": 3,
+        "restored": 1
+      },
+      "later": {
+        "lasting": 1,
+        "restored": 0
+      }
+    },
+    {
+      "from": 307001,
+      "through": 310000,
+      "earlier": {
+        "lasting": 3,
+        "restored": 1
+      },
+      "later": {
+        "lasting": 1,
+        "restored": 0
+      }
+    },
+    {
+      "from": 310001,
+      "through": 315000,
+      "earlier": {
+        "lasting": 2,
+        "restored": 2
+      },
+      "later": {
+        "lasting": 1,
+        "restored": 0
+      }
+    },
+    {
+      "from": 315001,
+      "through": 323000,
+      "earlier": {
+        "lasting": 2,
+        "restored": 1
+      },
+      "later": {
+        "lasting": 1,
+        "restored": 0
+      }
+    },
+    {
+      "from": 323001,
+      "through": 333000,
+      "earlier": {
+        "lasting": 2,
+        "restored": 1
+      },
+      "later": {
+        "lasting": 0,
+        "restored": 0
+      }
+    },
+    {
+      "from": 333001,
+      "through": 336000,
+      "earlier": {
+        "lasting": 2,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 0,
+        "restored": 0
+      }
+    },
+    {
+      "from": 336001,
+      "through": 353000,
+      "earlier": {
+        "lasting": 1,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 0,
+        "restored": 0
+      }
+    },
+    {
+      "from": 353001,
+      "through": 353001,
+      "earlier": {
+        "lasting": 0,
+        "restored": 0
+      },
+      "later": {
+        "lasting": 0,
+        "restored": 0
+      }
+    }
+  ]
+}
