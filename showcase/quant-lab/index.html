@@ -152,16 +152,17 @@
         <p class="muted">每次从首报发布时间开始计时，1 天为 24 小时。按截止时点已经发布的版本作判断，再与第三版对照。</p>
         <div class="table-scroll">
           <table>
-            <thead><tr><th scope="col">等待天数</th><th scope="col">仍只有首报</th><th scope="col">已收到第二版</th><th scope="col">已收到第三版</th><th scope="col">与第三版判断不同</th></tr></thead>
+            <thead><tr><th scope="col">等待天数</th><th scope="col">仍只有首报</th><th scope="col">已收到第二版</th><th scope="col">已收到第三版</th><th scope="col">与第三版判断不同</th><th scope="col">只按日期提前读到</th></tr></thead>
             <tbody id="payroll-waiting-summary"></tbody>
           </table>
         </div>
         <label for="payroll-waiting-days">核对第三版尚未发布的月份
           <select id="payroll-waiting-days"></select>
         </label>
+        <p class="muted" id="payroll-date-only-status"></p>
         <div class="table-scroll">
           <table>
-            <thead><tr><th scope="col">月份</th><th scope="col">截止时间（UTC）</th><th scope="col">当时最新</th><th scope="col">第三版后来公布（UTC）</th><th scope="col">被改写的判断</th></tr></thead>
+            <thead><tr><th scope="col">月份</th><th scope="col">截止时间（UTC）</th><th scope="col">当时最新</th><th scope="col">第三版后来公布（UTC）</th><th scope="col">被改写的判断</th><th scope="col">只按日期会选到</th></tr></thead>
             <tbody id="payroll-waiting-rows"></tbody>
           </table>
         </div>

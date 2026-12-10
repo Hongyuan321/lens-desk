@@ -92,6 +92,7 @@
       row.append(title);
       for (const count of scenario.byVersion) row.insertCell().textContent = count;
       row.insertCell().textContent = `${scenario.changed}／${waiting.total}`;
+      row.insertCell().textContent = `${scenario.dateOnlyLeaks}／${waiting.total}`;
     }
     const selected = waitingPicker.value || String(waiting.scenarios.at(-1).days);
     waitingPicker.replaceChildren(...waiting.scenarios.map(scenario => new Option(scenario.days + ' 天', scenario.days)));
@@ -105,6 +106,8 @@
     const labels = new Map(waiting.rules.map(rule => [rule.id, rule.label]));
     const rows = $('payroll-waiting-rows');
     rows.replaceChildren();
+    $('payroll-date-only-status').textContent =
+      `如果比较 UTC 日期并采用同一天最后一版，会提前读到 ${scenario.dateOnlyLeaks} 个月的版本，其中 ${scenario.dateOnlyDecisionChanges} 个月的判断也会被改写。`;
     const time = value => value.slice(0, 16).replace('T', ' ');
     for (const record of scenario.rows.filter(item => item.visible.stage < 3)) {
       const row = rows.insertRow();
@@ -120,6 +123,15 @@
         if (quote === record.reference) cell.append(' · ' + time(quote.publishedAt));
       }
       row.insertCell().textContent = record.differentRules.map(rule => labels.get(rule)).join('、') || '判断相同';
+      const dateOnlyCell = row.insertCell();
+      const leak = record.dateOnlyLeak;
+      if (leak) {
+        const link = document.createElement('a');
+        link.href = leak.quote.source;
+        link.className = 'text-link';
+        link.textContent = `第 ${leak.quote.stage} 版 · ${signed.format(leak.quote.value)}`;
+        dateOnlyCell.append(link, ` · 提前 ${leak.aheadMs / 60000} 分钟`);
+      } else dateOnlyCell.textContent = '与时点选取相同';
       if (record.differentRules.length) row.className = 'macro-emphasis';
     }
   }

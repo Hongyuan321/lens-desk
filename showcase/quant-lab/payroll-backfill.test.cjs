@@ -151,12 +151,18 @@ test('the fixed waiting study distinguishes a UTC day from a BLS release date', 
   assert.deepEqual(waiting.scenarios.map(item => [item.days, item.byVersion, item.changed]), [
     [0, [36, 0, 0], 3], [28, [15, 21, 0], 3], [35, [3, 33, 0], 3], [63, [1, 7, 28], 2], [70, [1, 2, 33], 1]
   ]);
+  assert.deepEqual(waiting.scenarios.map(item => [item.dateOnlyLeaks, item.dateOnlyDecisionChanges]),
+    [[0, 0], [1, 0], [2, 0], [4, 0], [1, 0]]);
+  const historyRows = new Map(history.windows.flatMap(item => item.rows).map(row => [row.month, row]));
   for (const scenario of waiting.scenarios) {
     for (const row of scenario.rows) {
-      const historicalRow = history.windows.flatMap(item => item.rows).find(item => item.month === row.month);
+      const historicalRow = historyRows.get(row.month);
       assert.equal(Date.parse(row.cutoff) - Date.parse(historicalRow.cutoff), scenario.days * 86400000, row.month);
       assert.equal(row.visible, Backfill.asOf(historicalRow.versions, row.cutoff), row.month);
       assert.equal(row.reference.stage, 3, row.month);
+      const dayOnly = historicalRow.versions.findLast(quote => quote.publishedAt.slice(0, 10) <= row.cutoff.slice(0, 10));
+      assert.equal(row.dateOnlyLeak?.quote ?? row.visible, dayOnly, row.month);
+      if (row.dateOnlyLeak) assert.equal(row.dateOnlyLeak.aheadMs, 3600000, row.month);
     }
   }
   const day70 = waiting.scenarios.at(-1);
@@ -164,6 +170,7 @@ test('the fixed waiting study distinguishes a UTC day from a BLS release date', 
   assert.equal(october.cutoff, '2025-01-10T12:30:00.000Z');
   assert.equal(october.reference.publishedAt, '2025-01-10T13:30:00.000Z');
   assert.equal(october.visible.stage, 2);
+  assert.equal(october.dateOnlyLeak.quote, october.reference);
   const august = day70.rows.find(row => row.month === '2025-08');
   assert.equal(august.visible.stage, 1);
   assert.deepEqual(august.differentRules, ['growth']);

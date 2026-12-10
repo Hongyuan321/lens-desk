@@ -137,17 +137,24 @@ const PayrollBackfill = (() => {
     const day = 24 * 60 * 60 * 1000;
     const delays = [0, 28, 35, 63, 70];
     const historyRows = historyReport.windows.flatMap(window => window.rows);
+    const different = (a, b) => rules.filter(rule => rule.passes(a.value) !== rule.passes(b.value)).map(rule => rule.id);
     const scenarios = delays.map(days => {
       const rows = historyRows.map(row => {
         const cutoff = new Date(Date.parse(row.cutoff) + days * day).toISOString();
         const visible = asOf(row.versions, cutoff);
         const reference = row.versions[2];
-        const differentRules = rules.filter(rule => rule.passes(visible.value) !== rule.passes(reference.value))
-          .map(rule => rule.id);
-        return { month: row.month, cutoff, visible, reference, differentRules };
+        const sameDate = asOf(row.versions, cutoff.slice(0, 10) + 'T23:59:59.999Z');
+        const dateOnlyLeak = sameDate.publishedAt > cutoff ? {
+          quote: sameDate,
+          aheadMs: Date.parse(sameDate.publishedAt) - Date.parse(cutoff),
+          differentRules: different(visible, sameDate)
+        } : null;
+        return { month: row.month, cutoff, visible, reference, differentRules: different(visible, reference), dateOnlyLeak };
       });
       return { days, byVersion: [1, 2, 3].map(stage => rows.filter(row => row.visible.stage === stage).length),
         changed: rows.filter(row => row.differentRules.length).length,
+        dateOnlyLeaks: rows.filter(row => row.dateOnlyLeak).length,
+        dateOnlyDecisionChanges: rows.filter(row => row.dateOnlyLeak?.differentRules.length).length,
         valueChanged: rows.filter(row => row.visible.value !== row.reference.value).length, rows };
     });
     return { format: 'quant-lab-payroll-waiting-study', version: 1, sampleFrom: historyReport.sampleFrom,
