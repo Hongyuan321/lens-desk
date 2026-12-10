@@ -12,7 +12,9 @@ const assets = {
   '/study.js': ['study.js', 'text/javascript'], '/receipt.js': ['receipt.js', 'text/javascript'],
   '/audit.js': ['audit.js', 'text/javascript'], '/quant-clock/engine.js': ['../quant-clock/engine.js', 'text/javascript'],
   '/data-clock.js': ['data-clock.js', 'text/javascript'], '/data-clock-ui.js': ['data-clock-ui.js', 'text/javascript'],
-  '/research-notes.js': ['research-notes.js', 'text/javascript']
+  '/research-notes.js': ['research-notes.js', 'text/javascript'],
+  '/macro-clock.js': ['macro-clock.js', 'text/javascript'], '/macro-ui.js': ['macro-ui.js', 'text/javascript'],
+  '/bls-payrolls.json': ['bls-payrolls.json', 'application/json']
 };
 
 function json(res, status, value) {

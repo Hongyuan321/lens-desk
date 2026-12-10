@@ -2,7 +2,7 @@
 
 吴宏远 · 开源量化实践
 
-[打开研究台](https://hongyuan321.github.io/lens-desk/showcase/quant-lab/) · [设计复盘](研究复盘.md) · [多种子实验](matrix-evidence.json) · [模型复核证据](model-evidence.json) · [策略演进与读者复跑题](研究交流.md)
+[打开研究台](https://hongyuan321.github.io/lens-desk/showcase/quant-lab/) · [真实数据实证](宏观数据实证.md) · [设计复盘](研究复盘.md) · [多种子实验](matrix-evidence.json) · [模型复核证据](model-evidence.json) · [策略演进与读者复跑题](研究交流.md)
 
 上一版「时序验算」检查某条规则有没有用到未来价格。砺算把审计推进到规则选择这一层：如果每隔一段时间重新排名候选，这些候选在开仓前真的选得出来吗？每折保留完整排名、选中编号、训练最后结算日和样本外净值，方便读者用同一份实验重算。
 
@@ -34,6 +34,10 @@ node --test showcase/quant-clock/engine.test.cjs showcase/quant-lab/study.test.c
 | 事后优选 | 看完整个测试区间后选一个固定候选 | 与走步相同的起止日，用来展示参数选择所用的信息差 |
 
 隔离训练和测试的时间思路可参考 [scikit-learn TimeSeriesSplit 的时间序列切分和 gap 说明](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html)。砺算使用自己的开盘成交、结算和间隔约定。
+
+## 真实数据回放
+
+「实证」入口接入美国劳工统计局近期的三期非农就业公告。按 UTC 发布时点比较当时已知值与快照结束时的最近版本，可以测试门槛判断对修订是否敏感。每个读数保留原公告链接，公告快照由仓库提供。用 `macro-source.cjs` 可复跑或从官方归档追加后续公告。[来源、导入命令与更新步骤](宏观数据实证.md)
 
 ## 数据时钟实验
 

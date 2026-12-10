@@ -14,17 +14,47 @@
   <script defer src="data-clock.js"></script>
   <script defer src="research-notes.js"></script>
   <script defer src="data-clock-ui.js"></script>
+  <script defer src="macro-clock.js"></script>
+  <script defer src="macro-ui.js"></script>
 </head>
 <body>
   <header class="wrap top">
     <a class="brand" href="./"><b aria-hidden="true">砺</b><span>砺算</span></a>
-    <nav aria-label="研究导航"><a href="#folds">分折</a><a href="#data-clock">时钟</a><a href="#audit">复核</a><a href="#clock-research">复盘</a></nav>
+    <nav aria-label="研究导航"><a href="#macro-clock">实证</a><a href="#folds">分折</a><a href="#data-clock">时钟</a><a href="#audit">复核</a><a href="#clock-research">复盘</a></nav>
     <span id="runtime" class="badge"></span>
   </header>
   <main class="wrap">
     <section class="intro" aria-labelledby="title">
       <h1 id="title">把选策略这一步<br>也放进回测</h1>
       <p>每折先用当时已结算的行情选参数，再把选择锁进下一段。用同一段合成价格对照走步、买入持有和事后优选。</p>
+    </section>
+    <section id="macro-clock" class="panel split-panel" aria-labelledby="macro-title">
+      <div class="row"><h2 id="macro-title">真实数据 · 非农修订回放</h2>
+        <a class="text-link" href="https://www.bls.gov/bls/news-release/empsit.htm">BLS 官方归档</a>
+      </div>
+      <p>选一个公告时点，比较当时已知的非农就业月增量与快照终点的读数。调整门槛，看看后续修订会改变哪些判断。</p>
+      <p class="muted" id="macro-source">正在读取仓库快照。</p>
+      <div class="macro-config">
+        <label for="macro-cutoff">回放到（UTC）<select id="macro-cutoff" disabled></select></label>
+        <label for="macro-threshold">达标门槛（岗位数）<input id="macro-threshold" type="number" step="1" min="-50000000" max="50000000" value="50000" required></label>
+        <label for="macro-month">查看修订链的月份<select id="macro-month" disabled></select></label>
+      </div>
+      <p id="macro-status" class="status" role="status"></p>
+      <div class="table-scroll">
+        <table id="macro-table" hidden>
+          <thead><tr><th scope="col">统计月份</th><th scope="col">当时已知</th><th scope="col">截至快照的最近读数</th><th scope="col">门槛判断变化</th></tr></thead>
+          <tbody id="macro-rows"></tbody>
+        </table>
+      </div>
+      <ol id="macro-versions" class="macro-versions"></ol>
+      <div class="shortcuts">
+        <button id="macro-import" type="button">打开 BLS 快照 JSON</button>
+        <input id="macro-file" type="file" accept=".json,application/json" hidden>
+        <button id="macro-reset" type="button" hidden>恢复仓库快照</button>
+        <button id="macro-export" type="button" disabled>导出回放证据</button>
+        <a class="text-link" href="https://github.com/Hongyuan321/lens-desk/blob/main/showcase/quant-lab/宏观数据实证.md">实证记录与讨论题</a>
+      </div>
+      <p class="muted">数据为季调后的非农就业月增量。门槛用于检验信息时点，模拟交易与净值实验仍在数据时钟里。</p>
     </section>
     <section class="panel" aria-labelledby="setup-title">
       <div class="row"><h2 id="setup-title">实验参数</h2><span id="active-config" class="muted"></span></div>

@@ -70,6 +70,10 @@ tr.winner td { color: var(--accent); }
 .result p { margin: 5px 0; }
 .notebook-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px; }
 .clock-config { display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; align-items: end; gap: 9px; margin-top: 10px; }
+.macro-config { display: grid; grid-template-columns: 1.7fr 1fr 1fr; align-items: end; gap: 9px; }
+.macro-versions { padding-left: 24px; font-size: .86rem; }
+.macro-versions li { margin-block: 6px; }
+.macro-emphasis { color: var(--accent); font-weight: 660; }
 .clock-evidence { padding: .66rem .75rem; border: 1px solid var(--line); border-radius: 7px; margin-top: 10px; }
 .clock-evidence input[type="range"] { accent-color: var(--accent); min-height: auto; padding-inline: 0; }
 .clock-evidence p { margin: 4px 0; }
@@ -91,10 +95,12 @@ tr.winner td { color: var(--accent); }
   canvas { height: 235px; }
 }
 @media (max-width: 480px) {
-  nav { gap: 8px; }
+  nav { gap: 5px 8px; flex-wrap: wrap; }
   .top { gap: 7px; }
   .brand { gap: 6px; }
   .panel { padding: 12px; }
   .config, .clock-config { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .macro-config { grid-template-columns: 1fr 1fr; }
+  .macro-config label:first-child { grid-column: 1 / -1; }
   .notebook-grid, .ask-row { grid-template-columns: 1fr; }
 }
