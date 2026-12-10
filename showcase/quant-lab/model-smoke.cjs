@@ -6,6 +6,7 @@ const path = require('node:path');
 const { promisify } = require('node:util');
 const Study = require('./study.js');
 const { review } = require('./gateway.cjs');
+const Audit = require('./audit.js');
 
 const runFile = promisify(execFile);
 const cases = [
@@ -20,7 +21,8 @@ async function main([runner, weights, ...extra]) {
   const promptFile = path.join(directory, 'prompt.txt');
   const grammarFile = path.join(directory, 'check.gbnf');
   try {
-    const grammar = String.raw`root ::= "{\"check\":\"" ("temporal" | "selection" | "friction") "\"}"`;
+    const actions = Audit.actions.map(action => JSON.stringify(action)).join(' | ');
+    const grammar = String.raw`root ::= "{\"check\":\"" (${actions}) "\"}"`;
     await fs.writeFile(grammarFile, grammar + '\n', 'utf8');
     const ask = async messages => {
       const prompt = messages.map(({ role, content }) => `<|im_start|>${role}\n${content}<|im_end|>\n`).join('') +
@@ -29,7 +31,7 @@ async function main([runner, weights, ...extra]) {
       const { stdout } = await runFile(path.resolve(runner), ['-m', path.resolve(weights), '-f', promptFile,
         '-n', '48', '-c', '2048', '-t', '4', '--temp', '0', '-no-cnv', '--no-display-prompt',
         '--grammar-file', grammarFile], { timeout: 20000, maxBuffer: 1024 * 1024, windowsHide: true });
-      const result = stdout.match(/\{"check":"(?:temporal|selection|friction)"\}/);
+      const result = stdout.match(/\{"check":"[a-z+]+"\}/);
       if (!result) throw Error('模型输出未包含已知编号。');
       return JSON.parse(result[0]);
     };
@@ -38,7 +40,7 @@ async function main([runner, weights, ...extra]) {
       rows.push({ expected, ...await review({ config: Study.defaultConfig, question }, { ask, model: '本机 Qwen GGUF · llama-completion' }) });
     }
     console.log(JSON.stringify({ transport: 'llama-completion CLI', rows }, null, 2));
-    if (rows.some(row => row.mode !== 'model')) process.exitCode = 1;
+    if (rows.some(row => row.mode !== 'model' || row.check !== row.expected)) process.exitCode = 1;
   } finally {
     await Promise.all([promptFile, grammarFile].map(file => fs.unlink(file).catch(error => {
       if (error.code !== 'ENOENT') throw error;

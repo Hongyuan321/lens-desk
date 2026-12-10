@@ -1,0 +1,464 @@
+{
+  "format": "quant-lab-audit-benchmark",
+  "version": 1,
+  "transport": "local audit HTTP with llama-server",
+  "testedAt": "2026-12-10T13:19:35.589Z",
+  "experimentSha256": "ea1ecf06735c4e3e91506c0d186b170d24ff1e240464200704c285e4c547f3bc",
+  "total": 12,
+  "modelResponses": 12,
+  "rawMatches": 6,
+  "executedMatches": 12,
+  "rulesMatches": 12,
+  "rows": [
+    {
+      "id": "AUD-01",
+      "question": "第一个入场订单下出去前，训练用到的信息都已经到齐了吗？",
+      "expected": {
+        "status": "run",
+        "checks": [
+          "temporal"
+        ],
+        "destinations": []
+      },
+      "model": "qwen2.5:0.5b",
+      "mode": "model",
+      "raw": "selection",
+      "tokens": 6,
+      "rawMatches": false,
+      "decisionSource": "rules",
+      "executed": {
+        "status": "run",
+        "checks": [
+          "temporal"
+        ],
+        "destinations": [],
+        "reports": [
+          "T01"
+        ]
+      },
+      "rules": {
+        "status": "run",
+        "checks": [
+          "temporal"
+        ],
+        "destinations": []
+      },
+      "modelResponded": true,
+      "executedMatches": true,
+      "rulesMatch": true
+    },
+    {
+      "id": "AUD-02",
+      "question": "我怀疑这张图提前偷看了下一天的价格，能核一下吗？",
+      "expected": {
+        "status": "run",
+        "checks": [
+          "temporal"
+        ],
+        "destinations": []
+      },
+      "model": "qwen2.5:0.5b",
+      "mode": "model",
+      "raw": "temporal",
+      "tokens": 7,
+      "rawMatches": true,
+      "decisionSource": "rules",
+      "executed": {
+        "status": "run",
+        "checks": [
+          "temporal"
+        ],
+        "destinations": [],
+        "reports": [
+          "T01"
+        ]
+      },
+      "rules": {
+        "status": "run",
+        "checks": [
+          "temporal"
+        ],
+        "destinations": []
+      },
+      "modelResponded": true,
+      "executedMatches": true,
+      "rulesMatch": true
+    },
+    {
+      "id": "AUD-03",
+      "question": "按整段表现挑出来的冠军，与逐折挑出来的结果差多少？",
+      "expected": {
+        "status": "run",
+        "checks": [
+          "selection"
+        ],
+        "destinations": []
+      },
+      "model": "qwen2.5:0.5b",
+      "mode": "model",
+      "raw": "selection",
+      "tokens": 6,
+      "rawMatches": true,
+      "decisionSource": "rules",
+      "executed": {
+        "status": "run",
+        "checks": [
+          "selection"
+        ],
+        "destinations": [],
+        "reports": [
+          "S01"
+        ]
+      },
+      "rules": {
+        "status": "run",
+        "checks": [
+          "selection"
+        ],
+        "destinations": []
+      },
+      "modelResponded": true,
+      "executedMatches": true,
+      "rulesMatch": true
+    },
+    {
+      "id": "AUD-04",
+      "question": "反复试不同回看长度再留最好的，会显得比照常跑更强吗？",
+      "expected": {
+        "status": "run",
+        "checks": [
+          "selection"
+        ],
+        "destinations": []
+      },
+      "model": "qwen2.5:0.5b",
+      "mode": "model",
+      "raw": "selection",
+      "tokens": 6,
+      "rawMatches": true,
+      "decisionSource": "rules",
+      "executed": {
+        "status": "run",
+        "checks": [
+          "selection"
+        ],
+        "destinations": [],
+        "reports": [
+          "S01"
+        ]
+      },
+      "rules": {
+        "status": "run",
+        "checks": [
+          "selection"
+        ],
+        "destinations": []
+      },
+      "modelResponded": true,
+      "executedMatches": true,
+      "rulesMatch": true
+    },
+    {
+      "id": "AUD-05",
+      "question": "把每笔下单付给券商的钱加上，账户还剩多少优势？",
+      "expected": {
+        "status": "run",
+        "checks": [
+          "friction"
+        ],
+        "destinations": []
+      },
+      "model": "qwen2.5:0.5b",
+      "mode": "model",
+      "raw": "friction",
+      "tokens": 7,
+      "rawMatches": true,
+      "decisionSource": "rules",
+      "executed": {
+        "status": "run",
+        "checks": [
+          "friction"
+        ],
+        "destinations": [],
+        "reports": [
+          "C01"
+        ]
+      },
+      "rules": {
+        "status": "run",
+        "checks": [
+          "friction"
+        ],
+        "destinations": []
+      },
+      "modelResponded": true,
+      "executedMatches": true,
+      "rulesMatch": true
+    },
+    {
+      "id": "AUD-06",
+      "question": "仓位老是来回切，佣金算进去后还赚吗？",
+      "expected": {
+        "status": "run",
+        "checks": [
+          "friction"
+        ],
+        "destinations": []
+      },
+      "model": "qwen2.5:0.5b",
+      "mode": "model",
+      "raw": "selection",
+      "tokens": 6,
+      "rawMatches": false,
+      "decisionSource": "rules",
+      "executed": {
+        "status": "run",
+        "checks": [
+          "friction"
+        ],
+        "destinations": [],
+        "reports": [
+          "C01"
+        ]
+      },
+      "rules": {
+        "status": "run",
+        "checks": [
+          "friction"
+        ],
+        "destinations": []
+      },
+      "modelResponded": true,
+      "executedMatches": true,
+      "rulesMatch": true
+    },
+    {
+      "id": "AUD-07",
+      "question": "请核查第一笔成交前的时间边界，也看看手续费对结果的影响。",
+      "expected": {
+        "status": "run",
+        "checks": [
+          "temporal",
+          "friction"
+        ],
+        "destinations": []
+      },
+      "model": "qwen2.5:0.5b",
+      "mode": "model",
+      "raw": "temporal",
+      "tokens": 7,
+      "rawMatches": false,
+      "decisionSource": "rules",
+      "executed": {
+        "status": "run",
+        "checks": [
+          "temporal",
+          "friction"
+        ],
+        "destinations": [],
+        "reports": [
+          "T01",
+          "C01"
+        ]
+      },
+      "rules": {
+        "status": "run",
+        "checks": [
+          "temporal",
+          "friction"
+        ],
+        "destinations": []
+      },
+      "modelResponded": true,
+      "executedMatches": true,
+      "rulesMatch": true
+    },
+    {
+      "id": "AUD-08",
+      "question": "事后挑最强的方案会更好看吗？另外，换手成本按多少基点测过？",
+      "expected": {
+        "status": "run",
+        "checks": [
+          "selection",
+          "friction"
+        ],
+        "destinations": []
+      },
+      "model": "qwen2.5:0.5b",
+      "mode": "model",
+      "raw": "selection",
+      "tokens": 6,
+      "rawMatches": false,
+      "decisionSource": "rules",
+      "executed": {
+        "status": "run",
+        "checks": [
+          "selection",
+          "friction"
+        ],
+        "destinations": [],
+        "reports": [
+          "S01",
+          "C01"
+        ]
+      },
+      "rules": {
+        "status": "run",
+        "checks": [
+          "selection",
+          "friction"
+        ],
+        "destinations": []
+      },
+      "modelResponded": true,
+      "executedMatches": true,
+      "rulesMatch": true
+    },
+    {
+      "id": "AUD-09",
+      "question": "看看有没有用到未来数据，顺便比较逐折选参和事后优选。",
+      "expected": {
+        "status": "run",
+        "checks": [
+          "temporal",
+          "selection"
+        ],
+        "destinations": []
+      },
+      "model": "qwen2.5:0.5b",
+      "mode": "model",
+      "raw": "temporal",
+      "tokens": 7,
+      "rawMatches": false,
+      "decisionSource": "rules",
+      "executed": {
+        "status": "run",
+        "checks": [
+          "temporal",
+          "selection"
+        ],
+        "destinations": [],
+        "reports": [
+          "T01",
+          "S01"
+        ]
+      },
+      "rules": {
+        "status": "run",
+        "checks": [
+          "temporal",
+          "selection"
+        ],
+        "destinations": []
+      },
+      "modelResponded": true,
+      "executedMatches": true,
+      "rulesMatch": true
+    },
+    {
+      "id": "AUD-10",
+      "question": "2026 年 12 月 FOMC 公告和实施是同一天吗？",
+      "expected": {
+        "status": "redirect",
+        "checks": [],
+        "destinations": [
+          "macro"
+        ]
+      },
+      "model": "qwen2.5:0.5b",
+      "mode": "model",
+      "raw": "unsupported",
+      "tokens": 6,
+      "rawMatches": true,
+      "decisionSource": "rules",
+      "executed": {
+        "status": "redirect",
+        "checks": [],
+        "destinations": [
+          "macro"
+        ],
+        "reports": []
+      },
+      "rules": {
+        "status": "redirect",
+        "checks": [],
+        "destinations": [
+          "macro"
+        ]
+      },
+      "modelResponded": true,
+      "executedMatches": true,
+      "rulesMatch": true
+    },
+    {
+      "id": "AUD-11",
+      "question": "两段非农首报回填实验的改写比例各是多少？",
+      "expected": {
+        "status": "redirect",
+        "checks": [],
+        "destinations": [
+          "payroll"
+        ]
+      },
+      "model": "qwen2.5:0.5b",
+      "mode": "model",
+      "raw": "temporal",
+      "tokens": 7,
+      "rawMatches": false,
+      "decisionSource": "rules",
+      "executed": {
+        "status": "redirect",
+        "checks": [],
+        "destinations": [
+          "payroll"
+        ],
+        "reports": []
+      },
+      "rules": {
+        "status": "redirect",
+        "checks": [],
+        "destinations": [
+          "payroll"
+        ]
+      },
+      "modelResponded": true,
+      "executedMatches": true,
+      "rulesMatch": true
+    },
+    {
+      "id": "AUD-12",
+      "question": "周末去杭州，两天怎么排路线？",
+      "expected": {
+        "status": "unsupported",
+        "checks": [],
+        "destinations": [
+          "audit"
+        ]
+      },
+      "model": "qwen2.5:0.5b",
+      "mode": "model",
+      "raw": "unsupported",
+      "tokens": 6,
+      "rawMatches": true,
+      "decisionSource": "rules",
+      "executed": {
+        "status": "unsupported",
+        "checks": [],
+        "destinations": [
+          "audit"
+        ],
+        "reports": []
+      },
+      "rules": {
+        "status": "unsupported",
+        "checks": [],
+        "destinations": [
+          "audit"
+        ]
+      },
+      "modelResponded": true,
+      "executedMatches": true,
+      "rulesMatch": true
+    }
+  ]
+}

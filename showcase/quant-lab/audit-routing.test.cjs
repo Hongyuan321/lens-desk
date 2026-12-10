@@ -1,0 +1,83 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const Audit = require('./audit.js');
+const Study = require('./study.js');
+const { review } = require('./gateway.cjs');
+const cases = require('./audit-benchmark-cases.json');
+
+test('all twelve examples route safely in browser rules and when the model picks the wrong tool', async () => {
+  const config = Study.defaultConfig;
+  for (const item of cases) {
+    const plan = Audit.plan(item.question);
+    assert.equal(plan.status, item.status, item.id);
+    assert.deepEqual(plan.checks, item.checks, item.id);
+    assert.deepEqual(plan.destinations, item.destinations ?? [], item.id);
+    const actual = await review({ config, question: item.question }, {
+      ask: async () => ({ check: 'clarify', reports: [{ id: 'injected' }] })
+    });
+    assert.equal(actual.raw, 'clarify', item.id);
+    assert.equal(actual.status, item.status, item.id);
+    assert.deepEqual(actual.checks, item.checks, item.id);
+    assert.deepEqual(actual.destinations, item.destinations ?? [], item.id);
+    assert.deepEqual(actual.reports, item.checks.map(check => Audit.execute(check, Study.run())), item.id);
+  }
+});
+
+test('a mixed request can run the audit and link to a second module without inventing a report', () => {
+  const plan = Audit.plan('请查手续费和 CPI 同比。');
+  assert.deepEqual(plan.checks, ['friction']);
+  assert.deepEqual(plan.destinations, ['macro']);
+  assert.deepEqual(Audit.plan('11 月非农首报是多少？').destinations, ['macro']);
+  assert.equal(Audit.plan('今天买机票的成本多少？', 'friction').status, 'unsupported');
+});
+
+test('rule and model routing can ask for clarification and never silently default to temporal', async () => {
+  const uncertain = await review({ config: Study.defaultConfig, question: '这个实验到底该信哪部分？' }, {
+    ask: async () => ({ check: 'clarify' })
+  });
+  assert.equal(uncertain.status, 'clarify');
+  assert.deepEqual(uncertain.reports, []);
+  const partial = Audit.plan('核对费用。顺便解释这张图的意思。', 'friction');
+  assert.equal(partial.status, 'clarify');
+  assert.deepEqual(partial.matched, ['friction']);
+  assert.deepEqual(partial.checks, []);
+});
+
+test('an in-scope model plan without explicit rules preserves multiple checks and report order', async () => {
+  const actual = await review({ config: Study.defaultConfig, question: '回测里筛掉的方案和扣费，对结果都有什么影响？' }, {
+    ask: async () => ({ check: 'selection+friction' })
+  });
+  assert.equal(actual.decisionSource, 'model');
+  assert.deepEqual(actual.checks, ['selection', 'friction']);
+  assert.deepEqual(actual.reports.map(report => report.id), ['S01', 'C01']);
+  assert.equal(Audit.plan('这个回测我有两处疑惑。', 'selection+friction').status, 'clarify');
+  assert.equal(Audit.plan('这个回测筛掉的方案重要吗？', 'temporal').status, 'clarify');
+});
+
+test('the original single-check result stays available and fallback retains explicit requested checks', async () => {
+  assert.deepEqual(Audit.plan('每折训练最后一次结算，会比测试首日决策早吗？').checks, ['temporal']);
+  const single = await review({ config: Study.defaultConfig, question: '核查时点。' }, { ask: async () => ({}) });
+  assert.equal(single.mode, 'rules');
+  assert.equal(single.check, 'temporal');
+  assert.equal(single.report.id, 'T01');
+  const mixed = await review({ config: Study.defaultConfig, question: '复核隔离期和手续费。' }, { ask: async () => ({}) });
+  assert.deepEqual(mixed.reports.map(report => report.id), ['T01', 'C01']);
+  assert.equal(mixed.report, null);
+});
+
+test('the archived live benchmark still yields the reported execution and evidence IDs', () => {
+  const evidence = require('./audit-benchmark-evidence.json');
+  assert.equal(evidence.rows.length, cases.length);
+  for (const [index, row] of evidence.rows.entries()) {
+    const expected = cases[index];
+    assert.equal(row.id, expected.id);
+    assert.equal(row.question, expected.question);
+    assert(Audit.actions.includes(row.raw), expected.id);
+    const replay = Audit.plan(row.question, row.raw);
+    assert.equal(replay.status, row.executed.status, expected.id);
+    assert.deepEqual(replay.checks, row.executed.checks, expected.id);
+    assert.deepEqual(replay.destinations, row.executed.destinations, expected.id);
+    assert.deepEqual(replay.checks.map(check => Audit.execute(check, Study.run()).id), row.executed.reports, expected.id);
+  }
+});

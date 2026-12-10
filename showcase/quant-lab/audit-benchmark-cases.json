@@ -1,0 +1,14 @@
+[
+  { "id": "AUD-01", "question": "第一个入场订单下出去前，训练用到的信息都已经到齐了吗？", "checks": ["temporal"], "status": "run" },
+  { "id": "AUD-02", "question": "我怀疑这张图提前偷看了下一天的价格，能核一下吗？", "checks": ["temporal"], "status": "run" },
+  { "id": "AUD-03", "question": "按整段表现挑出来的冠军，与逐折挑出来的结果差多少？", "checks": ["selection"], "status": "run" },
+  { "id": "AUD-04", "question": "反复试不同回看长度再留最好的，会显得比照常跑更强吗？", "checks": ["selection"], "status": "run" },
+  { "id": "AUD-05", "question": "把每笔下单付给券商的钱加上，账户还剩多少优势？", "checks": ["friction"], "status": "run" },
+  { "id": "AUD-06", "question": "仓位老是来回切，佣金算进去后还赚吗？", "checks": ["friction"], "status": "run" },
+  { "id": "AUD-07", "question": "请核查第一笔成交前的时间边界，也看看手续费对结果的影响。", "checks": ["temporal", "friction"], "status": "run" },
+  { "id": "AUD-08", "question": "事后挑最强的方案会更好看吗？另外，换手成本按多少基点测过？", "checks": ["selection", "friction"], "status": "run" },
+  { "id": "AUD-09", "question": "看看有没有用到未来数据，顺便比较逐折选参和事后优选。", "checks": ["temporal", "selection"], "status": "run" },
+  { "id": "AUD-10", "question": "2026 年 12 月 FOMC 公告和实施是同一天吗？", "checks": [], "status": "redirect", "destinations": ["macro"] },
+  { "id": "AUD-11", "question": "两段非农首报回填实验的改写比例各是多少？", "checks": [], "status": "redirect", "destinations": ["payroll"] },
+  { "id": "AUD-12", "question": "周末去杭州，两天怎么排路线？", "checks": [], "status": "unsupported", "destinations": ["audit"] }
+]

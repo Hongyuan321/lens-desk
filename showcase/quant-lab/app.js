@@ -136,7 +136,8 @@
   function renderNotes() {
     $('notes').replaceChildren(...notes.map(note => {
       const row = el('li');
-      const auditText = note.check ? (' · ' + Audit.checks[note.check]) : '';
+      const selectedChecks = Array.isArray(note.checks) ? note.checks : note.check ? [note.check] : [];
+      const auditText = selectedChecks.length ? ' · ' + selectedChecks.map(check => Audit.checks[check]).join('、') : '';
       row.append(el('small', new Date(note.at).toLocaleString('zh-CN') + ' · ' + note.sha256.slice(0, 10) + auditText, 'muted'),
         el('p', note.text));
       return row;
@@ -186,15 +187,37 @@
     audit = result;
     $('audit-mode').textContent = result.mode === 'model' ? '本地模型选择 · ' + result.model :
       result.mode === 'manual' ? '手动复核' : '规则路由' + (result.fallback ? ' · ' + result.fallback : '');
-    const report = Audit.execute(result.check, run);
     const area = $('audit-result');
-    area.replaceChildren(el('strong', report.id + ' · ' + report.title), el('p', report.summary, 'muted'));
-    if (result.raw && result.raw !== result.check) {
-      area.append(el('p', `原始选择「${Audit.checks[result.raw]}」，问题中的明确线索将检查校正为「${report.title}」。`, 'muted'));
+    area.replaceChildren();
+    if (result.message) area.append(el('p', result.message));
+    if (result.status === 'clarify' && result.matched?.length) {
+      area.append(el('p', '已识别 · ' + result.matched.map(check => Audit.checks[check]).join('、'), 'muted'));
     }
-    const scroller = el('div', undefined, 'table-scroll');
-    scroller.append(table(report.columns, report.rows, report.formats));
-    area.append(scroller);
+    if (result.raw) {
+      const rawLabel = { clarify: '请求澄清', unsupported: '超出范围' }[result.raw] ??
+        result.raw.split('+').map(check => Audit.checks[check]).join('、');
+      const executed = result.checks.map(check => Audit.checks[check]).join('、') || '未运行检查';
+      const source = result.decisionSource === 'model' ? '模型' : '规则';
+      area.append(el('p', `模型原始选择 · ${rawLabel} · ${source}决定 · ${executed}`, 'muted'));
+    }
+    for (const check of result.checks) {
+      const report = Audit.execute(check, run);
+      const section = el('section');
+      const scroller = el('div', undefined, 'table-scroll');
+      scroller.append(table(report.columns, report.rows, report.formats));
+      section.append(el('h3', report.id + ' · ' + report.title), el('p', report.summary, 'muted'), scroller);
+      area.append(section);
+    }
+    if (result.destinations.length) {
+      const shortcuts = el('div', undefined, 'shortcuts');
+      for (const key of result.destinations) {
+        const destination = Audit.destinations[key];
+        const link = el('a', destination.label, 'text-link');
+        link.href = destination.href;
+        shortcuts.append(link);
+      }
+      area.append(shortcuts);
+    }
   }
 
   for (const [value, label] of Object.entries(Study.families)) $('family').add(new Option(label, value));
@@ -221,7 +244,7 @@
     button.addEventListener('click', () => {
       revision++;
       $('ask').disabled = false;
-      renderAudit({ mode: 'manual', check });
+      renderAudit({ mode: 'manual', status: 'run', checks: [check], destinations: [], decisionSource: 'manual' });
     });
     $('audit-buttons').append(button);
   }
@@ -234,18 +257,21 @@
     $('audit-mode').textContent = '正在选择检查…';
     try {
       const question = Audit.questionText($('question').value);
-      let result;
+      let result = { mode: 'rules', ...Audit.plan(question) };
       if (local) {
         try {
           const response = await fetch('/api/audit', { method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ config: experiment.config, question }), signal: AbortSignal.timeout(15000) });
           if (!response.ok) throw Error('本地入口不可用');
-          result = await response.json();
-          if (result.sha256 !== await hash || !Object.hasOwn(Audit.checks, result.check)) throw Error('复核结果与当前实验不一致');
+          const remote = await response.json();
+          const sha256 = await hash;
+          if (!sha256 || remote.sha256 !== sha256 || remote.question !== question ||
+              (remote.raw != null && !Audit.actions.includes(remote.raw))) throw Error('复核结果与当前实验不一致');
+          result = { ...remote, ...Audit.plan(question, remote.raw) };
         } catch {
-          result = { mode: 'rules', check: Audit.explicit(question) || 'temporal', fallback: '本地复核未返回可用结果' };
+          result.fallback = '本地复核未返回可用结果';
         }
-      } else result = { mode: 'rules', check: Audit.explicit(question) || 'temporal' };
+      }
       if (current === revision) renderAudit(result);
     } catch (error) {
       if (current === revision) $('audit-mode').textContent = error.message;
@@ -264,7 +290,9 @@
       $('note-status').textContent = '请输入判断，等实验摘要计算完成。';
       return;
     }
-    notes = [{ sha256, text, at: new Date().toISOString(), check: selectedAudit?.check }, ...notes].slice(0, 30);
+    const checks = selectedAudit?.checks;
+    notes = [{ sha256, text, at: new Date().toISOString(), checks,
+      check: checks?.length === 1 ? checks[0] : undefined }, ...notes].slice(0, 30);
     if (box.value.trim() === text) box.value = '';
     try {
       localStorage.setItem(storage, JSON.stringify(notes));
@@ -280,8 +308,13 @@
       const sha256 = await hashJob;
       if (!sha256) throw Error('当前环境无法导出实验摘要。');
       const report = await Receipt.seal(experiment, notes.filter(note => note.sha256 === sha256));
-      if (selectedAudit) report.audit = { mode: selectedAudit.mode, check: selectedAudit.check,
-        requestId: selectedAudit.requestId, report: Audit.execute(selectedAudit.check, experiment) };
+      if (selectedAudit) {
+        const reports = selectedAudit.checks.map(check => Audit.execute(check, experiment));
+        const single = reports.length === 1 ? { check: selectedAudit.checks[0], report: reports[0] } : {};
+        report.audit = { mode: selectedAudit.mode, status: selectedAudit.status, raw: selectedAudit.raw,
+          decisionSource: selectedAudit.decisionSource, checks: selectedAudit.checks, destinations: selectedAudit.destinations,
+          requestId: selectedAudit.requestId, reports, ...single };
+      }
       const data = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
       const link = el('a');
       const url = URL.createObjectURL(data);
