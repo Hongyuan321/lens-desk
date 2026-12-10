@@ -2,7 +2,7 @@
 
 吴宏远 · 开源量化实践
 
-[打开研究台](https://hongyuan321.github.io/lens-desk/showcase/quant-lab/) · [两段非农回填对照](非农跨期对照.md) · [研究路线](研究路线.md) · [评审复跑](评审复跑.md) · [答辩速查](答辩速查.md) · [模型复核证据](model-evidence.json)
+[三分钟复跑](https://hongyuan321.github.io/lens-desk/showcase/quant-lab/#quick-review) · [两段非农回填对照](非农跨期对照.md) · [研究路线](研究路线.md) · [评审复跑](评审复跑.md) · [答辩速查](答辩速查.md) · [模型复核证据](model-evidence.json)
 
 上一版「时序验算」检查某条规则有没有用到未来价格。砺算把审计推进到规则选择这一层：如果每隔一段时间重新排名候选，这些候选在开仓前真的选得出来吗？每折保留完整排名、选中编号、训练最后结算日和样本外净值，方便读者用同一份实验重算。
 
