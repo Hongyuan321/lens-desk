@@ -121,3 +121,27 @@ test('a scheduled CPI cannot become an observation when its calendar time passes
   assert.equal(report.officialEvents.compare[0].asOf.period, '2026-10');
   assert.equal(report.rows.at(-1).asOf.value, -6000);
 });
+
+test('the 2022 history window excludes later releases and never carries records across uncovered years', () => {
+  const before = Events.atCutoff('2022-06-15T17:59:59.999Z');
+  const at = Events.atCutoff('2022-06-15T18:00:00.000Z');
+  assert.deepEqual(before.compare[1].asOf.targetPct, [0.75, 1]);
+  assert.deepEqual(at.compare[1].asOf.targetPct, [1.5, 1.75]);
+  assert.equal(at.compare[0].asOf.annualPct, 8.6);
+  assert.equal(at.compare[0].latest.annualPct, 9.1);
+  assert(at.timeline.every(event => event.at.startsWith('2022')));
+  const gap = Events.atCutoff('2024-06-15T18:00:00.000Z');
+  assert.equal(gap.coverage, null);
+  assert(gap.compare.every(row => row.asOf === null && row.latest === null));
+  assert.deepEqual(gap.timeline, []);
+});
+
+test('the published review cases reproduce their declared outputs', () => {
+  const { run } = require('./review-cases.cjs');
+  const all = run();
+  assert.equal(all.total, 5);
+  assert.equal(all.passed, all.total, JSON.stringify(all.cases.filter(record => !record.pass)));
+  assert.equal(all.assertions, 17);
+  assert.equal(run('MACRO-2022-CPI').total, 1);
+  assert.throws(() => run('UNKNOWN'), /没有找到/);
+});

@@ -33,6 +33,8 @@
   }
 
   function renderEvents(evidence) {
+    $('macro-coverage').textContent = evidence.coverage ?
+      `研究时段 · ${evidence.coverage.label}。仅显示已收录的公告。` : '这个截止时间不在已收录的 CPI 与利率研究时段内。';
     const rows = $('macro-event-rows');
     rows.replaceChildren();
     for (const comparison of evidence.compare) {
@@ -73,8 +75,15 @@
       return;
     }
     active = { ...PayrollClock.report(dataset, { cutoff: cutoff.value, threshold: threshold.valueAsNumber }), officialEvents };
-    $('macro-table').hidden = false;
     $('macro-export').disabled = false;
+    const firstMonth = active.rows[0].month;
+    const beforePayrollCoverage = firstMonth > active.cutoff.slice(0, 7);
+    $('macro-table').hidden = beforePayrollCoverage;
+    if (beforePayrollCoverage) {
+      $('macro-versions').replaceChildren();
+      status.textContent = `非农就业快照从 ${firstMonth} 开始，这个时点的非农数据未收录。`;
+      return;
+    }
     const rows = $('macro-rows');
     rows.replaceChildren();
     for (const record of active.rows) {

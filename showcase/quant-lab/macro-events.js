@@ -2,6 +2,32 @@
 const OfficialMacroEvents = (() => {
   const events = [
     {
+      id: 'fomc-2022-05-04', kind: 'fomc', label: '2022 年 5 月利率决议', at: '2022-05-04T18:00:00.000Z',
+      targetPct: [0.75, 1], changeBps: 50, effectiveDate: '2022-05-05',
+      source: 'https://www.federalreserve.gov/newsevents/pressreleases/monetary20220504a.htm',
+      effectiveSource: 'https://www.federalreserve.gov/newsevents/pressreleases/monetary20220504a1.htm'
+    },
+    {
+      id: 'cpi-2022-05', kind: 'cpi', label: '2022 年 5 月 CPI', period: '2022-05', at: '2022-06-10T12:30:00.000Z',
+      monthlyPct: 1, annualPct: 8.6, source: 'https://www.bls.gov/news.release/archives/cpi_06102022.htm'
+    },
+    {
+      id: 'fomc-2022-06-15', kind: 'fomc', label: '2022 年 6 月利率决议', at: '2022-06-15T18:00:00.000Z',
+      targetPct: [1.5, 1.75], changeBps: 75, effectiveDate: '2022-06-16',
+      source: 'https://www.federalreserve.gov/newsevents/pressreleases/monetary20220615a.htm',
+      effectiveSource: 'https://www.federalreserve.gov/newsevents/pressreleases/monetary20220615a1.htm'
+    },
+    {
+      id: 'cpi-2022-06', kind: 'cpi', label: '2022 年 6 月 CPI', period: '2022-06', at: '2022-07-13T12:30:00.000Z',
+      monthlyPct: 1.3, annualPct: 9.1, source: 'https://www.bls.gov/news.release/archives/cpi_07132022.htm'
+    },
+    {
+      id: 'fomc-2022-07-27', kind: 'fomc', label: '2022 年 7 月利率决议', at: '2022-07-27T18:00:00.000Z',
+      targetPct: [2.25, 2.5], changeBps: 75, effectiveDate: '2022-07-28',
+      source: 'https://www.federalreserve.gov/newsevents/pressreleases/monetary20220727a.htm',
+      effectiveSource: 'https://www.federalreserve.gov/newsevents/pressreleases/monetary20220727a1.htm'
+    },
+    {
       id: 'cpi-2026-09', kind: 'cpi', label: '9 月 CPI', period: '2026-09', at: '2026-10-14T12:30:00.000Z',
       monthlyPct: 0.6, annualPct: 3.7, source: 'https://www.bls.gov/news.release/archives/cpi_10142026.htm'
     },
@@ -28,21 +54,30 @@ const OfficialMacroEvents = (() => {
     }
   ];
 
+  const windows = [
+    { id: 'tightening-2022', label: '2022 年 5–7 月 · 加息阶段', from: '2022-05-04', until: '2022-08-01' },
+    { id: 'releases-2026', label: '2026 年 10–12 月 · 近期公告', from: '2026-10-01', until: '2027-01-01' }
+  ];
+
   const presets = [
     ['决议公布前', '2026-12-09T18:59:59.999Z'],
     ['决议公布时', '2026-12-09T19:00:00.000Z'],
-    ['11 月 CPI 计划发布时', '2026-12-10T13:30:00.000Z']
+    ['11 月 CPI 计划发布时', '2026-12-10T13:30:00.000Z'],
+    ['历史 · 2022 年 6 月决议', '2022-06-15T18:00:00.000Z'],
+    ['历史 · 2022 年 6 月 CPI', '2022-07-13T12:30:00.000Z']
   ];
 
   function atCutoff(cutoff) {
-    const published = events.filter(event => !event.scheduled);
+    const coverage = windows.find(window => window.from <= cutoff && cutoff < window.until) ?? null;
+    const scoped = coverage ? events.filter(event => coverage.from <= event.at && event.at < coverage.until) : [];
+    const published = scoped.filter(event => !event.scheduled);
     const compare = ['cpi', 'fomc'].map(kind => {
       const series = published.filter(event => event.kind === kind);
       return { kind, asOf: series.findLast(event => event.at <= cutoff) ?? null, latest: series.at(-1) ?? null };
     });
-    const timeline = events.map(event => ({ ...event, status: event.scheduled ? 'schedule-only' :
+    const timeline = scoped.map(event => ({ ...event, status: event.scheduled ? 'schedule-only' :
       event.at <= cutoff ? 'visible' : 'after-cutoff' }));
-    return { compare, timeline };
+    return { coverage, compare, timeline };
   }
 
   function withEvents(payrollReport) {

@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "input": "bls-payrolls.json",
+  "cases": [
+    {
+      "id": "MACRO-2022-JUN",
+      "question": "2022 年 6 月决议前后，哪一版 CPI 已公开？",
+      "cutoff": "2022-06-15T18:00:00.000Z",
+      "checks": [
+        { "path": "officialEvents.coverage.id", "equals": "tightening-2022" },
+        { "path": "officialEvents.compare.0.asOf.annualPct", "equals": 8.6 },
+        { "path": "officialEvents.compare.0.latest.annualPct", "equals": 9.1 },
+        { "path": "officialEvents.compare.1.asOf.targetPct", "equals": [1.5, 1.75] },
+        { "path": "rows.0.asOf", "equals": null }
+      ]
+    },
+    {
+      "id": "MACRO-2022-CPI",
+      "question": "7 月 13 日 CPI 公布时，7 月利率决议是否已经可见？",
+      "cutoff": "2022-07-13T12:30:00.000Z",
+      "checks": [
+        { "path": "officialEvents.compare.0.asOf.annualPct", "equals": 9.1 },
+        { "path": "officialEvents.compare.1.asOf.id", "equals": "fomc-2022-06-15" }
+      ]
+    },
+    {
+      "id": "MACRO-2026-FOMC",
+      "question": "12 月决议公布前一毫秒，旧利率区间与事后最新区间各是多少？",
+      "cutoff": "2026-12-09T18:59:59.999Z",
+      "checks": [
+        { "path": "officialEvents.compare.1.asOf.targetPct", "equals": [3.75, 4] },
+        { "path": "officialEvents.compare.1.latest.targetPct", "equals": [4, 4.25] },
+        { "path": "officialEvents.compare.0.asOf.monthlyPct", "equals": 0.4 }
+      ]
+    },
+    {
+      "id": "MACRO-2026-MISSING",
+      "question": "10 月 CPI 的同比缺报应如何保留？",
+      "cutoff": "2026-11-10T13:30:00.000Z",
+      "checks": [
+        { "path": "officialEvents.compare.0.asOf.id", "equals": "cpi-2026-10" },
+        { "path": "officialEvents.compare.0.asOf.annualPct", "equals": null },
+        { "path": "officialEvents.compare.0.asOf.missingSource", "equals": "https://www.bls.gov/cpi/notices/2026/12m-changes-202610.htm" }
+      ]
+    },
+    {
+      "id": "MACRO-2026-PAYROLL",
+      "question": "以 +50,000 为门槛，事后终版会否改写 9 月非农的判断？",
+      "cutoff": "2026-11-06T13:30:00.000Z",
+      "threshold": 50000,
+      "checks": [
+        { "path": "rows.0.asOf.value", "equals": 60000 },
+        { "path": "rows.0.latest.value", "equals": 3000 },
+        { "path": "rows.0.passedAsOf", "equals": true },
+        { "path": "rows.0.passedLatest", "equals": false }
+      ]
+    }
+  ]
+}
