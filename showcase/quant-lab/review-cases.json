@@ -40,6 +40,8 @@
       "checks": [
         { "path": "officialEvents.compare.0.asOf.id", "equals": "cpi-2026-10" },
         { "path": "officialEvents.compare.0.asOf.annualPct", "equals": null },
+        { "path": "officialEvents.compare.0.asOf.core.monthlyPct", "equals": 0.3 },
+        { "path": "officialEvents.compare.0.asOf.core.annualPct", "equals": null },
         { "path": "officialEvents.compare.0.asOf.missingSource", "equals": "https://www.bls.gov/cpi/notices/2026/12m-changes-202610.htm" }
       ]
     },
@@ -51,6 +53,8 @@
         { "path": "officialEvents.compare.0.asOf.period", "equals": "2026-11" },
         { "path": "officialEvents.compare.0.asOf.monthlyPct", "equals": -0.1 },
         { "path": "officialEvents.compare.0.asOf.annualPct", "equals": 3.7 },
+        { "path": "officialEvents.compare.0.asOf.core.monthlyPct", "equals": 0.2 },
+        { "path": "officialEvents.compare.0.asOf.core.annualPct", "equals": 2.9 },
         { "path": "officialEvents.compare.0.asOf.releaseId", "equals": "USDL-26-1764" }
       ]
     },

@@ -153,7 +153,7 @@ test('the published review cases reproduce their declared outputs', () => {
   const all = run();
   assert.equal(all.total, 6);
   assert.equal(all.passed, all.total, JSON.stringify(all.cases.filter(record => !record.pass)));
-  assert.equal(all.assertions, 21);
+  assert.equal(all.assertions, 25);
   assert.equal(run('MACRO-2022-CPI').total, 1);
   assert.throws(() => run('UNKNOWN'), /没有找到/);
 });
