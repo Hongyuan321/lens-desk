@@ -8,11 +8,13 @@
   const share = $('macro-share');
   const seal = $('macro-seal');
   const receiptStatus = $('macro-receipt-status');
+  const verifyStatus = $('macro-verify-status');
   const shareBox = $('macro-link-box');
   const shareStatus = $('macro-link-status');
   const signed = new Intl.NumberFormat('zh-CN', { signDisplay: 'exceptZero' });
   let sample, dataset, active, sealing = false;
   let revision = 0;
+  let verification = 0;
 
   function sourceLink(version, label = version.id) {
     const link = document.createElement('a');
@@ -229,6 +231,27 @@
     finally {
       sealing = false;
       seal.disabled = !active;
+    }
+  });
+  const receiptInput = $('macro-receipt-file');
+  $('macro-verify').addEventListener('click', () => receiptInput.click());
+  receiptInput.addEventListener('change', async event => {
+    const [file] = event.target.files;
+    event.target.value = '';
+    if (!file) return;
+    const request = ++verification;
+    verifyStatus.textContent = '正在从回执保存的原始快照重算。';
+    try {
+      if (file.size > MacroReceipt.maxBytes) throw Error('回执不能超过 2 MB。');
+      const raw = (await file.text()).replace(/^\uFEFF/, '');
+      const checked = await MacroReceipt.verify(JSON.parse(raw));
+      if (request === verification) {
+        verifyStatus.textContent = `验算通过 · ${checked.cutoff} · ${checked.months} 个月非农数据 · ${checked.releases} 条公告 · SHA-256 ${checked.sha256.slice(0, 12)}…`;
+      }
+    } catch (error) {
+      if (request === verification) {
+        verifyStatus.textContent = '验算失败 · ' + (error instanceof SyntaxError ? '文件不是有效 JSON。' : error.message);
+      }
     }
   });
 
