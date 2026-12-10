@@ -1,0 +1,36 @@
+{
+  "format": "quant-lab-bls-payrolls",
+  "version": 1,
+  "releases": [
+    {
+      "id": "USDL-26-1549",
+      "archiveDate": "2026-10-02",
+      "month": "2026-09",
+      "initial": 29000,
+      "revisions": [
+        { "month": "2026-07", "previous": 21000, "value": -10000 },
+        { "month": "2026-08", "previous": 162000, "value": 133000 }
+      ]
+    },
+    {
+      "id": "USDL-26-1632",
+      "archiveDate": "2026-11-06",
+      "month": "2026-10",
+      "initial": 165000,
+      "revisions": [
+        { "month": "2026-08", "previous": 133000, "value": 186000 },
+        { "month": "2026-09", "previous": 29000, "value": 60000 }
+      ]
+    },
+    {
+      "id": "USDL-26-1747",
+      "archiveDate": "2026-12-04",
+      "month": "2026-11",
+      "initial": -6000,
+      "revisions": [
+        { "month": "2026-09", "previous": 60000, "value": 3000 },
+        { "month": "2026-10", "previous": 165000, "value": 144000 }
+      ]
+    }
+  ]
+}
