@@ -3,6 +3,7 @@ const { readFile, writeFile } = require('node:fs/promises');
 const { isDeepStrictEqual } = require('node:util');
 const path = require('node:path');
 const Clock = require('./macro-clock.js');
+const Events = require('./macro-events.js');
 const months = 'January February March April May June July August September October November December'.split(' ');
 const published = /\b(USDL-\d{2}-\d{4})\s+8:30\s+a\.m\.\s*\(ET\)\s+\w+,\s+(\w+)\s+(\d{1,2}),\s+(\d{4})/i;
 const title = /THE EMPLOYMENT SITUATION\s*[-–—]\s*(\w+)\s+(\d{4})/i;
@@ -81,7 +82,7 @@ async function main([command, ...args]) {
   const dataset = JSON.parse(await readFile(snapshot, 'utf8'));
   let result;
   if (command === 'replay' && !date && !html) {
-    result = Clock.report(dataset, { cutoff, threshold: threshold === undefined ? undefined : Number(threshold) });
+    result = Events.withEvents(Clock.report(dataset, { cutoff, threshold: threshold === undefined ? undefined : Number(threshold) }));
   } else if (command === 'import' && date && !cutoff && threshold === undefined) {
     Clock.releaseTime(date);
     const source = html ? await readFile(html, 'utf8') : await fetchArchive(date);

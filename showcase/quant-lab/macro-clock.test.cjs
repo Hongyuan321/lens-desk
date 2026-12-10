@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const Clock = require('./macro-clock.js');
 const Source = require('./macro-source.cjs');
+const Events = require('./macro-events.js');
 const sample = require('./bls-payrolls.json');
 
 test('archive embargo at 08:30 Eastern maps to different UTC hours across daylight saving', () => {
@@ -88,4 +89,35 @@ test('the archive importer validates its date, revision arithmetic and cross-mon
 test('a parenthesized first estimate is parsed separately from unemployment and revisions', () => {
   const html = mockArchive('Both nonfarm payroll employment (+29,000) and unemployment (4.2 percent) changed little.');
   assert.equal(Source.parseRelease(html, '2027-01-08').initial, 29000);
+});
+
+test('the policy announcement switches at 19:00 UTC while the implementation date stays separate', () => {
+  const before = Events.atCutoff('2026-12-09T18:59:59.999Z');
+  const after = Events.atCutoff('2026-12-09T19:00:00.000Z');
+  assert.deepEqual(before.compare[1].asOf.targetPct, [3.75, 4]);
+  assert.deepEqual(before.compare[1].latest.targetPct, [4, 4.25]);
+  assert.equal(before.timeline.find(event => event.id === 'fomc-2026-12-09').status, 'after-cutoff');
+  assert.deepEqual(after.compare[1].asOf.targetPct, [4, 4.25]);
+  assert.equal(after.compare[1].asOf.changeBps, 25);
+  assert.equal(after.compare[1].asOf.effectiveDate, '2026-12-10');
+  assert.equal(after.timeline.find(event => event.id === 'fomc-2026-12-09').status, 'visible');
+});
+
+test('a CPI release updates the monthly rate and preserves a missing annual comparison', () => {
+  const before = Events.atCutoff('2026-11-10T13:29:59.999Z').compare[0];
+  const after = Events.atCutoff('2026-11-10T13:30:00.000Z').compare[0];
+  assert.equal(before.asOf.monthlyPct, 0.6);
+  assert.equal(before.asOf.annualPct, 3.7);
+  assert.equal(after.asOf.monthlyPct, 0.4);
+  assert.equal(after.asOf.annualPct, null);
+  assert.match(after.asOf.source, /cpi_11102026/);
+});
+
+test('a scheduled CPI cannot become an observation when its calendar time passes', () => {
+  const report = Events.withEvents(Clock.report(sample, { cutoff: '2026-12-10T13:30:00.000Z' }));
+  const future = report.officialEvents.timeline.find(event => event.id === 'cpi-2026-11');
+  assert.equal(future.status, 'schedule-only');
+  assert.equal('monthlyPct' in future, false);
+  assert.equal(report.officialEvents.compare[0].asOf.period, '2026-10');
+  assert.equal(report.rows.at(-1).asOf.value, -6000);
 });

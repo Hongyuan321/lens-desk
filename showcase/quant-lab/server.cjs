@@ -14,6 +14,7 @@ const assets = {
   '/data-clock.js': ['data-clock.js', 'text/javascript'], '/data-clock-ui.js': ['data-clock-ui.js', 'text/javascript'],
   '/research-notes.js': ['research-notes.js', 'text/javascript'],
   '/macro-clock.js': ['macro-clock.js', 'text/javascript'], '/macro-ui.js': ['macro-ui.js', 'text/javascript'],
+  '/macro-events.js': ['macro-events.js', 'text/javascript'],
   '/bls-payrolls.json': ['bls-payrolls.json', 'application/json']
 };
 

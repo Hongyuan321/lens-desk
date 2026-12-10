@@ -9,11 +9,11 @@
   let sample, dataset, active;
   let revision = 0;
 
-  function sourceLink(version) {
+  function sourceLink(version, label = version.id) {
     const link = document.createElement('a');
     link.className = 'text-link';
-    link.href = version.url;
-    link.textContent = version.id;
+    link.href = version.url ?? version.source;
+    link.textContent = label;
     return link;
   }
 
@@ -23,8 +23,47 @@
     return row.passedAsOf ? '达标 → 未达标' : '未达标 → 达标';
   }
 
+  function officialValue(event) {
+    if (event.kind === 'fomc') {
+      const range = event.targetPct.map(value => value.toFixed(2)).join('–') + '%';
+      const change = event.changeBps ? signed.format(event.changeBps) + ' 基点' : '区间维持';
+      return `${range}（${change}）`;
+    }
+    return `环比 ${signed.format(event.monthlyPct)}% · 同比 ${event.annualPct === null ? '缺报' : signed.format(event.annualPct) + '%'}`;
+  }
+
+  function renderEvents(evidence) {
+    const rows = $('macro-event-rows');
+    rows.replaceChildren();
+    for (const comparison of evidence.compare) {
+      const row = rows.insertRow();
+      row.insertCell().textContent = comparison.kind === 'cpi' ? 'CPI-U 总体' : '联邦基金利率目标区间';
+      for (const event of [comparison.asOf, comparison.latest]) {
+        const cell = row.insertCell();
+        if (!event) {
+          cell.textContent = '此快照在该时点前无记录';
+          continue;
+        }
+        cell.append(event.label + ' · ' + officialValue(event), ' · ', sourceLink(event, '原公告'));
+        if (event.missingSource) cell.append(' · ', sourceLink({ source: event.missingSource }, '缺报说明'));
+        if (event.effectiveDate) cell.append(` · ${event.effectiveDate} 实施 · `,
+          sourceLink({ source: event.effectiveSource }, '实施文件'));
+      }
+    }
+    $('macro-event-table').hidden = false;
+    const labels = { 'schedule-only': '仅核实到发布日程', visible: '当时可见', 'after-cutoff': '随后公布' };
+    $('macro-event-timeline').replaceChildren(...evidence.timeline.map(event => {
+      const item = document.createElement('li');
+      item.append(`${event.at.slice(0, 16).replace('T', ' ')} UTC · ${event.label} · ${labels[event.status]} · `,
+        sourceLink(event, event.scheduled ? '官方日程' : '原公告'));
+      return item;
+    }));
+  }
+
   function render() {
     if (!dataset) return;
+    const officialEvents = OfficialMacroEvents.atCutoff(cutoff.value);
+    renderEvents(officialEvents);
     if (!threshold.validity.valid) {
       active = null;
       $('macro-export').disabled = true;
@@ -33,7 +72,7 @@
       status.textContent = '请填写范围内的整数门槛。';
       return;
     }
-    active = PayrollClock.report(dataset, { cutoff: cutoff.value, threshold: threshold.valueAsNumber });
+    active = { ...PayrollClock.report(dataset, { cutoff: cutoff.value, threshold: threshold.valueAsNumber }), officialEvents };
     $('macro-table').hidden = false;
     $('macro-export').disabled = false;
     const rows = $('macro-rows');
@@ -62,10 +101,12 @@
 
   function use(data) {
     const { releases, histories } = PayrollClock.compile(data);
-    const newCutoffs = releases.flatMap(item => {
-      const before = new Date(Date.parse(item.publishedAt) - 1).toISOString();
-      return [new Option(`${item.publishedAt.slice(0, 10)} 发布前 1 毫秒`, before),
-        new Option(`${item.publishedAt.replace('T', ' ')} 发布时`, item.publishedAt)];
+    const events = new Map(OfficialMacroEvents.events.map(event => [event.at, event.label + (event.scheduled ? '（仅日程）' : '')]));
+    for (const item of releases) events.set(item.publishedAt, item.month + ' 非农');
+    const newCutoffs = Array.from(events).sort(([a], [b]) => a.localeCompare(b)).flatMap(([at, label]) => {
+      const before = new Date(Date.parse(at) - 1).toISOString();
+      return [new Option(`${at.slice(0, 10)} ${label}前 1 毫秒`, before),
+        new Option(`${at.slice(0, 10)} ${label} · ${at.slice(11, 16)}`, at)];
     });
     cutoff.replaceChildren(...newCutoffs);
     cutoff.value = (releases.at(-2) ?? releases[0]).publishedAt;
@@ -74,13 +115,24 @@
     dataset = data;
     cutoff.disabled = month.disabled = false;
     $('macro-reset').hidden = !sample || data === sample;
-    $('macro-source').textContent = `${data === sample ? '仓库' : '导入'}快照截至 ${releases.at(-1).publishedAt.slice(0, 10)} 公告，共 ${releases.length} 期。`;
+    $('macro-source').textContent = `CPI 与利率公告核验于 2026-12-10。非农使用${data === sample ? '仓库' : '导入'}快照，截至 ${releases.at(-1).publishedAt.slice(0, 10)} 公告，共 ${releases.length} 期。`;
     render();
   }
 
   cutoff.addEventListener('change', render);
   month.addEventListener('change', render);
   threshold.addEventListener('input', render);
+  for (const [label, value] of OfficialMacroEvents.presets) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.addEventListener('click', () => {
+      if (!dataset) return;
+      cutoff.value = value;
+      render();
+    });
+    $('macro-presets').append(button);
+  }
   $('macro-import').addEventListener('click', () => $('macro-file').click());
   $('macro-file').addEventListener('change', async event => {
     const [file] = event.target.files;
