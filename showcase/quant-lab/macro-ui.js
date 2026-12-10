@@ -16,6 +16,11 @@
   let sample, dataset, active, sealing = false;
   let revision = 0;
   let verification = 0;
+  let view = 0;
+
+  function snapshotHash(payroll, at) {
+    return StudyReceipt.digest({ payroll, official: OfficialMacroEvents.snapshotFor(at) });
+  }
 
   function sourceLink(version, label = version.id) {
     const link = document.createElement('a');
@@ -78,6 +83,7 @@
 
   function render() {
     if (!dataset) return;
+    view++;
     shareBox.hidden = true;
     shareStatus.textContent = '';
     share.disabled = dataset !== sample || !threshold.validity.valid;
@@ -144,6 +150,21 @@
     return true;
   }
 
+  async function checkLinkedSnapshot() {
+    const expected = new URLSearchParams(location.search).get('snapshot');
+    if (expected === null || !active) return;
+    const checkedView = view;
+    try {
+      if (!/^[0-9a-f]{64}$/.test(expected)) throw Error('链接中的快照摘要格式有误。');
+      const current = await snapshotHash(dataset, active.cutoff);
+      if (checkedView === view) shareStatus.textContent = current === expected ?
+        '已恢复回放参数，快照与链接一致。' :
+        '已恢复回放参数。仓库快照与链接发布时不同，原结果可通过当时下载的回执重算。';
+    } catch (error) {
+      if (checkedView === view) shareStatus.textContent = '已恢复回放参数。' + error.message;
+    }
+  }
+
   function use(data, useLinkedState = false) {
     const { releases, histories } = PayrollClock.compile(data);
     const events = new Map(OfficialMacroEvents.events.map(event => [event.at, event.label + (event.scheduled ? '（仅日程）' : '')]));
@@ -164,6 +185,7 @@
     const validLink = !useLinkedState || restoreLink();
     render();
     if (!validLink) shareStatus.textContent = '该链接的回放参数不可用，已恢复默认值。';
+    else if (useLinkedState) checkLinkedSnapshot();
   }
 
   cutoff.addEventListener('change', render);
@@ -196,20 +218,26 @@
   });
   $('macro-reset').addEventListener('click', () => { revision++; use(sample); });
   share.addEventListener('click', async () => {
+    const sharedView = ++view;
     const url = new URL(location.href);
-    url.search = new URLSearchParams({ at: active.cutoff, jobs: active.threshold, month: month.value }).toString();
+    const params = new URLSearchParams({ at: active.cutoff, jobs: active.threshold, month: month.value });
+    try { params.set('snapshot', await snapshotHash(sample, active.cutoff)); }
+    catch { /* The state link still works when SHA-256 is unavailable. */ }
+    if (sharedView !== view) return;
+    url.search = params.toString();
     url.hash = 'macro-clock';
     const field = $('macro-share-url');
     field.value = url.href;
     shareBox.hidden = false;
     try {
       await navigator.clipboard.writeText(field.value);
-      if (!shareBox.hidden) shareStatus.textContent = '已复制。链接打开后会恢复截止时点、门槛和月份。';
+      if (sharedView === view) shareStatus.textContent = params.has('snapshot') ?
+        '已复制回放参数与快照摘要。' : '已复制回放参数。当前环境无法计算快照摘要。';
     } catch {
-      if (!shareBox.hidden) {
+      if (sharedView === view) {
         field.focus();
         field.select();
-        shareStatus.textContent = '可以手动复制上方链接。';
+        shareStatus.textContent = params.has('snapshot') ? '可以手动复制上方链接。' : '可以手动复制上方链接。当前环境无法计算快照摘要。';
       }
     }
   });
