@@ -90,6 +90,18 @@ node showcase/quant-lab/model-smoke.cjs <llama-completion路径> <模型GGUF路�
 
 [Qwen 官方权重](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) · [llama.cpp 服务端](https://github.com/ggml-org/llama.cpp/tree/master/tools/server) · [llama-completion](https://github.com/ggml-org/llama.cpp/tree/master/tools/completion)
 
+## 浏览器验收
+
+在仓库根目录运行。验收在 375 像素宽的 Chromium 中用键盘走一遍复跑，并核对下载、快照恢复与差异提示、有效和篡改回执。脚本会启动临时的本地研究台，运行时请留出 4185 端口。
+
+```sh
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+node showcase/quant-lab/browser-check.cjs
+```
+
+已有 Chromium 时可设置 `QUANT_CHROMIUM_PATH` 指向浏览器可执行文件。 [Playwright 浏览器安装](https://playwright.dev/docs/browsers)
+
 ## 模块与贡献
 
 | 模块 | 职责 |
