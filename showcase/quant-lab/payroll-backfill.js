@@ -120,6 +120,19 @@ const PayrollBackfill = (() => {
       }) };
   }
 
-  return { compile, asOf, run, compare, thresholdTrace, thresholdSweep };
+  function history(snapshots) {
+    const windows = snapshots.map(run);
+    if (windows.length < 2 || windows.some((window, index) => index &&
+        monthNumber(window.sampleFrom) !== monthNumber(windows[index - 1].sampleThrough) + 1)) {
+      throw Error('历史对照需要至少两段按月连续的窗口。');
+    }
+    return { format: 'quant-lab-payroll-window-history', version: 1,
+      sampleFrom: windows[0].sampleFrom, sampleThrough: windows.at(-1).sampleThrough,
+      total: windows.reduce((sum, window) => sum + window.rows.length, 0),
+      anyRuleChanged: windows.flatMap(window => window.anyRuleChanged),
+      valueChanged: windows.reduce((sum, window) => sum + window.valueChanged, 0), windows };
+  }
+
+  return { compile, asOf, run, compare, thresholdTrace, thresholdSweep, history };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PayrollBackfill;

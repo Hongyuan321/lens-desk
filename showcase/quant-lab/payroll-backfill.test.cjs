@@ -7,6 +7,7 @@ const { execFileSync } = require('node:child_process');
 const Backfill = require('./payroll-backfill.js');
 const sample = require('./payroll-vintages.json');
 const earlier = require('./payroll-vintages-earlier.json');
+const historical = require('./payroll-vintages-2022.json');
 
 test('the completed window holds 12 consecutive months and 36 estimates with official archive links', () => {
   const rows = Backfill.compile(sample);
@@ -126,4 +127,19 @@ test('the threshold sweep changes only after an estimate and covers every intege
   assert.deepEqual([89000, 89001, 114000, 114001].map(julyRestored), [false, true, true, false]);
   const fromCLI = execFileSync(process.execPath, [path.join(__dirname, 'payroll-backfill.cjs'), '--compare', '--sweep']);
   assert.deepEqual(fromCLI, readFileSync(path.join(__dirname, 'payroll-threshold-sweep.json')));
+});
+
+test('an added 12-month window reuses the frozen rules and preserves the two existing reports', () => {
+  const series = Backfill.history([historical, earlier, sample]);
+  assert.equal(series.sampleFrom, '2022-09');
+  assert.equal(series.sampleThrough, '2025-08');
+  assert.equal(series.total, 36);
+  assert.equal(series.valueChanged, 36);
+  assert.deepEqual(series.windows.map(w => w.anyRuleChanged.length), [0, 0, 3]);
+  assert.deepEqual(series.windows[0].results.map(rule => rule.changed), [0, 0]);
+  const pair = Backfill.compare(earlier, sample);
+  assert.deepEqual(series.windows.slice(1), [pair.earlier, pair.later]);
+  assert.throws(() => Backfill.history([historical, sample]), /按月连续/);
+  const cli = execFileSync(process.execPath, [path.join(__dirname, 'payroll-backfill.cjs'), '--history']);
+  assert.deepEqual(cli, readFileSync(path.join(__dirname, 'payroll-window-history.json')));
 });

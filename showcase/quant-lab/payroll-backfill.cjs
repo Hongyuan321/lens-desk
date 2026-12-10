@@ -3,20 +3,22 @@ const fs = require('node:fs/promises');
 const Backfill = require('./payroll-backfill.js');
 const data = require('./payroll-vintages.json');
 const earlier = require('./payroll-vintages-earlier.json');
+const history = require('./payroll-vintages-2022.json');
 
 async function main(args) {
   const outputs = args.filter(arg => /^--out=.+/.test(arg));
   const comparisons = args.filter(arg => arg === '--compare');
   const thresholds = args.filter(arg => /^--threshold=-?\d+$/.test(arg));
   const sweeps = args.filter(arg => arg === '--sweep');
-  if (outputs.length > 1 || comparisons.length > 1 || thresholds.length + sweeps.length > 1 ||
+  const histories = args.filter(arg => arg === '--history');
+  if (outputs.length > 1 || comparisons.length + histories.length > 1 || thresholds.length + sweeps.length > 1 ||
       ((thresholds.length || sweeps.length) && !comparisons.length) ||
-      outputs.length + comparisons.length + thresholds.length + sweeps.length !== args.length) {
-    throw Error('用法 · payroll-backfill.cjs [--compare [--threshold=100000 | --sweep]] [--out=report.json]');
+      outputs.length + comparisons.length + thresholds.length + sweeps.length + histories.length !== args.length) {
+    throw Error('用法 · payroll-backfill.cjs [--history | --compare [--threshold=100000 | --sweep]] [--out=report.json]');
   }
   const output = outputs[0]?.slice(6);
   const comparison = comparisons.length ? Backfill.compare(earlier, data) : null;
-  let report = comparison ?? Backfill.run(data);
+  let report = histories.length ? Backfill.history([history, earlier, data]) : comparison ?? Backfill.run(data);
   if (thresholds.length) report = Backfill.thresholdTrace(comparison, Number(thresholds[0].slice(12)));
   if (sweeps.length) report = Backfill.thresholdSweep(comparison);
   const text = JSON.stringify(report, null, 2) + '\n';
