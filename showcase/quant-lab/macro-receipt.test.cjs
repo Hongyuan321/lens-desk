@@ -40,3 +40,9 @@ test('resigning an invalid official source does not make it eligible for replay'
   receipt.sources.official.events[0].source = 'https://example.org/cpi';
   await assert.rejects(Macro.verify(await resign(receipt)), /公告来源/);
 });
+
+test('receipt preview source metadata is validated before displaying a resubmitted snapshot', async () => {
+  const receipt = await Macro.seal(sample, config);
+  receipt.sources.official.events[0].sourceLabel = { toString: 'invalid' };
+  await assert.rejects(Macro.verify(await resign(receipt)), /来源标签/);
+});

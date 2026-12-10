@@ -103,6 +103,18 @@
       </div>
       <p id="macro-receipt-status" class="status" role="status"></p>
       <p id="macro-verify-status" class="status" role="status"></p>
+      <details id="macro-receipt-preview" hidden>
+        <summary>查看回执里的公告与非农翻转</summary>
+        <p id="macro-receipt-coverage" class="muted"></p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th scope="col">官方指标</th><th scope="col">回执截止时点可用</th><th scope="col">回执快照内的最新公告</th></tr></thead>
+            <tbody id="macro-receipt-event-rows"></tbody>
+          </table>
+        </div>
+        <p id="macro-receipt-payroll" class="muted"></p>
+        <ul id="macro-receipt-flips" class="macro-versions"></ul>
+      </details>
       <label id="macro-link-box" for="macro-share-url" hidden>当前回放链接
         <input id="macro-share-url" type="url" readonly>
       </label>

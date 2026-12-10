@@ -37,6 +37,10 @@ const MacroReceipt = (() => {
       for (const field of ['missingSource', 'effectiveSource', 'sourceArchive']) {
         if (Object.hasOwn(event, field) && !officialSource(event[field])) throw Error('公告附带的来源地址有误。');
       }
+      if (['sourceLabel', 'releaseId'].some(field => Object.hasOwn(event, field) && typeof event[field] !== 'string') ||
+          (Object.hasOwn(event, 'effectiveDate') && !dateValid(event.effectiveDate, true))) {
+        throw Error('公告编号、来源标签或实施日期有误。');
+      }
       if (event.scheduled !== true) {
         const valid = event.kind === 'cpi'
           ? typeof event.period === 'string' && /^\d{4}-(?:0[1-9]|1[0-2])$/.test(event.period) &&

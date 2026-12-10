@@ -9,6 +9,7 @@
   const seal = $('macro-seal');
   const receiptStatus = $('macro-receipt-status');
   const verifyStatus = $('macro-verify-status');
+  const receiptPreview = $('macro-receipt-preview');
   const shareBox = $('macro-link-box');
   const shareStatus = $('macro-link-status');
   const signed = new Intl.NumberFormat('zh-CN', { signDisplay: 'exceptZero' });
@@ -39,12 +40,9 @@
     return `环比 ${signed.format(event.monthlyPct)}% · 同比 ${event.annualPct === null ? '缺报' : signed.format(event.annualPct) + '%'}`;
   }
 
-  function renderEvents(evidence) {
-    $('macro-coverage').textContent = evidence.coverage ?
-      `研究时段 · ${evidence.coverage.label}。仅显示已收录的公告。` : '这个截止时间不在已收录的 CPI 与利率研究时段内。';
-    const rows = $('macro-event-rows');
+  function fillEventRows(rows, comparisons) {
     rows.replaceChildren();
-    for (const comparison of evidence.compare) {
+    for (const comparison of comparisons) {
       const row = rows.insertRow();
       row.insertCell().textContent = comparison.kind === 'cpi' ? 'CPI-U 总体' : '联邦基金利率目标区间';
       for (const event of [comparison.asOf, comparison.latest]) {
@@ -53,14 +51,21 @@
           cell.textContent = '此快照在该时点前无记录';
           continue;
         }
-        cell.append(event.label + ' · ' + officialValue(event), ' · ', sourceLink(event, event.sourceLabel ?? '原公告'));
+        cell.append(event.label + ' · ' + officialValue(event), ' · ',
+          sourceLink({ source: event.source }, event.sourceLabel ?? '原公告'));
         if (event.releaseId) cell.append(' · ' + event.releaseId);
         if (event.sourceArchive) cell.append(' · ', sourceLink({ source: event.sourceArchive }, '官方归档目录'));
         if (event.missingSource) cell.append(' · ', sourceLink({ source: event.missingSource }, '缺报说明'));
-        if (event.effectiveDate) cell.append(` · ${event.effectiveDate} 实施 · `,
-          sourceLink({ source: event.effectiveSource }, '实施文件'));
+        if (event.effectiveDate) cell.append(` · ${event.effectiveDate} 实施`);
+        if (event.effectiveSource) cell.append(' · ', sourceLink({ source: event.effectiveSource }, '实施文件'));
       }
     }
+  }
+
+  function renderEvents(evidence) {
+    $('macro-coverage').textContent = evidence.coverage ?
+      `研究时段 · ${evidence.coverage.label}。仅显示已收录的公告。` : '这个截止时间不在已收录的 CPI 与利率研究时段内。';
+    fillEventRows($('macro-event-rows'), evidence.compare);
     $('macro-event-table').hidden = false;
     const labels = { 'schedule-only': '仅核实到发布日程', visible: '当时可见', 'after-cutoff': '随后公布' };
     $('macro-event-timeline').replaceChildren(...evidence.timeline.map(event => {
@@ -234,22 +239,46 @@
     }
   });
   const receiptInput = $('macro-receipt-file');
+
+  function showReceipt(result) {
+    const { coverage, compare } = result.officialEvents;
+    $('macro-receipt-coverage').textContent = coverage ?
+      `${coverage.label} · 读数取自这份回执保存的快照。` : '回执的截止时点没有收录 CPI 和利率公告。';
+    fillEventRows($('macro-receipt-event-rows'), compare);
+    $('macro-receipt-payroll').textContent = `非农门槛 ${result.threshold.toLocaleString('zh-CN')} 个岗位 · ${result.changed} 个月被后续修订改写判断`;
+    $('macro-receipt-flips').replaceChildren(...result.rows
+      .filter(row => row.asOf && row.passedAsOf !== row.passedLatest)
+      .map(row => {
+        const item = document.createElement('li');
+        item.append(`${row.month} · ${describe(row)} · `,
+          sourceLink(row.asOf, signed.format(row.asOf.value) + '（当时已知）'), ' → ',
+          sourceLink(row.latest, signed.format(row.latest.value) + '（快照最新）'));
+        return item;
+      }));
+    receiptPreview.hidden = false;
+  }
+
   $('macro-verify').addEventListener('click', () => receiptInput.click());
   receiptInput.addEventListener('change', async event => {
     const [file] = event.target.files;
     event.target.value = '';
     if (!file) return;
     const request = ++verification;
+    receiptPreview.hidden = true;
+    receiptPreview.open = false;
     verifyStatus.textContent = '正在从回执保存的原始快照重算。';
     try {
       if (file.size > MacroReceipt.maxBytes) throw Error('回执不能超过 2 MB。');
       const raw = (await file.text()).replace(/^\uFEFF/, '');
-      const checked = await MacroReceipt.verify(JSON.parse(raw));
+      const receipt = JSON.parse(raw);
+      const checked = await MacroReceipt.verify(receipt);
       if (request === verification) {
+        showReceipt(receipt.result);
         verifyStatus.textContent = `验算通过 · ${checked.cutoff} · ${checked.months} 个月非农数据 · ${checked.releases} 条公告 · SHA-256 ${checked.sha256.slice(0, 12)}…`;
       }
     } catch (error) {
       if (request === verification) {
+        receiptPreview.hidden = true;
         verifyStatus.textContent = '验算失败 · ' + (error instanceof SyntaxError ? '文件不是有效 JSON。' : error.message);
       }
     }
