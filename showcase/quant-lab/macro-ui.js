@@ -5,6 +5,9 @@
   const month = $('macro-month');
   const threshold = $('macro-threshold');
   const status = $('macro-status');
+  const share = $('macro-share');
+  const shareBox = $('macro-link-box');
+  const shareStatus = $('macro-link-status');
   const signed = new Intl.NumberFormat('zh-CN', { signDisplay: 'exceptZero' });
   let sample, dataset, active;
   let revision = 0;
@@ -66,6 +69,9 @@
 
   function render() {
     if (!dataset) return;
+    shareBox.hidden = true;
+    shareStatus.textContent = '';
+    share.disabled = dataset !== sample || !threshold.validity.valid;
     const officialEvents = OfficialMacroEvents.atCutoff(cutoff.value);
     renderEvents(officialEvents);
     if (!threshold.validity.valid) {
@@ -110,7 +116,25 @@
     status.textContent = `${active.changed} 个当时已有数据的月份因后续修订改变门槛判断。`;
   }
 
-  function use(data) {
+  function restoreLink() {
+    const query = new URLSearchParams(location.search);
+    if (!['at', 'jobs', 'month'].some(key => query.has(key))) return true;
+    const at = query.get('at') ?? cutoff.value;
+    const jobs = query.get('jobs') ?? threshold.value;
+    const selected = query.get('month') ?? month.value;
+    const has = (control, value) => Array.from(control.options).some(option => option.value === value);
+    const savedThreshold = Number(jobs);
+    if (!has(cutoff, at) || !/^-?\d+$/.test(jobs) || !Number.isSafeInteger(savedThreshold) ||
+        savedThreshold < Number(threshold.min) || savedThreshold > Number(threshold.max) || !has(month, selected)) {
+      return false;
+    }
+    cutoff.value = at;
+    threshold.value = jobs;
+    month.value = selected;
+    return true;
+  }
+
+  function use(data, useLinkedState = false) {
     const { releases, histories } = PayrollClock.compile(data);
     const events = new Map(OfficialMacroEvents.events.map(event => [event.at, event.label + (event.scheduled ? '（仅日程）' : '')]));
     for (const item of releases) events.set(item.publishedAt, item.month + ' 非农');
@@ -127,7 +151,9 @@
     cutoff.disabled = month.disabled = false;
     $('macro-reset').hidden = !sample || data === sample;
     $('macro-source').textContent = `CPI 与利率公告核验于 2026-12-10。非农使用${data === sample ? '仓库' : '导入'}快照，截至 ${releases.at(-1).publishedAt.slice(0, 10)} 公告，共 ${releases.length} 期。`;
+    const validLink = !useLinkedState || restoreLink();
     render();
+    if (!validLink) shareStatus.textContent = '该链接的回放参数不可用，已恢复默认值。';
   }
 
   cutoff.addEventListener('change', render);
@@ -159,6 +185,24 @@
     }
   });
   $('macro-reset').addEventListener('click', () => { revision++; use(sample); });
+  share.addEventListener('click', async () => {
+    const url = new URL(location.href);
+    url.search = new URLSearchParams({ at: active.cutoff, jobs: active.threshold, month: month.value }).toString();
+    url.hash = 'macro-clock';
+    const field = $('macro-share-url');
+    field.value = url.href;
+    shareBox.hidden = false;
+    try {
+      await navigator.clipboard.writeText(field.value);
+      if (!shareBox.hidden) shareStatus.textContent = '已复制。链接打开后会恢复截止时点、门槛和月份。';
+    } catch {
+      if (!shareBox.hidden) {
+        field.focus();
+        field.select();
+        shareStatus.textContent = '可以手动复制上方链接。';
+      }
+    }
+  });
   $('macro-export').addEventListener('click', () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(active, null, 2) + '\n'], { type: 'application/json' }));
     const link = document.createElement('a');
@@ -173,7 +217,7 @@
     return response.json();
   }).then(data => {
     sample = data;
-    if (!dataset) use(data);
+    if (!dataset) use(data, true);
     else $('macro-reset').hidden = dataset === data;
   }).catch(() => {
     if (!dataset) $('macro-source').textContent = '仓库快照加载失败。可以打开本机快照 JSON。';
