@@ -81,3 +81,36 @@ test('the archived live benchmark still yields the reported execution and eviden
     assert.deepEqual(replay.checks.map(check => Audit.execute(check, Study.run()).id), row.executed.reports, expected.id);
   }
 });
+
+test('the model split experiment preserves clause evidence and exact-match counts', () => {
+  const { splitQuestion, merge } = require('./audit-split-experiment.cjs');
+  const splitCases = require('./audit-split-cases.json');
+  const evidence = require('./audit-split-evidence.json');
+  assert.equal(merge(['friction', 'selection+friction', 'temporal']), 'temporal+selection+friction');
+  assert.equal(merge(['unsupported', 'unsupported']), 'unsupported');
+  assert.equal(merge(['temporal', 'unsupported']), 'clarify');
+  assert.equal(merge(['selection', 'clarify']), 'clarify');
+  assert.equal(merge(['']), null);
+  assert.equal(evidence.rows.length, splitCases.length);
+  const mixed = evidence.rows.filter(row => row.expected.includes('+'));
+  assert.equal(evidence.total, evidence.rows.length);
+  assert.equal(evidence.mixed, mixed.length);
+  assert.equal(evidence.requests, evidence.rows.length + evidence.rows.flatMap(row => row.requests).length);
+  for (const [index, row] of evidence.rows.entries()) {
+    const item = splitCases[index];
+    assert.equal(row.id, item.id);
+    assert.equal(row.expected, item.expected);
+    assert.equal(row.baseline.question, item.question);
+    assert(Audit.actions.includes(row.baseline.raw), item.id);
+    const parts = splitQuestion(item.question);
+    assert.deepEqual(row.requests.map(request => request.question), parts.length > 1 ? parts : []);
+    const choice = row.requests.length ? merge(row.requests.map(request => request.raw)) : row.baseline.raw;
+    assert.equal(row.composed, choice, item.id);
+    assert.equal(row.baselineMatch, row.baseline.raw === item.expected, item.id);
+    assert.equal(row.composedMatch, choice === item.expected, item.id);
+  }
+  assert.equal(evidence.baselineMatches, evidence.rows.filter(row => row.baselineMatch).length);
+  assert.equal(evidence.composedMatches, evidence.rows.filter(row => row.composedMatch).length);
+  assert.equal(evidence.baselineMixedMatches, mixed.filter(row => row.baselineMatch).length);
+  assert.equal(evidence.composedMixedMatches, mixed.filter(row => row.composedMatch).length);
+});

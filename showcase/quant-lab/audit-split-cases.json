@@ -1,0 +1,14 @@
+[
+  { "id": "SPLIT-01", "question": "信号触发时是不是已经看到了结算数？每次转手的佣金会吃掉多少结余？", "expected": "temporal+friction" },
+  { "id": "SPLIT-02", "question": "先比一下全样本赛完才选冠军会赢多少；再看下一单用的价是什么时候能拿到的。", "expected": "temporal+selection" },
+  { "id": "SPLIT-03", "question": "挑到过去表现最亮眼的那个是否会夸大优势？扣去每次买卖的钱还剩下多少？", "expected": "selection+friction" },
+  { "id": "SPLIT-04", "question": "在一整段里挑冠军还要扣掉每次交易的券商佣金", "expected": "selection+friction" },
+  { "id": "SPLIT-05", "question": "开仓前用到的价当时知道吗并且哪个回看长度是事后才挑出来的", "expected": "temporal+selection" },
+  { "id": "SPLIT-06", "question": "费用按成交金额怎么计，同时找找是否拿到了未来数据。", "expected": "temporal+friction" },
+  { "id": "SPLIT-07", "question": "D057 决策的时候最多能看到哪一天的训练价格？", "expected": "temporal" },
+  { "id": "SPLIT-08", "question": "如果赢家是在整个区间结束后才选出的，它的曲线高了多少？", "expected": "selection" },
+  { "id": "SPLIT-09", "question": "提高成交费率，账本的最后余额和原来相比怎么样？", "expected": "friction" },
+  { "id": "SPLIT-10", "question": "闹钟设在早上七点，怎么设置重复提醒？", "expected": "unsupported" },
+  { "id": "SPLIT-11", "question": "2026 年 11 月 CPI 的核心同比是多少？", "expected": "unsupported" },
+  { "id": "SPLIT-12", "question": "现在这份结果可以信到什么程度？", "expected": "clarify" }
+]
