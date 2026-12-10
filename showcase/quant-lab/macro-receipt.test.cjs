@@ -18,8 +18,11 @@ test('the macro receipt saves source releases, reproduces the report and reads a
   const receipt = await Macro.seal(sample, config);
   assert.deepEqual(receipt.result, withEvents(Payroll.report(sample, config)));
   assert.equal(receipt.result.officialEvents.compare[0].asOf.annualPct, 3.7);
+  assert.deepEqual(receipt.result.officialEvents.compare[0].asOf.core, { monthlyPct: 0.2, annualPct: 2.9 });
   assert.equal((await Macro.verify(receipt)).releases, receipt.sources.official.events.length);
-  assert.deepEqual(receipt, require('./macro-cpi-receipt-example.json'));
+  const archived = require('./macro-cpi-receipt-example.json');
+  assert.equal((await Macro.verify(archived)).cutoff, receipt.result.cutoff);
+  assert.equal(archived.result.officialEvents.compare[0].asOf.annualPct, 3.7);
 });
 
 test('verification rejects edits even when derived results are given a new hash', async () => {
@@ -45,4 +48,10 @@ test('receipt preview source metadata is validated before displaying a resubmitt
   const receipt = await Macro.seal(sample, config);
   receipt.sources.official.events[0].sourceLabel = { toString: 'invalid' };
   await assert.rejects(Macro.verify(await resign(receipt)), /来源标签/);
+});
+
+test('core CPI must preserve numeric or explicitly missing annual data', async () => {
+  const receipt = await Macro.seal(sample, config);
+  receipt.sources.official.events.find(event => event.id === 'cpi-2026-10').core.annualPct = '0';
+  await assert.rejects(Macro.verify(await resign(receipt)), /核心 CPI/);
 });

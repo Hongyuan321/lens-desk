@@ -41,6 +41,11 @@ const MacroReceipt = (() => {
           (Object.hasOwn(event, 'effectiveDate') && !dateValid(event.effectiveDate, true))) {
         throw Error('公告编号、来源标签或实施日期有误。');
       }
+      if (Object.hasOwn(event, 'core') && (event.kind !== 'cpi' || event.scheduled || !event.core ||
+          !Number.isFinite(event.core.monthlyPct) ||
+          (event.core.annualPct !== null && !Number.isFinite(event.core.annualPct)))) {
+        throw Error('核心 CPI 的读数有误。');
+      }
       if (event.scheduled !== true) {
         const valid = event.kind === 'cpi'
           ? typeof event.period === 'string' && /^\d{4}-(?:0[1-9]|1[0-2])$/.test(event.period) &&

@@ -49,6 +49,7 @@ async function testMacro(page) {
   const cpi = page.locator('#macro-event-rows tr').first().locator('td').nth(1);
   await select.selectOption(at);
   assert.match(await cpi.innerText(), /11 月 CPI[\s\S]*\+3\.7%/);
+  assert.match(await cpi.innerText(), /核心 · 环比 \+0\.2% · 同比 \+2\.9%/);
   const receipt = await download(page, '#macro-seal');
   assert.equal((await MacroReceipt.verify(receipt)).cutoff, at);
   await page.locator('#macro-share').click();
@@ -68,6 +69,7 @@ async function testMacro(page) {
   assert.equal(await select.inputValue(), at);
   await select.selectOption(before);
   assert.match(await cpi.innerText(), /10 月 CPI/);
+  assert.match(await cpi.innerText(), /核心 · 环比 \+0\.3% · 同比 缺报/);
   const upload = value => page.locator('#macro-receipt-file').setInputFiles({
     name: 'receipt.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(value))
   });
@@ -75,6 +77,7 @@ async function testMacro(page) {
   const preview = page.locator('#macro-receipt-preview');
   await preview.locator('summary').click();
   assert.match(await preview.locator('#macro-receipt-event-rows tr').first().innerText(), /11 月 CPI[\s\S]*\+3\.7%/);
+  assert.match(await preview.locator('#macro-receipt-event-rows tr').first().innerText(), /核心 · 环比 \+0\.2% · 同比 \+2\.9%/);
   assert.equal(await select.inputValue(), before);
   receipt.result.changed++;
   await upload(receipt);

@@ -42,14 +42,22 @@
       const change = event.changeBps ? signed.format(event.changeBps) + ' 基点' : '区间维持';
       return `${range}（${change}）`;
     }
-    return `环比 ${signed.format(event.monthlyPct)}% · 同比 ${event.annualPct === null ? '缺报' : signed.format(event.annualPct) + '%'}`;
+    return cpiValue(event);
+  }
+
+  function cpiValue({ monthlyPct, annualPct }) {
+    return `环比 ${signed.format(monthlyPct)}% · 同比 ${annualPct === null ? '缺报' : signed.format(annualPct) + '%'}`;
   }
 
   function fillEventRows(rows, comparisons) {
     rows.replaceChildren();
     for (const comparison of comparisons) {
       const row = rows.insertRow();
-      row.insertCell().textContent = comparison.kind === 'cpi' ? 'CPI-U 总体' : '联邦基金利率目标区间';
+      const name = row.insertCell();
+      name.textContent = comparison.kind === 'cpi' ? 'CPI-U 总体' : '联邦基金利率目标区间';
+      if (comparison.asOf?.core || comparison.latest?.core) {
+        name.append(document.createElement('br'), '核心 CPI（除食品和能源）');
+      }
       for (const event of [comparison.asOf, comparison.latest]) {
         const cell = row.insertCell();
         if (!event) {
@@ -63,6 +71,7 @@
         if (event.missingSource) cell.append(' · ', sourceLink({ source: event.missingSource }, '缺报说明'));
         if (event.effectiveDate) cell.append(` · ${event.effectiveDate} 实施`);
         if (event.effectiveSource) cell.append(' · ', sourceLink({ source: event.effectiveSource }, '实施文件'));
+        if (event.core) cell.append(document.createElement('br'), '核心 · ' + cpiValue(event.core));
       }
     }
   }
