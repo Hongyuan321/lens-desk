@@ -26,8 +26,22 @@
       }
       const outcomes = record.decisions.filter(item => item.changed);
       const decision = row.insertCell();
-      decision.textContent = outcomes.map(item => labels.get(item.rule)).join('、') || '判断相同';
-      if (outcomes.length) decision.className = 'macro-emphasis';
+      if (!outcomes.length) {
+        decision.textContent = '判断相同';
+        continue;
+      }
+      decision.className = 'macro-emphasis';
+      for (const outcome of outcomes) {
+        const stage = outcome.afterFirstRevision !== outcome.original ? 2 : 3;
+        const quote = record.versions[stage - 1];
+        const item = document.createElement('div');
+        const link = document.createElement('a');
+        link.className = 'text-link';
+        link.href = quote.source;
+        link.textContent = `${quote.publishedAt.slice(0, 10)} 第 ${stage} 版`;
+        item.append(labels.get(outcome.rule) + ' · 首次翻转 ', link);
+        decision.append(item);
+      }
     }
   }
 
