@@ -6,10 +6,12 @@
   const threshold = $('macro-threshold');
   const status = $('macro-status');
   const share = $('macro-share');
+  const seal = $('macro-seal');
+  const receiptStatus = $('macro-receipt-status');
   const shareBox = $('macro-link-box');
   const shareStatus = $('macro-link-status');
   const signed = new Intl.NumberFormat('zh-CN', { signDisplay: 'exceptZero' });
-  let sample, dataset, active;
+  let sample, dataset, active, sealing = false;
   let revision = 0;
 
   function sourceLink(version, label = version.id) {
@@ -72,6 +74,7 @@
     shareBox.hidden = true;
     shareStatus.textContent = '';
     share.disabled = dataset !== sample || !threshold.validity.valid;
+    seal.disabled = sealing || !threshold.validity.valid;
     const officialEvents = OfficialMacroEvents.atCutoff(cutoff.value);
     renderEvents(officialEvents);
     if (!threshold.validity.valid) {
@@ -203,13 +206,30 @@
       }
     }
   });
-  $('macro-export').addEventListener('click', () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(active, null, 2) + '\n'], { type: 'application/json' }));
+  function saveEvidence(filename, data) {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + '\n'], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = `bls-replay-${active.cutoff.slice(0, 10)}.json`;
+    link.download = filename;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  $('macro-export').addEventListener('click', () => saveEvidence(`bls-replay-${active.cutoff.slice(0, 10)}.json`, active));
+  seal.addEventListener('click', async () => {
+    if (!active || sealing) return;
+    const { cutoff, threshold: chosenThreshold } = active;
+    sealing = seal.disabled = true;
+    receiptStatus.textContent = '正在封存官方快照与回放结果。';
+    try {
+      const report = await MacroReceipt.seal(dataset, { cutoff, threshold: chosenThreshold });
+      saveEvidence(`macro-receipt-${cutoff.slice(0, 10)}.json`, report);
+      receiptStatus.textContent = `回执已下载 · SHA-256 ${report.sha256.slice(0, 12)}…`;
+    } catch (error) { receiptStatus.textContent = error.message; }
+    finally {
+      sealing = false;
+      seal.disabled = !active;
+    }
   });
 
   fetch('bls-payrolls.json').then(response => {

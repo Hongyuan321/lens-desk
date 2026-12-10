@@ -15,6 +15,7 @@ const assets = {
   '/research-notes.js': ['research-notes.js', 'text/javascript'],
   '/macro-clock.js': ['macro-clock.js', 'text/javascript'], '/macro-ui.js': ['macro-ui.js', 'text/javascript'],
   '/macro-events.js': ['macro-events.js', 'text/javascript'],
+  '/macro-receipt.js': ['macro-receipt.js', 'text/javascript'],
   '/bls-payrolls.json': ['bls-payrolls.json', 'application/json'],
   '/payroll-backfill.js': ['payroll-backfill.js', 'text/javascript'],
   '/payroll-backfill-ui.js': ['payroll-backfill-ui.js', 'text/javascript'],

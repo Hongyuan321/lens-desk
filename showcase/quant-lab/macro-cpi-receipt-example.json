@@ -1,0 +1,396 @@
+{
+  "format": "quant-lab-macro-receipt",
+  "version": 1,
+  "sources": {
+    "payroll": {
+      "format": "quant-lab-bls-payrolls",
+      "version": 1,
+      "releases": [
+        {
+          "id": "USDL-26-1549",
+          "archiveDate": "2026-10-02",
+          "month": "2026-09",
+          "initial": 29000,
+          "revisions": [
+            {
+              "month": "2026-07",
+              "previous": 21000,
+              "value": -10000
+            },
+            {
+              "month": "2026-08",
+              "previous": 162000,
+              "value": 133000
+            }
+          ]
+        },
+        {
+          "id": "USDL-26-1632",
+          "archiveDate": "2026-11-06",
+          "month": "2026-10",
+          "initial": 165000,
+          "revisions": [
+            {
+              "month": "2026-08",
+              "previous": 133000,
+              "value": 186000
+            },
+            {
+              "month": "2026-09",
+              "previous": 29000,
+              "value": 60000
+            }
+          ]
+        },
+        {
+          "id": "USDL-26-1747",
+          "archiveDate": "2026-12-04",
+          "month": "2026-11",
+          "initial": -6000,
+          "revisions": [
+            {
+              "month": "2026-09",
+              "previous": 60000,
+              "value": 3000
+            },
+            {
+              "month": "2026-10",
+              "previous": 165000,
+              "value": 144000
+            }
+          ]
+        }
+      ]
+    },
+    "official": {
+      "coverage": {
+        "id": "releases-2026",
+        "label": "2026 年 10 月起 · 近期公告",
+        "from": "2026-10-01",
+        "until": "2027-01-14"
+      },
+      "events": [
+        {
+          "id": "cpi-2026-09",
+          "kind": "cpi",
+          "label": "9 月 CPI",
+          "period": "2026-09",
+          "at": "2026-10-14T12:30:00.000Z",
+          "monthlyPct": 0.6,
+          "annualPct": 3.7,
+          "source": "https://www.bls.gov/news.release/archives/cpi_10142026.htm"
+        },
+        {
+          "id": "fomc-2026-10-28",
+          "kind": "fomc",
+          "label": "10 月利率决议",
+          "at": "2026-10-28T18:00:00.000Z",
+          "targetPct": [
+            3.75,
+            4
+          ],
+          "changeBps": 0,
+          "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm"
+        },
+        {
+          "id": "cpi-2026-10",
+          "kind": "cpi",
+          "label": "10 月 CPI",
+          "period": "2026-10",
+          "at": "2026-11-10T13:30:00.000Z",
+          "monthlyPct": 0.4,
+          "annualPct": null,
+          "missingSource": "https://www.bls.gov/cpi/notices/2026/12m-changes-202610.htm",
+          "source": "https://www.bls.gov/news.release/archives/cpi_11102026.htm"
+        },
+        {
+          "id": "fomc-2026-12-09",
+          "kind": "fomc",
+          "label": "12 月利率决议",
+          "at": "2026-12-09T19:00:00.000Z",
+          "targetPct": [
+            4,
+            4.25
+          ],
+          "changeBps": 25,
+          "effectiveDate": "2026-12-10",
+          "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+          "effectiveSource": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a1.htm"
+        },
+        {
+          "id": "cpi-2026-11",
+          "kind": "cpi",
+          "label": "11 月 CPI",
+          "period": "2026-11",
+          "at": "2026-12-10T13:30:00.000Z",
+          "monthlyPct": -0.1,
+          "annualPct": 3.7,
+          "releaseId": "USDL-26-1764",
+          "source": "https://www.bls.gov/news.release/cpi.htm",
+          "sourceLabel": "BLS 当期公告（滚动地址）",
+          "sourceArchive": "https://www.bls.gov/bls/news-release/cpi.htm"
+        },
+        {
+          "id": "cpi-2026-12",
+          "kind": "cpi",
+          "label": "12 月 CPI",
+          "period": "2026-12",
+          "at": "2027-01-13T13:30:00.000Z",
+          "scheduled": true,
+          "source": "https://www.bls.gov/schedule/news_release/cpi.htm"
+        }
+      ]
+    }
+  },
+  "result": {
+    "format": "quant-lab-macro-replay",
+    "version": 1,
+    "cutoff": "2026-12-10T13:30:00.000Z",
+    "threshold": 50000,
+    "snapshotThrough": "2026-12-04T13:30:00.000Z",
+    "changed": 0,
+    "rows": [
+      {
+        "month": "2026-09",
+        "asOf": {
+          "id": "USDL-26-1747",
+          "publishedAt": "2026-12-04T13:30:00.000Z",
+          "url": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+          "value": 3000
+        },
+        "latest": {
+          "id": "USDL-26-1747",
+          "publishedAt": "2026-12-04T13:30:00.000Z",
+          "url": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+          "value": 3000
+        },
+        "versions": [
+          {
+            "id": "USDL-26-1549",
+            "publishedAt": "2026-10-02T12:30:00.000Z",
+            "url": "https://www.bls.gov/news.release/archives/empsit_10022026.htm",
+            "value": 29000
+          },
+          {
+            "id": "USDL-26-1632",
+            "publishedAt": "2026-11-06T13:30:00.000Z",
+            "url": "https://www.bls.gov/news.release/archives/empsit_11062026.htm",
+            "value": 60000
+          },
+          {
+            "id": "USDL-26-1747",
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "url": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 3000
+          }
+        ],
+        "passedAsOf": false,
+        "passedLatest": false
+      },
+      {
+        "month": "2026-10",
+        "asOf": {
+          "id": "USDL-26-1747",
+          "publishedAt": "2026-12-04T13:30:00.000Z",
+          "url": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+          "value": 144000
+        },
+        "latest": {
+          "id": "USDL-26-1747",
+          "publishedAt": "2026-12-04T13:30:00.000Z",
+          "url": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+          "value": 144000
+        },
+        "versions": [
+          {
+            "id": "USDL-26-1632",
+            "publishedAt": "2026-11-06T13:30:00.000Z",
+            "url": "https://www.bls.gov/news.release/archives/empsit_11062026.htm",
+            "value": 165000
+          },
+          {
+            "id": "USDL-26-1747",
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "url": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 144000
+          }
+        ],
+        "passedAsOf": true,
+        "passedLatest": true
+      },
+      {
+        "month": "2026-11",
+        "asOf": {
+          "id": "USDL-26-1747",
+          "publishedAt": "2026-12-04T13:30:00.000Z",
+          "url": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+          "value": -6000
+        },
+        "latest": {
+          "id": "USDL-26-1747",
+          "publishedAt": "2026-12-04T13:30:00.000Z",
+          "url": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+          "value": -6000
+        },
+        "versions": [
+          {
+            "id": "USDL-26-1747",
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "url": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": -6000
+          }
+        ],
+        "passedAsOf": false,
+        "passedLatest": false
+      }
+    ],
+    "officialEvents": {
+      "coverage": {
+        "id": "releases-2026",
+        "label": "2026 年 10 月起 · 近期公告",
+        "from": "2026-10-01",
+        "until": "2027-01-14"
+      },
+      "compare": [
+        {
+          "kind": "cpi",
+          "asOf": {
+            "id": "cpi-2026-11",
+            "kind": "cpi",
+            "label": "11 月 CPI",
+            "period": "2026-11",
+            "at": "2026-12-10T13:30:00.000Z",
+            "monthlyPct": -0.1,
+            "annualPct": 3.7,
+            "releaseId": "USDL-26-1764",
+            "source": "https://www.bls.gov/news.release/cpi.htm",
+            "sourceLabel": "BLS 当期公告（滚动地址）",
+            "sourceArchive": "https://www.bls.gov/bls/news-release/cpi.htm"
+          },
+          "latest": {
+            "id": "cpi-2026-11",
+            "kind": "cpi",
+            "label": "11 月 CPI",
+            "period": "2026-11",
+            "at": "2026-12-10T13:30:00.000Z",
+            "monthlyPct": -0.1,
+            "annualPct": 3.7,
+            "releaseId": "USDL-26-1764",
+            "source": "https://www.bls.gov/news.release/cpi.htm",
+            "sourceLabel": "BLS 当期公告（滚动地址）",
+            "sourceArchive": "https://www.bls.gov/bls/news-release/cpi.htm"
+          }
+        },
+        {
+          "kind": "fomc",
+          "asOf": {
+            "id": "fomc-2026-12-09",
+            "kind": "fomc",
+            "label": "12 月利率决议",
+            "at": "2026-12-09T19:00:00.000Z",
+            "targetPct": [
+              4,
+              4.25
+            ],
+            "changeBps": 25,
+            "effectiveDate": "2026-12-10",
+            "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+            "effectiveSource": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a1.htm"
+          },
+          "latest": {
+            "id": "fomc-2026-12-09",
+            "kind": "fomc",
+            "label": "12 月利率决议",
+            "at": "2026-12-09T19:00:00.000Z",
+            "targetPct": [
+              4,
+              4.25
+            ],
+            "changeBps": 25,
+            "effectiveDate": "2026-12-10",
+            "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+            "effectiveSource": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a1.htm"
+          }
+        }
+      ],
+      "timeline": [
+        {
+          "id": "cpi-2026-09",
+          "kind": "cpi",
+          "label": "9 月 CPI",
+          "period": "2026-09",
+          "at": "2026-10-14T12:30:00.000Z",
+          "monthlyPct": 0.6,
+          "annualPct": 3.7,
+          "source": "https://www.bls.gov/news.release/archives/cpi_10142026.htm",
+          "status": "visible"
+        },
+        {
+          "id": "fomc-2026-10-28",
+          "kind": "fomc",
+          "label": "10 月利率决议",
+          "at": "2026-10-28T18:00:00.000Z",
+          "targetPct": [
+            3.75,
+            4
+          ],
+          "changeBps": 0,
+          "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm",
+          "status": "visible"
+        },
+        {
+          "id": "cpi-2026-10",
+          "kind": "cpi",
+          "label": "10 月 CPI",
+          "period": "2026-10",
+          "at": "2026-11-10T13:30:00.000Z",
+          "monthlyPct": 0.4,
+          "annualPct": null,
+          "missingSource": "https://www.bls.gov/cpi/notices/2026/12m-changes-202610.htm",
+          "source": "https://www.bls.gov/news.release/archives/cpi_11102026.htm",
+          "status": "visible"
+        },
+        {
+          "id": "fomc-2026-12-09",
+          "kind": "fomc",
+          "label": "12 月利率决议",
+          "at": "2026-12-09T19:00:00.000Z",
+          "targetPct": [
+            4,
+            4.25
+          ],
+          "changeBps": 25,
+          "effectiveDate": "2026-12-10",
+          "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+          "effectiveSource": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a1.htm",
+          "status": "visible"
+        },
+        {
+          "id": "cpi-2026-11",
+          "kind": "cpi",
+          "label": "11 月 CPI",
+          "period": "2026-11",
+          "at": "2026-12-10T13:30:00.000Z",
+          "monthlyPct": -0.1,
+          "annualPct": 3.7,
+          "releaseId": "USDL-26-1764",
+          "source": "https://www.bls.gov/news.release/cpi.htm",
+          "sourceLabel": "BLS 当期公告（滚动地址）",
+          "sourceArchive": "https://www.bls.gov/bls/news-release/cpi.htm",
+          "status": "visible"
+        },
+        {
+          "id": "cpi-2026-12",
+          "kind": "cpi",
+          "label": "12 月 CPI",
+          "period": "2026-12",
+          "at": "2027-01-13T13:30:00.000Z",
+          "scheduled": true,
+          "source": "https://www.bls.gov/schedule/news_release/cpi.htm",
+          "status": "schedule-only"
+        }
+      ]
+    }
+  },
+  "sha256": "5ed64e6401521c14ea4591a49c1c392dcba7111cdee746bef77f0a3dc1ca61eb"
+}

@@ -130,6 +130,7 @@ test('local request handler serves the shared clock and validates audit inputs',
   assert.equal((await request('GET', '/research-notes.js')).status, 200);
   assert.equal((await request('GET', '/macro-ui.js')).status, 200);
   assert.equal((await request('GET', '/macro-events.js')).status, 200);
+  assert.equal((await request('GET', '/macro-receipt.js')).status, 200);
   assert.equal((await request('GET', '/bls-payrolls.json')).status, 200);
   assert.equal((await request('GET', '/payroll-vintages.json')).status, 200);
   assert.equal((await request('GET', '/payroll-vintages-earlier.json')).status, 200);

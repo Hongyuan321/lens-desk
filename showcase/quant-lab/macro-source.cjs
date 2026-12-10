@@ -1,9 +1,10 @@
 'use strict';
-const { readFile, writeFile } = require('node:fs/promises');
+const { readFile, stat, writeFile } = require('node:fs/promises');
 const { isDeepStrictEqual } = require('node:util');
 const path = require('node:path');
 const Clock = require('./macro-clock.js');
 const Events = require('./macro-events.js');
+const MacroReceipt = require('./macro-receipt.js');
 const months = 'January February March April May June July August September October November December'.split(' ');
 const published = /\b(USDL-\d{2}-\d{4})\s+8:30\s+a\.m\.\s*\(ET\)\s+\w+,\s+(\w+)\s+(\d{1,2}),\s+(\d{4})/i;
 const title = /THE EMPLOYMENT SITUATION\s*[-–—]\s*(\w+)\s+(\d{4})/i;
@@ -74,21 +75,28 @@ function importRelease(dataset, release) {
 async function main([command, ...args]) {
   const options = Object.create(null);
   for (const arg of args) {
-    const match = /^--(snapshot|date|html|cutoff|threshold|out)=(.+)$/.exec(arg);
+    const match = /^--(snapshot|date|html|cutoff|threshold|receipt|out)=(.+)$/.exec(arg);
     if (!match || Object.hasOwn(options, match[1])) throw Error('无效或重复的参数 · ' + arg);
     options[match[1]] = match[2];
   }
-  const { snapshot = path.join(__dirname, 'bls-payrolls.json'), date, html, cutoff, threshold, out } = options;
+  const { snapshot = path.join(__dirname, 'bls-payrolls.json'), date, html, cutoff, threshold, receipt, out } = options;
+  if (command === 'verify' && receipt && Object.keys(options).length === 1) {
+    if ((await stat(receipt)).size > MacroReceipt.maxBytes) throw Error('回执不能超过 2 MB。');
+    const data = await readFile(receipt, 'utf8');
+    console.log(JSON.stringify(await MacroReceipt.verify(JSON.parse(data))));
+    return;
+  }
   const dataset = JSON.parse(await readFile(snapshot, 'utf8'));
   let result;
-  if (command === 'replay' && !date && !html) {
-    result = Events.withEvents(Clock.report(dataset, { cutoff, threshold: threshold === undefined ? undefined : Number(threshold) }));
-  } else if (command === 'import' && date && !cutoff && threshold === undefined) {
+  if (['replay', 'seal'].includes(command) && !date && !html && !receipt) {
+    const config = { cutoff, threshold: threshold === undefined ? undefined : Number(threshold) };
+    result = command === 'seal' ? await MacroReceipt.seal(dataset, config) : Events.withEvents(Clock.report(dataset, config));
+  } else if (command === 'import' && date && !cutoff && threshold === undefined && !receipt) {
     Clock.releaseTime(date);
     const source = html ? await readFile(html, 'utf8') : await fetchArchive(date);
     result = importRelease(dataset, parseRelease(source, date));
   } else {
-    throw Error('用法 · macro-source.cjs replay [--cutoff=2026-11-06T13:30:00.000Z] [--threshold=50000] | import --date=YYYY-MM-DD [--html=release.htm] [--snapshot=feed.json] [--out=new.json]');
+    throw Error('用法 · macro-source.cjs replay 或 seal [--cutoff=2026-11-06T13:30:00.000Z] [--threshold=50000] | verify --receipt=macro.json | import --date=YYYY-MM-DD [--html=release.htm] [--snapshot=feed.json] [--out=new.json]');
   }
   const text = JSON.stringify(result, null, 2) + '\n';
   if (out) await writeFile(out, text, { flag: 'wx' });

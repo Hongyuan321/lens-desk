@@ -74,9 +74,13 @@ const OfficialMacroEvents = (() => {
     ['历史 · 2022 年 6 月 CPI', '2022-07-13T12:30:00.000Z']
   ];
 
-  function atCutoff(cutoff) {
+  function snapshotFor(cutoff) {
     const coverage = windows.find(window => window.from <= cutoff && cutoff < window.until) ?? null;
-    const scoped = coverage ? events.filter(event => coverage.from <= event.at && event.at < coverage.until) : [];
+    return { coverage, events: coverage ? events.filter(event => coverage.from <= event.at && event.at < coverage.until) : [] };
+  }
+
+  function atCutoff(cutoff, snapshot = snapshotFor(cutoff)) {
+    const { coverage, events: scoped } = snapshot;
     const published = scoped.filter(event => !event.scheduled);
     const compare = ['cpi', 'fomc'].map(kind => {
       const series = published.filter(event => event.kind === kind);
@@ -87,10 +91,10 @@ const OfficialMacroEvents = (() => {
     return { coverage, compare, timeline };
   }
 
-  function withEvents(payrollReport) {
-    return { ...payrollReport, officialEvents: atCutoff(payrollReport.cutoff) };
+  function withEvents(payrollReport, snapshot) {
+    return { ...payrollReport, officialEvents: atCutoff(payrollReport.cutoff, snapshot) };
   }
 
-  return { events, presets, atCutoff, withEvents };
+  return { events, presets, snapshotFor, atCutoff, withEvents };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = OfficialMacroEvents;

@@ -16,6 +16,7 @@
   <script defer src="data-clock-ui.js"></script>
   <script defer src="macro-clock.js"></script>
   <script defer src="macro-events.js"></script>
+  <script defer src="macro-receipt.js"></script>
   <script defer src="macro-ui.js"></script>
   <script defer src="payroll-backfill.js"></script>
   <script defer src="payroll-backfill-ui.js"></script>
@@ -92,11 +93,13 @@
         <input id="macro-file" type="file" accept=".json,application/json" hidden>
         <button id="macro-reset" type="button" hidden>恢复仓库快照</button>
         <button id="macro-export" type="button" disabled>导出回放证据</button>
+        <button id="macro-seal" type="button" disabled>下载可验算回执</button>
         <button id="macro-share" type="button" disabled>复制当前回放链接</button>
         <a class="text-link" href="https://github.com/Hongyuan321/lens-desk/blob/main/showcase/quant-lab/宏观数据实证.md">实证记录与讨论题</a>
         <a class="text-link" href="https://github.com/Hongyuan321/lens-desk/blob/main/showcase/quant-lab/评审复跑.md">评审案例与复跑</a>
         <a class="text-link" href="#payroll-backfill">非农回填跨期对照</a>
       </div>
+      <p id="macro-receipt-status" class="status" role="status"></p>
       <label id="macro-link-box" for="macro-share-url" hidden>当前回放链接
         <input id="macro-share-url" type="url" readonly>
       </label>
