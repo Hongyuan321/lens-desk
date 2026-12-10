@@ -11,14 +11,16 @@ async function main(args) {
   const thresholds = args.filter(arg => /^--threshold=-?\d+$/.test(arg));
   const sweeps = args.filter(arg => arg === '--sweep');
   const histories = args.filter(arg => arg === '--history');
-  if (outputs.length > 1 || comparisons.length + histories.length > 1 || thresholds.length + sweeps.length > 1 ||
+  const waiting = args.filter(arg => arg === '--waiting');
+  if (outputs.length > 1 || comparisons.length + histories.length + waiting.length > 1 || thresholds.length + sweeps.length > 1 ||
       ((thresholds.length || sweeps.length) && !comparisons.length) ||
-      outputs.length + comparisons.length + thresholds.length + sweeps.length + histories.length !== args.length) {
-    throw Error('用法 · payroll-backfill.cjs [--history | --compare [--threshold=100000 | --sweep]] [--out=report.json]');
+      outputs.length + comparisons.length + thresholds.length + sweeps.length + histories.length + waiting.length !== args.length) {
+    throw Error('用法 · payroll-backfill.cjs [--history | --waiting | --compare [--threshold=100000 | --sweep]] [--out=report.json]');
   }
   const output = outputs[0]?.slice(6);
   const comparison = comparisons.length ? Backfill.compare(earlier, data) : null;
-  let report = histories.length ? Backfill.history([history, earlier, data]) : comparison ?? Backfill.run(data);
+  let report = (histories.length || waiting.length) ? Backfill.history([history, earlier, data]) : comparison ?? Backfill.run(data);
+  if (waiting.length) report = Backfill.waitingStudy(report);
   if (thresholds.length) report = Backfill.thresholdTrace(comparison, Number(thresholds[0].slice(12)));
   if (sweeps.length) report = Backfill.thresholdSweep(comparison);
   const text = JSON.stringify(report, null, 2) + '\n';

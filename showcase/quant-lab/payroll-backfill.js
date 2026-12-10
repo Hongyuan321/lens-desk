@@ -133,6 +133,28 @@ const PayrollBackfill = (() => {
       valueChanged: windows.reduce((sum, window) => sum + window.valueChanged, 0), windows };
   }
 
-  return { compile, asOf, run, compare, thresholdTrace, thresholdSweep, history };
+  function waitingStudy(historyReport) {
+    const day = 24 * 60 * 60 * 1000;
+    const delays = [0, 28, 35, 63, 70];
+    const historyRows = historyReport.windows.flatMap(window => window.rows);
+    const scenarios = delays.map(days => {
+      const rows = historyRows.map(row => {
+        const cutoff = new Date(Date.parse(row.cutoff) + days * day).toISOString();
+        const visible = asOf(row.versions, cutoff);
+        const reference = row.versions[2];
+        const differentRules = rules.filter(rule => rule.passes(visible.value) !== rule.passes(reference.value))
+          .map(rule => rule.id);
+        return { month: row.month, cutoff, visible, reference, differentRules };
+      });
+      return { days, byVersion: [1, 2, 3].map(stage => rows.filter(row => row.visible.stage === stage).length),
+        changed: rows.filter(row => row.differentRules.length).length,
+        valueChanged: rows.filter(row => row.visible.value !== row.reference.value).length, rows };
+    });
+    return { format: 'quant-lab-payroll-waiting-study', version: 1, sampleFrom: historyReport.sampleFrom,
+      sampleThrough: historyReport.sampleThrough, total: historyRows.length,
+      rules: rules.map(({ id, label }) => ({ id, label })), scenarios };
+  }
+
+  return { compile, asOf, run, compare, thresholdTrace, thresholdSweep, history, waitingStudy };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PayrollBackfill;

@@ -143,3 +143,30 @@ test('an added 12-month window reuses the frozen rules and preserves the two exi
   const cli = execFileSync(process.execPath, [path.join(__dirname, 'payroll-backfill.cjs'), '--history']);
   assert.deepEqual(cli, readFileSync(path.join(__dirname, 'payroll-window-history.json')));
 });
+
+test('the fixed waiting study distinguishes a UTC day from a BLS release date', () => {
+  const history = Backfill.history([historical, earlier, sample]);
+  const waiting = Backfill.waitingStudy(history);
+  assert.equal(waiting.total, 36);
+  assert.deepEqual(waiting.scenarios.map(item => [item.days, item.byVersion, item.changed]), [
+    [0, [36, 0, 0], 3], [28, [15, 21, 0], 3], [35, [3, 33, 0], 3], [63, [1, 7, 28], 2], [70, [1, 2, 33], 1]
+  ]);
+  for (const scenario of waiting.scenarios) {
+    for (const row of scenario.rows) {
+      const historicalRow = history.windows.flatMap(item => item.rows).find(item => item.month === row.month);
+      assert.equal(Date.parse(row.cutoff) - Date.parse(historicalRow.cutoff), scenario.days * 86400000, row.month);
+      assert.equal(row.visible, Backfill.asOf(historicalRow.versions, row.cutoff), row.month);
+      assert.equal(row.reference.stage, 3, row.month);
+    }
+  }
+  const day70 = waiting.scenarios.at(-1);
+  const october = day70.rows.find(row => row.month === '2024-10');
+  assert.equal(october.cutoff, '2025-01-10T12:30:00.000Z');
+  assert.equal(october.reference.publishedAt, '2025-01-10T13:30:00.000Z');
+  assert.equal(october.visible.stage, 2);
+  const august = day70.rows.find(row => row.month === '2025-08');
+  assert.equal(august.visible.stage, 1);
+  assert.deepEqual(august.differentRules, ['growth']);
+  const cli = execFileSync(process.execPath, [path.join(__dirname, 'payroll-backfill.cjs'), '--waiting'], { encoding: 'utf8' });
+  assert.equal(cli, JSON.stringify(waiting, null, 2) + '\n');
+});

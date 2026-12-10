@@ -12,10 +12,11 @@
   const status = $('payroll-backfill-status');
   const guideStatus = $('guide-status');
   const windowPicker = $('payroll-backfill-window');
+  const waitingPicker = $('payroll-waiting-days');
   const threshold = $('payroll-threshold-value');
   const curve = $('payroll-threshold-curve');
   const axisLabels = new Intl.NumberFormat('zh-CN');
-  let snapshots, oldestSnapshot, result, history, sweep, bounds;
+  let snapshots, oldestSnapshot, result, history, waiting, sweep, bounds;
 
   function renderWindow() {
     const report = windowPicker.value === 'oldest' ? history.windows[0] : result[windowPicker.value];
@@ -77,6 +78,50 @@
     const oldest = $('payroll-history-window');
     oldest.disabled = oldest.hidden = false;
     historyDownload.disabled = false;
+  }
+
+  function renderWaiting(report) {
+    waiting = PayrollBackfill.waitingStudy(report);
+    const rows = $('payroll-waiting-summary');
+    rows.replaceChildren();
+    for (const scenario of waiting.scenarios) {
+      const row = rows.insertRow();
+      const title = document.createElement('th');
+      title.scope = 'row';
+      title.textContent = scenario.days + ' 天';
+      row.append(title);
+      for (const count of scenario.byVersion) row.insertCell().textContent = count;
+      row.insertCell().textContent = `${scenario.changed}／${waiting.total}`;
+    }
+    const selected = waitingPicker.value || String(waiting.scenarios.at(-1).days);
+    waitingPicker.replaceChildren(...waiting.scenarios.map(scenario => new Option(scenario.days + ' 天', scenario.days)));
+    waitingPicker.value = selected;
+    renderWaitingRows();
+    $('payroll-waiting-study').hidden = false;
+  }
+
+  function renderWaitingRows() {
+    const scenario = waiting.scenarios.find(item => item.days === Number(waitingPicker.value));
+    const labels = new Map(waiting.rules.map(rule => [rule.id, rule.label]));
+    const rows = $('payroll-waiting-rows');
+    rows.replaceChildren();
+    const time = value => value.slice(0, 16).replace('T', ' ');
+    for (const record of scenario.rows.filter(item => item.visible.stage < 3)) {
+      const row = rows.insertRow();
+      row.insertCell().textContent = record.month;
+      row.insertCell().textContent = time(record.cutoff);
+      for (const quote of [record.visible, record.reference]) {
+        const link = document.createElement('a');
+        link.className = 'text-link';
+        link.href = quote.source;
+        link.textContent = `第 ${quote.stage} 版 · ${signed.format(quote.value)}`;
+        const cell = row.insertCell();
+        cell.append(link);
+        if (quote === record.reference) cell.append(' · ' + time(quote.publishedAt));
+      }
+      row.insertCell().textContent = record.differentRules.map(rule => labels.get(rule)).join('、') || '判断相同';
+      if (record.differentRules.length) row.className = 'macro-emphasis';
+    }
   }
 
   function render(report) {
@@ -218,7 +263,9 @@
       snapshots = data;
       if (withHistory) {
         const oldest = oldestSnapshot ?? await loadSnapshot('payroll-vintages-2022.json');
-        renderHistory(PayrollBackfill.history([oldest, ...data]));
+        const historyReport = PayrollBackfill.history([oldest, ...data]);
+        renderHistory(historyReport);
+        renderWaiting(historyReport);
         oldestSnapshot = oldest;
         status.textContent = '三段复跑完成。可以切换到任意窗口核对三版公告。';
       }
@@ -238,6 +285,7 @@
   }
 
   windowPicker.addEventListener('change', renderWindow);
+  waitingPicker.addEventListener('change', renderWaitingRows);
   threshold.addEventListener('input', renderThreshold);
   new ResizeObserver(drawCurve).observe(curve);
   curve.addEventListener('click', event => {
@@ -260,4 +308,5 @@
   download.addEventListener('click', downloadComparison);
   guideDownload.addEventListener('click', downloadComparison);
   historyDownload.addEventListener('click', () => downloadEvidence(history, 'payroll-window-history.json'));
+  $('payroll-waiting-download').addEventListener('click', () => downloadEvidence(waiting, 'payroll-waiting-study.json'));
 })();

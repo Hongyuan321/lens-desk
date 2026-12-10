@@ -147,6 +147,29 @@
           <tbody id="payroll-history-rows"></tbody>
         </table>
       </div>
+      <details id="payroll-waiting-study" hidden>
+        <summary>首报后再等几天，仍会改写判断吗？</summary>
+        <p class="muted">每次从首报发布时间开始计时，1 天为 24 小时。按截止时点已经发布的版本作判断，再与第三版对照。</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th scope="col">等待天数</th><th scope="col">仍只有首报</th><th scope="col">已收到第二版</th><th scope="col">已收到第三版</th><th scope="col">与第三版判断不同</th></tr></thead>
+            <tbody id="payroll-waiting-summary"></tbody>
+          </table>
+        </div>
+        <label for="payroll-waiting-days">核对第三版尚未发布的月份
+          <select id="payroll-waiting-days"></select>
+        </label>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th scope="col">月份</th><th scope="col">截止时间（UTC）</th><th scope="col">当时最新</th><th scope="col">第三版后来公布（UTC）</th><th scope="col">被改写的判断</th></tr></thead>
+            <tbody id="payroll-waiting-rows"></tbody>
+          </table>
+        </div>
+        <div class="shortcuts">
+          <button id="payroll-waiting-download" type="button">下载等待实验</button>
+          <a class="text-link" href="https://github.com/Hongyuan321/lens-desk/blob/main/showcase/quant-lab/非农三年复验.md#固定等待时间复验">方法与答辩案例</a>
+        </div>
+      </details>
       <label for="payroll-backfill-window" id="payroll-backfill-window-label" hidden>选择逐月明细
         <select id="payroll-backfill-window">
           <option id="payroll-history-window" value="oldest" disabled hidden>2022 年 9 月–2023 年 8 月</option>
