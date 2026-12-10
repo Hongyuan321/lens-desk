@@ -21,6 +21,7 @@ const assets = {
   '/payroll-backfill-ui.js': ['payroll-backfill-ui.js', 'text/javascript'],
   '/payroll-vintages.json': ['payroll-vintages.json', 'application/json'],
   '/payroll-vintages-earlier.json': ['payroll-vintages-earlier.json', 'application/json'],
+  '/payroll-vintages-2022.json': ['payroll-vintages-2022.json', 'application/json'],
   '/payroll-window-comparison.json': ['payroll-window-comparison.json', 'application/json'],
   '/payroll-backfill-evidence.json': ['payroll-backfill-evidence.json', 'application/json']
 };

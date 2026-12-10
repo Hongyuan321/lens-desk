@@ -129,6 +129,8 @@
       <div class="shortcuts">
         <button id="payroll-backfill-run" class="primary" type="button">一键复跑两段</button>
         <button id="payroll-backfill-download" type="button" disabled>下载两段结果</button>
+        <button id="payroll-history-run" type="button">复跑连续 36 个月</button>
+        <button id="payroll-history-download" type="button" disabled>下载三段结果</button>
         <a class="text-link" href="https://github.com/Hongyuan321/lens-desk/blob/main/showcase/quant-lab/非农跨期对照.md">官方来源与答辩结论</a>
       </div>
       <p id="payroll-backfill-status" class="status" role="status"></p>
@@ -138,8 +140,16 @@
           <tbody id="payroll-backfill-summary"></tbody>
         </table>
       </div>
+      <div class="table-scroll">
+        <table id="payroll-history-table" hidden>
+          <caption>三段同月窗口 · 首报与第三版</caption>
+          <thead><tr><th scope="col">统计窗口</th><th scope="col">至少一条判断被改写</th><th scope="col">读数发生修订</th></tr></thead>
+          <tbody id="payroll-history-rows"></tbody>
+        </table>
+      </div>
       <label for="payroll-backfill-window" id="payroll-backfill-window-label" hidden>选择逐月明细
         <select id="payroll-backfill-window">
+          <option id="payroll-history-window" value="oldest" disabled hidden>2022 年 9 月–2023 年 8 月</option>
           <option value="earlier">2023 年 9 月–2024 年 8 月</option>
           <option value="later" selected>2024 年 9 月–2025 年 8 月</option>
         </select>

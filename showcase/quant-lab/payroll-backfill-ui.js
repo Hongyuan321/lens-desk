@@ -3,6 +3,8 @@
   const $ = id => document.getElementById(id);
   const signed = new Intl.NumberFormat('zh-CN', { signDisplay: 'exceptZero' });
   const button = $('payroll-backfill-run');
+  const historyRun = $('payroll-history-run');
+  const historyDownload = $('payroll-history-download');
   const guideRun = $('guide-run');
   const guideJune = $('guide-june');
   const download = $('payroll-backfill-download');
@@ -13,10 +15,10 @@
   const threshold = $('payroll-threshold-value');
   const curve = $('payroll-threshold-curve');
   const axisLabels = new Intl.NumberFormat('zh-CN');
-  let snapshots, result, sweep, bounds;
+  let snapshots, oldestSnapshot, result, history, sweep, bounds;
 
   function renderWindow() {
-    const report = result[windowPicker.value];
+    const report = windowPicker.value === 'oldest' ? history.windows[0] : result[windowPicker.value];
     const labels = new Map(report.results.map(rule => [rule.id, rule.label]));
     const rows = $('payroll-backfill-rows');
     rows.replaceChildren();
@@ -52,6 +54,29 @@
         decision.append(item);
       }
     }
+  }
+
+  function renderHistory(report) {
+    history = report;
+    const rows = $('payroll-history-rows');
+    rows.replaceChildren();
+    function addRow(label, changed, revised, total) {
+      const row = rows.insertRow();
+      const title = document.createElement('th');
+      title.scope = 'row';
+      title.textContent = label;
+      row.append(title);
+      row.insertCell().textContent = `${changed}／${total}（${(changed * 100 / total).toFixed(1)}%）`;
+      row.insertCell().textContent = `${revised}／${total}`;
+    }
+    for (const window of report.windows) {
+      addRow(`${window.sampleFrom} 至 ${window.sampleThrough}`, window.anyRuleChanged.length, window.valueChanged, window.rows.length);
+    }
+    addRow('三段合计', report.anyRuleChanged.length, report.valueChanged, report.total);
+    $('payroll-history-table').hidden = false;
+    const oldest = $('payroll-history-window');
+    oldest.disabled = oldest.hidden = false;
+    historyDownload.disabled = false;
   }
 
   function render(report) {
@@ -184,22 +209,30 @@
     return response.json();
   }
 
-  async function replay() {
-    button.disabled = guideRun.disabled = true;
+  async function replay(withHistory = false) {
+    button.disabled = guideRun.disabled = historyRun.disabled = true;
     status.textContent = guideStatus.textContent = '读取官方公告快照并复算。';
     try {
       const data = snapshots ?? await Promise.all(['payroll-vintages-earlier.json', 'payroll-vintages.json'].map(loadSnapshot));
       render(PayrollBackfill.compare(...data));
       snapshots = data;
-    } catch (error) { status.textContent = guideStatus.textContent = error.message; }
-    finally { button.disabled = guideRun.disabled = false; }
+      if (withHistory) {
+        const oldest = oldestSnapshot ?? await loadSnapshot('payroll-vintages-2022.json');
+        renderHistory(PayrollBackfill.history([oldest, ...data]));
+        oldestSnapshot = oldest;
+        status.textContent = '三段复跑完成。可以切换到任意窗口核对三版公告。';
+      }
+    } catch (error) {
+      status.textContent = error.message;
+      if (!result) guideStatus.textContent = error.message;
+    } finally { button.disabled = guideRun.disabled = historyRun.disabled = false; }
   }
 
-  function downloadEvidence() {
-    const file = new Blob([JSON.stringify(result, null, 2) + '\n'], { type: 'application/json' });
+  function downloadEvidence(report, name) {
+    const file = new Blob([JSON.stringify(report, null, 2) + '\n'], { type: 'application/json' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(file);
-    link.download = 'payroll-window-comparison.json';
+    link.download = name;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
@@ -213,8 +246,9 @@
     threshold.value = Math.round(sweep.from + fraction * (sweep.through - sweep.from));
     renderThreshold();
   });
-  button.addEventListener('click', replay);
-  guideRun.addEventListener('click', replay);
+  button.addEventListener('click', () => replay());
+  guideRun.addEventListener('click', () => replay());
+  historyRun.addEventListener('click', () => replay(true));
   guideJune.addEventListener('click', () => {
     windowPicker.value = 'later';
     renderWindow();
@@ -222,6 +256,8 @@
     target.scrollIntoView({ block: 'center', inline: 'nearest' });
     target.focus({ preventScroll: true });
   });
-  download.addEventListener('click', downloadEvidence);
-  guideDownload.addEventListener('click', downloadEvidence);
+  const downloadComparison = () => downloadEvidence(result, 'payroll-window-comparison.json');
+  download.addEventListener('click', downloadComparison);
+  guideDownload.addEventListener('click', downloadComparison);
+  historyDownload.addEventListener('click', () => downloadEvidence(history, 'payroll-window-history.json'));
 })();
