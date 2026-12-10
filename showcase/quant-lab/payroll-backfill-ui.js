@@ -5,24 +5,12 @@
   const button = $('payroll-backfill-run');
   const download = $('payroll-backfill-download');
   const status = $('payroll-backfill-status');
-  let snapshot, result;
+  const windowPicker = $('payroll-backfill-window');
+  let snapshots, result;
 
-  function render(report) {
-    result = report;
-    const summary = $('payroll-backfill-summary');
-    summary.replaceChildren();
+  function renderWindow() {
+    const report = result[windowPicker.value];
     const labels = new Map(report.results.map(rule => [rule.id, rule.label]));
-    const overview = report.results.map(rule => [rule.label, rule.changed, rule.months]);
-    overview.push(['至少一种判断被改写', report.anyRuleChanged.length, report.anyRuleChanged]);
-    for (const [label, count, months] of overview) {
-      const entry = document.createElement('div');
-      const title = document.createElement('dt');
-      const data = document.createElement('dd');
-      title.textContent = label;
-      data.textContent = `${count} / ${report.rows.length} 个月 · ${months.join('、') || '无'}`;
-      entry.append(title, data);
-      summary.append(entry);
-    }
     const rows = $('payroll-backfill-rows');
     rows.replaceChildren();
     for (const record of report.rows) {
@@ -41,22 +29,50 @@
       decision.textContent = outcomes.map(item => labels.get(item.rule)).join('、') || '判断相同';
       if (outcomes.length) decision.className = 'macro-emphasis';
     }
-    $('payroll-backfill-table').hidden = false;
-    download.disabled = false;
-    status.textContent = `复跑完成。第三版更改了 ${report.valueChanged} / ${report.rows.length} 个月的数值。每个日期链接指向对应原公告。`;
   }
 
+  function render(report) {
+    result = report;
+    const period = window => `${window.sampleFrom} 至 ${window.sampleThrough}`;
+    const proportion = (count, window) => `${count} / ${window.rows.length}（${(count * 100 / window.rows.length).toFixed(1)}%）`;
+    $('payroll-earlier-label').textContent = period(report.earlier);
+    $('payroll-later-label').textContent = period(report.later);
+    const summary = $('payroll-backfill-summary');
+    summary.replaceChildren();
+    for (const metric of report.metrics) {
+      const row = summary.insertRow();
+      const difference = metric.differencePercentagePoints;
+      const title = document.createElement('th');
+      title.scope = 'row';
+      title.textContent = metric.label;
+      row.append(title);
+      row.insertCell().textContent = proportion(metric.earlierChanged, report.earlier);
+      row.insertCell().textContent = proportion(metric.laterChanged, report.later);
+      row.insertCell().textContent = (difference > 0 ? '+' : '') + difference.toFixed(1);
+      if (metric.id === 'any-rule') row.className = 'macro-emphasis';
+    }
+    $('payroll-backfill-compare').hidden = false;
+    $('payroll-backfill-window-label').hidden = false;
+    $('payroll-backfill-table').hidden = false;
+    download.disabled = false;
+    renderWindow();
+    status.textContent = '已复跑两段。切换逐月明细，再点日期即可打开该版的 BLS 原公告。';
+  }
+
+  async function loadSnapshot(file) {
+    const response = await fetch(file);
+    if (!response.ok) throw Error('读取快照失败，可以从仓库下载后用命令行复算。');
+    return response.json();
+  }
+
+  windowPicker.addEventListener('change', renderWindow);
   button.addEventListener('click', async () => {
     button.disabled = true;
     status.textContent = '读取官方公告快照并复算。';
     try {
-      if (!snapshot) {
-        const response = await fetch('payroll-vintages.json');
-        if (!response.ok) throw Error('读取快照失败，可以从仓库下载后使用命令行复算。');
-        const data = await response.json();
-        render(PayrollBackfill.run(data));
-        snapshot = data;
-      } else render(PayrollBackfill.run(snapshot));
+      const data = snapshots ?? await Promise.all(['payroll-vintages-earlier.json', 'payroll-vintages.json'].map(loadSnapshot));
+      render(PayrollBackfill.compare(...data));
+      snapshots = data;
     } catch (error) { status.textContent = error.message; }
     finally { button.disabled = false; }
   });
@@ -65,7 +81,7 @@
     const file = new Blob([JSON.stringify(result, null, 2) + '\n'], { type: 'application/json' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(file);
-    link.download = 'payroll-backfill-evidence.json';
+    link.download = 'payroll-window-comparison.json';
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   });

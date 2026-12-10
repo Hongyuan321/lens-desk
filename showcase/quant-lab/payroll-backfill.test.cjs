@@ -6,6 +6,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const Backfill = require('./payroll-backfill.js');
 const sample = require('./payroll-vintages.json');
+const earlier = require('./payroll-vintages-earlier.json');
 
 test('the completed window holds 12 consecutive months and 36 estimates with official archive links', () => {
   const rows = Backfill.compile(sample);
@@ -57,4 +58,23 @@ test('the normal CLI entry point regenerates the committed evidence byte for byt
   const fromCLI = execFileSync(process.execPath, [path.join(__dirname, 'payroll-backfill.cjs')]);
   const expected = readFileSync(path.join(__dirname, 'payroll-backfill-evidence.json'));
   assert.deepEqual(fromCLI, expected);
+});
+
+test('same calendar months across the contiguous windows produce 0 versus 3 changed months with the same rules', () => {
+  const comparison = Backfill.compare(earlier, sample);
+  assert.equal(comparison.earlier.sampleFrom, '2023-09');
+  assert.equal(comparison.earlier.sampleThrough, '2024-08');
+  assert.equal(comparison.earlier.rows.length, 12);
+  assert.equal(new Set(comparison.earlier.rows.flatMap(row => row.versions.map(version => version.source))).size, 14);
+  assert.deepEqual(comparison.metrics.map(row => [row.earlierChanged, row.laterChanged]), [[0, 2], [0, 2], [0, 3], [12, 12]]);
+  assert.equal(comparison.metrics.find(row => row.id === 'any-rule').differencePercentagePoints, 25);
+  assert.deepEqual(comparison.earlier.rows.at(-1).versions.map(version => version.value), [142000, 159000, 78000]);
+  assert(comparison.earlier.rows.every(row => row.versions.every(version => version.value >= 50000)));
+  assert.throws(() => Backfill.compare(earlier, earlier), /不重叠/);
+  assert.throws(() => Backfill.compare(sample, earlier), /升序/);
+});
+
+test('the comparison CLI rebuilds the paired evidence byte for byte', () => {
+  const output = execFileSync(process.execPath, [path.join(__dirname, 'payroll-backfill.cjs'), '--compare']);
+  assert.deepEqual(output, readFileSync(path.join(__dirname, 'payroll-window-comparison.json')));
 });

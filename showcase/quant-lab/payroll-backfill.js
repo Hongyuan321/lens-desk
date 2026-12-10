@@ -68,6 +68,22 @@ const PayrollBackfill = (() => {
       valueChanged: rows.filter(row => row.revision !== 0).length, rows };
   }
 
-  return { compile, asOf, run };
+  function compare(earlier, later) {
+    const first = run(earlier);
+    const second = run(later);
+    if (first.sampleThrough >= second.sampleFrom || first.sampleFrom.slice(5) !== second.sampleFrom.slice(5)) {
+      throw Error('对照需要从相同日历月开始、按时间升序排列的两段不重叠样本。');
+    }
+    const before = [...first.results.map(item => item.changed), first.anyRuleChanged.length, first.valueChanged];
+    const after = [...second.results.map(item => item.changed), second.anyRuleChanged.length, second.valueChanged];
+    const metrics = [...rules.map(({ id, label }) => ({ id, label })),
+      { id: 'any-rule', label: '至少一种判断改写（按月去重）' },
+      { id: 'value', label: '第三版与首报数值不同' }
+    ].map((metric, index) => ({ ...metric, earlierChanged: before[index], laterChanged: after[index],
+      differencePercentagePoints: (after[index] / second.rows.length - before[index] / first.rows.length) * 100 }));
+    return { format: 'quant-lab-payroll-window-comparison', version: 1, earlier: first, later: second, metrics };
+  }
+
+  return { compile, asOf, run, compare };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PayrollBackfill;
