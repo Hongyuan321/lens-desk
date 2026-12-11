@@ -68,6 +68,29 @@ test('dated macro questions link to the matching published event without droppin
   assert.equal(mixedCoverage.macroLinks.at(-1).href, '#macro-clock');
 });
 
+test('the dual-clock suite preserves multi-intent routing and the actual model audit trail', () => {
+  const questions = require('./audit-arrival-cases.json');
+  const evidence = require('./audit-arrival-evidence.json');
+  assert.equal(evidence.suite, 'arrival');
+  assert.equal(evidence.rows.length, questions.length);
+  for (const [index, expected] of questions.entries()) {
+    const row = evidence.rows[index];
+    assert.equal(row.id, expected.id);
+    assert.equal(row.question, expected.question);
+    assert.equal(row.expectedRaw, expected.expectedRaw);
+    assert(Audit.actions.includes(row.raw), row.id);
+    for (const raw of [undefined, row.raw]) {
+      const plan = Audit.plan(row.question, raw);
+      assert.equal(plan.status, expected.status, row.id);
+      assert.deepEqual(plan.checks, expected.checks, row.id);
+      assert.deepEqual(plan.destinations, expected.destinations, row.id);
+    }
+    assert.deepEqual(row.executed, { status: expected.status, checks: expected.checks, destinations: expected.destinations,
+      reports: expected.checks.map(check => Audit.execute(check, Study.run()).id) });
+  }
+  assert.equal(evidence.rawMatches, evidence.rows.filter(row => row.raw === row.expectedRaw).length);
+});
+
 test('rule and model routing can ask for clarification and never silently default to temporal', async () => {
   const uncertain = await review({ config: Study.defaultConfig, question: '这个实验到底该信哪部分？' }, {
     ask: async () => ({ check: 'clarify' })

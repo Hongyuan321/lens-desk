@@ -357,4 +357,16 @@
   historyDownload.addEventListener('click', () => downloadEvidence(history, 'payroll-window-history.json'));
   $('payroll-waiting-download').addEventListener('click', () => downloadEvidence(waiting, 'payroll-waiting-study.json'));
   $('payroll-latency-download').addEventListener('click', () => downloadEvidence(latency, 'payroll-release-delay.json'));
+
+  async function openLinkedLatency() {
+    if (location.hash !== '#payroll-latency-study') return;
+    const panel = $('payroll-latency-study');
+    if (panel.hidden && !historyRun.disabled) await replay(true);
+    if (!panel.hidden && location.hash === '#payroll-latency-study') {
+      panel.open = true;
+      panel.scrollIntoView();
+    }
+  }
+  openLinkedLatency();
+  window.addEventListener('hashchange', openLinkedLatency);
 })();

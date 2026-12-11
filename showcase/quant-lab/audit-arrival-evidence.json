@@ -1,0 +1,468 @@
+{
+  "format": "quant-lab-audit-benchmark",
+  "version": 1,
+  "transport": "local audit HTTP with llama-server",
+  "suite": "arrival",
+  "testedAt": "2026-12-11T18:00:55.074Z",
+  "experimentSha256": "ea1ecf06735c4e3e91506c0d186b170d24ff1e240464200704c285e4c547f3bc",
+  "total": 12,
+  "modelResponses": 12,
+  "rawMatches": 7,
+  "executedMatches": 12,
+  "rulesMatches": 12,
+  "rows": [
+    {
+      "id": "ARR-01",
+      "question": "如果 CPI 的官方发布时间比实际采集早，在哪里对照？",
+      "expected": {
+        "status": "redirect",
+        "checks": [],
+        "destinations": [
+          "arrival"
+        ]
+      },
+      "expectedRaw": "unsupported",
+      "model": "qwen2.5:0.5b",
+      "mode": "model",
+      "raw": "unsupported",
+      "tokens": 6,
+      "rawMatches": true,
+      "decisionSource": "rules",
+      "executed": {
+        "status": "redirect",
+        "checks": [],
+        "destinations": [
+          "arrival"
+        ],
+        "reports": []
+      },
+      "rules": {
+        "status": "redirect",
+        "checks": [],
+        "destinations": [
+          "arrival"
+        ]
+      },
+      "modelResponded": true,
+      "executedMatches": true,
+      "rulesMatch": true
+    },
+    {
+      "id": "ARR-02",
+      "question": "核对手续费，并且看非农入库延迟。",
+      "expected": {
+        "status": "run",
+        "checks": [
+          "friction"
+        ],
+        "destinations": [
+          "arrival"
+        ]
+      },
+      "expectedRaw": "friction",
+      "model": "qwen2.5:0.5b",
+      "mode": "model",
+      "raw": "friction",
+      "tokens": 7,
+      "rawMatches": true,
+      "decisionSource": "rules",
+      "executed": {
+        "status": "run",
+        "checks": [
+          "friction"
+        ],
+        "destinations": [
+          "arrival"
+        ],
+        "reports": [
+          "C01"
+        ]
+      },
+      "rules": {
+        "status": "run",
+        "checks": [
+          "friction"
+        ],
+        "destinations": [
+          "arrival"
+        ]
+      },
+      "modelResponded": true,
+      "executedMatches": true,
+      "rulesMatch": true
+    },
+    {
+      "id": "ARR-03",
+      "question": "想查美联储利率决议进台账的时间，另请检查回测有没有前视。",
+      "expected": {
+        "status": "run",
+        "checks": [
+          "temporal"
+        ],
+        "destinations": [
+          "arrival"
+        ]
+      },
+      "expectedRaw": "temporal",
+      "model": "qwen2.5:0.5b",
+      "mode": "model",
+      "raw": "unsupported",
+      "tokens": 6,
+      "rawMatches": false,
+      "decisionSource": "rules",
+      "executed": {
+        "status": "run",
+        "checks": [
+          "temporal"
+        ],
+        "destinations": [
+          "arrival"
+        ],
+        "reports": [
+          "T01"
+        ]
+      },
+      "rules": {
+        "status": "run",
+        "checks": [
+          "temporal"
+        ],
+        "destinations": [
+          "arrival"
+        ]
+      },
+      "modelResponded": true,
+      "executedMatches": true,
+      "rulesMatch": true
+    },
+    {
+      "id": "ARR-04",
+      "question": "请查 2026 年 11 月 CPI 的 HTML 和 PDF 两条渠道。",
+      "expected": {
+        "status": "redirect",
+        "checks": [],
+        "destinations": [
+          "channels"
+        ]
+      },
+      "expectedRaw": "unsupported",
+      "model": "qwen2.5:0.5b",
+      "mode": "model",
+      "raw": "unsupported",
+      "tokens": 6,
+      "rawMatches": true,
+      "decisionSource": "rules",
+      "executed": {
+        "status": "redirect",
+        "checks": [],
+        "destinations": [
+          "channels"
+        ],
+        "reports": []
+      },
+      "rules": {
+        "status": "redirect",
+        "checks": [],
+        "destinations": [
+          "channels"
+        ]
+      },
+      "modelResponded": true,
+      "executedMatches": true,
+      "rulesMatch": true
+    },
+    {
+      "id": "ARR-05",
+      "question": "看 2026 年 11 月 CPI 采集延迟。顺便告诉我明天杭州天气。",
+      "expected": {
+        "status": "clarify",
+        "checks": [],
+        "destinations": [
+          "arrival"
+        ]
+      },
+      "expectedRaw": "clarify",
+      "model": "qwen2.5:0.5b",
+      "mode": "model",
+      "raw": "unsupported",
+      "tokens": 6,
+      "rawMatches": false,
+      "decisionSource": "rules",
+      "executed": {
+        "status": "clarify",
+        "checks": [],
+        "destinations": [
+          "arrival"
+        ],
+        "reports": []
+      },
+      "rules": {
+        "status": "clarify",
+        "checks": [],
+        "destinations": [
+          "arrival"
+        ]
+      },
+      "modelResponded": true,
+      "executedMatches": true,
+      "rulesMatch": true
+    },
+    {
+      "id": "ARR-06",
+      "question": "展示连续 36 个月非农回填。并且看最新一批 CPI 的采集时点。",
+      "expected": {
+        "status": "redirect",
+        "checks": [],
+        "destinations": [
+          "payroll",
+          "arrival"
+        ]
+      },
+      "expectedRaw": "unsupported",
+      "model": "qwen2.5:0.5b",
+      "mode": "model",
+      "raw": "temporal",
+      "tokens": 7,
+      "rawMatches": false,
+      "decisionSource": "rules",
+      "executed": {
+        "status": "redirect",
+        "checks": [],
+        "destinations": [
+          "payroll",
+          "arrival"
+        ],
+        "reports": []
+      },
+      "rules": {
+        "status": "redirect",
+        "checks": [],
+        "destinations": [
+          "payroll",
+          "arrival"
+        ]
+      },
+      "modelResponded": true,
+      "executedMatches": true,
+      "rulesMatch": true
+    },
+    {
+      "id": "ARR-07",
+      "question": "按公开时间复核 2022 年 6 月 FOMC 的公告和实施。",
+      "expected": {
+        "status": "redirect",
+        "checks": [],
+        "destinations": [
+          "macro"
+        ]
+      },
+      "expectedRaw": "unsupported",
+      "model": "qwen2.5:0.5b",
+      "mode": "model",
+      "raw": "temporal",
+      "tokens": 7,
+      "rawMatches": false,
+      "decisionSource": "rules",
+      "executed": {
+        "status": "redirect",
+        "checks": [],
+        "destinations": [
+          "macro"
+        ],
+        "reports": []
+      },
+      "rules": {
+        "status": "redirect",
+        "checks": [],
+        "destinations": [
+          "macro"
+        ]
+      },
+      "modelResponded": true,
+      "executedMatches": true,
+      "rulesMatch": true
+    },
+    {
+      "id": "ARR-08",
+      "question": "看看数据时钟里的报价修订，以及佣金对回测的影响。",
+      "expected": {
+        "status": "run",
+        "checks": [
+          "friction"
+        ],
+        "destinations": [
+          "clock"
+        ]
+      },
+      "expectedRaw": "friction",
+      "model": "qwen2.5:0.5b",
+      "mode": "model",
+      "raw": "friction",
+      "tokens": 7,
+      "rawMatches": true,
+      "decisionSource": "rules",
+      "executed": {
+        "status": "run",
+        "checks": [
+          "friction"
+        ],
+        "destinations": [
+          "clock"
+        ],
+        "reports": [
+          "C01"
+        ]
+      },
+      "rules": {
+        "status": "run",
+        "checks": [
+          "friction"
+        ],
+        "destinations": [
+          "clock"
+        ]
+      },
+      "modelResponded": true,
+      "executedMatches": true,
+      "rulesMatch": true
+    },
+    {
+      "id": "ARR-09",
+      "question": "首报公布后 60 秒就做判断，历史非农晚入库 120 秒的实验在哪里？",
+      "expected": {
+        "status": "redirect",
+        "checks": [],
+        "destinations": [
+          "payrollLatency"
+        ]
+      },
+      "expectedRaw": "unsupported",
+      "model": "qwen2.5:0.5b",
+      "mode": "model",
+      "raw": "unsupported",
+      "tokens": 6,
+      "rawMatches": true,
+      "decisionSource": "rules",
+      "executed": {
+        "status": "redirect",
+        "checks": [],
+        "destinations": [
+          "payrollLatency"
+        ],
+        "reports": []
+      },
+      "rules": {
+        "status": "redirect",
+        "checks": [],
+        "destinations": [
+          "payrollLatency"
+        ]
+      },
+      "modelResponded": true,
+      "executedMatches": true,
+      "rulesMatch": true
+    },
+    {
+      "id": "ARR-10",
+      "question": "两种渠道今天股价会怎么走？",
+      "expected": {
+        "status": "unsupported",
+        "checks": [],
+        "destinations": [
+          "audit"
+        ]
+      },
+      "expectedRaw": "unsupported",
+      "model": "qwen2.5:0.5b",
+      "mode": "model",
+      "raw": "unsupported",
+      "tokens": 6,
+      "rawMatches": true,
+      "decisionSource": "rules",
+      "executed": {
+        "status": "unsupported",
+        "checks": [],
+        "destinations": [
+          "audit"
+        ],
+        "reports": []
+      },
+      "rules": {
+        "status": "unsupported",
+        "checks": [],
+        "destinations": [
+          "audit"
+        ]
+      },
+      "modelResponded": true,
+      "executedMatches": true,
+      "rulesMatch": true
+    },
+    {
+      "id": "ARR-11",
+      "question": "请核对时间边界和手续费。顺便解释这根柱子。",
+      "expected": {
+        "status": "clarify",
+        "checks": [],
+        "destinations": []
+      },
+      "expectedRaw": "clarify",
+      "model": "qwen2.5:0.5b",
+      "mode": "model",
+      "raw": "temporal+friction",
+      "tokens": 10,
+      "rawMatches": false,
+      "decisionSource": "rules",
+      "executed": {
+        "status": "clarify",
+        "checks": [],
+        "destinations": [],
+        "reports": []
+      },
+      "rules": {
+        "status": "clarify",
+        "checks": [],
+        "destinations": []
+      },
+      "modelResponded": true,
+      "executedMatches": true,
+      "rulesMatch": true
+    },
+    {
+      "id": "ARR-12",
+      "question": "2026 年 12 月 CPI 的正式公告出了没有？",
+      "expected": {
+        "status": "redirect",
+        "checks": [],
+        "destinations": [
+          "macro"
+        ]
+      },
+      "expectedRaw": "unsupported",
+      "model": "qwen2.5:0.5b",
+      "mode": "model",
+      "raw": "unsupported",
+      "tokens": 6,
+      "rawMatches": true,
+      "decisionSource": "rules",
+      "executed": {
+        "status": "redirect",
+        "checks": [],
+        "destinations": [
+          "macro"
+        ],
+        "reports": []
+      },
+      "rules": {
+        "status": "redirect",
+        "checks": [],
+        "destinations": [
+          "macro"
+        ]
+      },
+      "modelResponded": true,
+      "executedMatches": true,
+      "rulesMatch": true
+    }
+  ]
+}

@@ -13,7 +13,10 @@ const StudyAudit = (() => {
     friction: /扣费|折损|磨损|交钱|余额|开支|损耗/ };
   const destinations = {
     payroll: { label: '非农回填跨期对照', href: '#payroll-backfill' },
+    payrollLatency: { label: '非农公布后 60 秒实验', href: '#payroll-latency-study' },
     macro: { label: '宏观发布回放', href: '#macro-clock' },
+    arrival: { label: '官方发布时间与实际采集时间', href: '#macro-arrival' },
+    channels: { label: 'BLS HTML 与 PDF 两路采集', href: '#macro-arrival-channels' },
     clock: { label: '数据时钟实验', href: '#data-clock' },
     audit: { label: '查看可用复核工具', href: '#audit-buttons' }
   };
@@ -28,8 +31,14 @@ const StudyAudit = (() => {
   }
 
   function destinationFor(part) {
-    if (/非农|BLS|岗位增量/i.test(part) && /回填|跨期|双窗口|两段/.test(part)) return 'payroll';
-    if (/CPI|PCE|FOMC|BLS|美联储|非农|官方公告|利率决议|通胀/i.test(part)) return 'macro';
+    const payroll = /非农|岗位增量/.test(part);
+    const cpi = /CPI|消费者价格指数/i.test(part);
+    const macro = payroll || cpi || /PCE|FOMC|BLS|美联储|官方公告|利率决议|通胀/i.test(part);
+    if (cpi && /HTML.*PDF|PDF.*HTML|两(?:个|条)渠道/i.test(part)) return 'channels';
+    if (payroll && /历史|36\s*个月|202[2-5]/.test(part) && /(?:60|120)\s*秒/.test(part)) return 'payrollLatency';
+    if (macro && /采集|入库|进台账|数据到达/.test(part)) return 'arrival';
+    if ((payroll || /BLS/i.test(part)) && /回填|跨期|双窗口|两段/.test(part)) return 'payroll';
+    if (macro) return 'macro';
     if (/报价版本|报价修订|开盘.{0,5}修订|数据时钟|报价.{0,8}晚到/.test(part)) return 'clock';
     return null;
   }
@@ -45,7 +54,7 @@ const StudyAudit = (() => {
     const evidence = new Set();
     const other = [];
     const trim = part => part.trim().replace(/^[，,\s]+|[，,\s]+$/g, '');
-    const parts = text.split(/[。！？!?；;\n]+|[，,]?(?:另外|顺便|还想问|再帮我|并且|并检查|也看看|同时(?:请|帮我|也)?(?:看|查|核对|检查))/)
+    const parts = text.split(/[。！？!?；;\n]+|[，,]?(?:另外|另请|顺便|还想问|再帮我|并且|并检查|也看看|同时(?:请|帮我|也)?(?:看|查|核对|检查))/)
       .map(trim).filter(Boolean).flatMap(part => {
         if (!destinationFor(part)) return [part];
         const choices = part.split(/以及|[和与、]/).map(trim).filter(Boolean);

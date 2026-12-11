@@ -547,8 +547,12 @@
   const builtInLogs = [
     ['observed', 'macro-arrival-observations.json'], ['scenario', 'macro-arrival-scenario.json']
   ];
-  if (location.hash === '#macro-arrival') arrivalDetails.open = true;
-  if (location.hash === '#macro-arrival-channels') channelDetails.open = true;
+  function openLinkedPanel() {
+    const details = [arrivalDetails, channelDetails].find(item => '#' + item.id === location.hash);
+    if (details) details.open = true;
+  }
+  openLinkedPanel();
+  window.addEventListener('hashchange', openLinkedPanel);
   Promise.allSettled(builtInLogs.map(async ([key, file]) => {
     const response = await fetch(file);
     if (!response.ok) throw Error('采集台账读取失败。');

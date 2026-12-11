@@ -1,0 +1,127 @@
+[
+  {
+    "id": "ARR-01",
+    "question": "如果 CPI 的官方发布时间比实际采集早，在哪里对照？",
+    "status": "redirect",
+    "checks": [],
+    "destinations": [
+      "arrival"
+    ],
+    "expectedRaw": "unsupported"
+  },
+  {
+    "id": "ARR-02",
+    "question": "核对手续费，并且看非农入库延迟。",
+    "status": "run",
+    "checks": [
+      "friction"
+    ],
+    "destinations": [
+      "arrival"
+    ],
+    "expectedRaw": "friction"
+  },
+  {
+    "id": "ARR-03",
+    "question": "想查美联储利率决议进台账的时间，另请检查回测有没有前视。",
+    "status": "run",
+    "checks": [
+      "temporal"
+    ],
+    "destinations": [
+      "arrival"
+    ],
+    "expectedRaw": "temporal"
+  },
+  {
+    "id": "ARR-04",
+    "question": "请查 2026 年 11 月 CPI 的 HTML 和 PDF 两条渠道。",
+    "status": "redirect",
+    "checks": [],
+    "destinations": [
+      "channels"
+    ],
+    "expectedRaw": "unsupported"
+  },
+  {
+    "id": "ARR-05",
+    "question": "看 2026 年 11 月 CPI 采集延迟。顺便告诉我明天杭州天气。",
+    "status": "clarify",
+    "checks": [],
+    "destinations": [
+      "arrival"
+    ],
+    "expectedRaw": "clarify"
+  },
+  {
+    "id": "ARR-06",
+    "question": "展示连续 36 个月非农回填。并且看最新一批 CPI 的采集时点。",
+    "status": "redirect",
+    "checks": [],
+    "destinations": [
+      "payroll",
+      "arrival"
+    ],
+    "expectedRaw": "unsupported"
+  },
+  {
+    "id": "ARR-07",
+    "question": "按公开时间复核 2022 年 6 月 FOMC 的公告和实施。",
+    "status": "redirect",
+    "checks": [],
+    "destinations": [
+      "macro"
+    ],
+    "expectedRaw": "unsupported"
+  },
+  {
+    "id": "ARR-08",
+    "question": "看看数据时钟里的报价修订，以及佣金对回测的影响。",
+    "status": "run",
+    "checks": [
+      "friction"
+    ],
+    "destinations": [
+      "clock"
+    ],
+    "expectedRaw": "friction"
+  },
+  {
+    "id": "ARR-09",
+    "question": "首报公布后 60 秒就做判断，历史非农晚入库 120 秒的实验在哪里？",
+    "status": "redirect",
+    "checks": [],
+    "destinations": [
+      "payrollLatency"
+    ],
+    "expectedRaw": "unsupported"
+  },
+  {
+    "id": "ARR-10",
+    "question": "两种渠道今天股价会怎么走？",
+    "status": "unsupported",
+    "checks": [],
+    "destinations": [
+      "audit"
+    ],
+    "expectedRaw": "unsupported"
+  },
+  {
+    "id": "ARR-11",
+    "question": "请核对时间边界和手续费。顺便解释这根柱子。",
+    "status": "clarify",
+    "checks": [],
+    "destinations": [],
+    "expectedRaw": "clarify"
+  },
+  {
+    "id": "ARR-12",
+    "question": "2026 年 12 月 CPI 的正式公告出了没有？",
+    "status": "redirect",
+    "checks": [],
+    "destinations": [
+      "macro"
+    ],
+    "expectedRaw": "unsupported"
+  }
+]

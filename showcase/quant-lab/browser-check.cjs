@@ -113,11 +113,23 @@ async function testAudit(page) {
   await page.waitForFunction(() => document.querySelector('#macro-cutoff').value === '2026-12-10T13:30:00.000Z');
   const cpi = page.locator('#macro-event-rows tr').first().locator('td').nth(1);
   assert.match(await cpi.innerText(), /核心 · 环比 \+0\.2% · 同比 \+2\.9%/);
+  await question.fill('核对手续费，并且看非农入库延迟。');
+  await ask.click();
+  const arrivalLink = result.getByRole('link', { name: '官方发布时间与实际采集时间' });
+  await arrivalLink.waitFor();
+  assert.equal(await result.getByRole('heading', { name: /C01/ }).count(), 1);
+  await arrivalLink.click();
+  await page.waitForFunction(() => document.querySelector('#macro-arrival').open);
+  await question.fill('首报公布后 60 秒就做判断，历史非农晚入库 120 秒的实验在哪里？');
+  await ask.click();
+  await result.getByRole('link', { name: '非农公布后 60 秒实验' }).click();
+  await page.waitForFunction(() => document.querySelector('#payroll-latency-study').open);
+  assert.match(await page.locator('#payroll-latency-summary tr').last().innerText(), /72／108[\s\S]*4／72/);
 }
 
 async function testArrival(page) {
   const panel = page.locator('#macro-arrival');
-  await panel.locator('summary').first().press('Enter');
+  if (!await panel.evaluate(element => element.open)) await panel.locator('summary').first().press('Enter');
   const logs = page.locator('#macro-arrival-log');
   const checkpoints = page.locator('#macro-arrival-checkpoint');
   const status = page.locator('#macro-arrival-status');
