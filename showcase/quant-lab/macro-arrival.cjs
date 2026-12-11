@@ -207,13 +207,16 @@ async function main([command, ...args]) {
   }
   const { snapshot = dataPath('bls-payrolls.json'), log, cutoff, threshold, id, out, duration, interval, from, until, left, right,
     bundle } = options;
-  if (['verify-capture', 'recover-log'].includes(command)) {
+  if (['verify-capture', 'recover-log', 'inspect-cpi'].includes(command)) {
     if (!bundle || Object.keys(options).some(key => !['bundle', 'out'].includes(key))) {
-      throw Error('用法 · macro-arrival.cjs verify-capture 或 recover-log --bundle=capture.json [--out=新文件.json]');
+      throw Error('用法 · macro-arrival.cjs verify-capture、recover-log 或 inspect-cpi --bundle=capture.json [--out=新文件.json]');
     }
     const document = await readJson(bundle, 6 * 1024 * 1024);
     const verified = await verifyCapture(document);
-    await output(command === 'recover-log' ? document.journal : verified, out);
+    const known = Events.events.find(event => event.id === document.observation.id && !event.scheduled);
+    const view = command === 'inspect-cpi' ? require('./macro-cpi-intake.cjs').inspect(document, known) :
+      command === 'recover-log' ? document.journal : verified;
+    await output(view, out);
     return;
   }
   if (bundle && (!['observe', 'watch'].includes(command) || out)) throw Error('observe 或 watch 选择 --out 或 --bundle 之一。');

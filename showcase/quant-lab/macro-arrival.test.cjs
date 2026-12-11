@@ -10,11 +10,24 @@ const { join } = require('node:path');
 const Arrival = require('./macro-arrival.js');
 const { observe, watch, collect, bundleCapture, verifyCapture } = require('./macro-arrival.cjs');
 const Receipt = require('./receipt.js');
+const { readCpiTable } = require('./macro-cpi-intake.cjs');
 const dataset = require('./bls-payrolls.json');
 const observed = require('./macro-arrival-observations.json');
 const scenario = require('./macro-arrival-scenario.json');
 const cpiAt = '2026-12-10T13:30:00.000Z';
 const find = (report, key) => report.rows.find(row => row.key === key);
+const cpiTable = (monthly, annual, coreMonthly, coreAnnual) => `
+  <table><caption>Table A. Percent changes in CPI for All Urban Consumers</caption>
+  <thead><tr><th>Item</th><th>Seasonally adjusted changes from preceding month</th><th>Un-adjusted 12-mos.</th></tr></thead>
+  <tbody><tr><th>All items</th><td>0.1</td><td>${monthly}</td><td>${annual}</td></tr>
+  <tr><th>All items less food and energy</th><td>0.1</td><td>${coreMonthly}</td><td>${coreAnnual}</td></tr></tbody></table>`;
+
+test('the intake handles October CPI missing annual comparisons without replacing them with zero', () => {
+  const table = cpiTable('0.4', '&mdash;', '0.3', '-');
+  assert.deepEqual(readCpiTable(table), { monthlyPct: 0.4, annualPct: null, core: { monthlyPct: 0.3, annualPct: null } });
+  assert.throws(() => readCpiTable(table.replace('Un-adjusted 12-mos.', 'annual index')), /表头/);
+  assert.throws(() => readCpiTable(cpiTable('-', '2.9', '0.3', '3.1')), /数值/);
+});
 
 test('actual staged collection separates missing evidence, flipped decisions and unchanged decisions', () => {
   const [before, between, after] = observed.checkpoints.map(({ cutoff }) => Arrival.compare(dataset, observed, { cutoff }));
@@ -128,7 +141,8 @@ test('scheduled CPI polling waits for the planned time, records a missing check,
 
 test('a raw offline capture verifies provenance fields, its body and the recognizable official announcement', async t => {
   const log = { ...observed, observations: [], checkpoints: [] };
-  const html = '<p>8:30 a.m. (ET) Thursday, December 10, 2026 USDL-26-1764</p><p>CONSUMER PRICE INDEX – NOVEMBER 2026</p>';
+  const html = '<p>8:30 a.m. (ET) Thursday, December 10, 2026 USDL-26-1764</p><p>CONSUMER PRICE INDEX – NOVEMBER 2026</p>' +
+    cpiTable('&minus;0.1', '3.7', '0.2', '2.9');
   const capture = await collect(dataset, log, 'cpi-2026-11', {
     request: async () => new Response(html, { headers: { 'Content-Type': 'text/html' } }),
     now: () => '2026-12-10T13:30:02.123Z'
@@ -147,6 +161,10 @@ test('a raw offline capture verifies provenance fields, its body and the recogni
   const cli = join(__dirname, 'macro-arrival.cjs');
   assert.deepEqual(JSON.parse(execFileSync(process.execPath, [cli, 'verify-capture', '--bundle=' + bundle], { encoding: 'utf8' })), verified);
   assert.deepEqual(JSON.parse(execFileSync(process.execPath, [cli, 'recover-log', '--bundle=' + bundle], { encoding: 'utf8' })), capture.journal);
+  const reviewed = JSON.parse(execFileSync(process.execPath, [cli, 'inspect-cpi', '--bundle=' + bundle], { encoding: 'utf8' }));
+  assert.deepEqual(reviewed.fields.map(item => [item.official, item.status]),
+    [[-0.1, 'match'], [3.7, 'match'], [0.2, 'match'], [2.9, 'match']]);
+  assert.equal(reviewed.draft.releaseId, 'USDL-26-1764');
   const changed = structuredClone(document);
   const wrong = Buffer.from(html.replace('NOVEMBER', 'OCTOBER'));
   changed.bodyBase64 = wrong.toString('base64');
