@@ -98,9 +98,10 @@ node showcase/quant-lab/model-smoke.cjs <llama-completion路径> <模型GGUF路�
 npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 node showcase/quant-lab/browser-check.cjs
+node showcase/quant-lab/browser-check.cjs --static
 ```
 
-已有 Chromium 时可设置 `QUANT_CHROMIUM_PATH` 指向浏览器可执行文件。 [Playwright 浏览器安装](https://playwright.dev/docs/browsers)
+默认验收运行本地研究台。加 `--static` 从 GitHub Pages 的相同目录层级加载静态文件，核对相对资源路径和规则复核。也可在有网环境用 `--pages` 对当前线上部署执行同样验收。已有 Chromium 时可设置 `QUANT_CHROMIUM_PATH` 指向浏览器可执行文件。 [Playwright 浏览器安装](https://playwright.dev/docs/browsers)
 
 ## 模块与贡献
 

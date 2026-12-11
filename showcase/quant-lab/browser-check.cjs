@@ -2,13 +2,30 @@
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
 const { readFile } = require('node:fs/promises');
+const { resolve, relative, isAbsolute } = require('node:path');
 const { chromium } = require('playwright');
 const { createServer } = require('./server.cjs');
 const { review } = require('./gateway.cjs');
 const Backfill = require('./payroll-backfill.js');
 const MacroReceipt = require('./macro-receipt.js');
 const payroll = require('./bls-payrolls.json');
-const url = 'http://127.0.0.1:4185/';
+const localUrl = 'http://127.0.0.1:4185/';
+const staticOrigin = 'https://quant-lab-test.invalid';
+const sitePrefix = '/lens-desk/showcase/';
+const staticUrl = staticOrigin + sitePrefix + 'quant-lab/';
+
+async function staticAssets(page) {
+  const showcase = resolve(__dirname, '..');
+  await page.route(staticOrigin + sitePrefix + '**', async route => {
+    const pathname = new URL(route.request().url()).pathname;
+    const asset = decodeURIComponent(pathname.slice(sitePrefix.length));
+    const file = resolve(showcase, asset.endsWith('/') ? asset + 'index.html' : asset);
+    const subpath = relative(showcase, file);
+    if (isAbsolute(subpath) || subpath.startsWith('..')) return route.fulfill({ status: 404 });
+    try { return await route.fulfill({ path: file }); }
+    catch { return route.fulfill({ status: 404 }); }
+  });
+}
 
 async function download(page, id) {
   const [file] = await Promise.all([page.waitForEvent('download'), page.locator(id).click()]);
@@ -97,14 +114,15 @@ async function testMacro(page) {
   assert.equal(await preview.isHidden(), true);
 }
 
-async function testAudit(page) {
+async function testAudit(page, expectsModel) {
   const question = page.locator('#question');
   const ask = page.locator('#ask');
   const result = page.locator('#audit-result');
   await question.fill('查 CPI 并且要核对佣金。');
   await ask.click();
   await result.getByRole('heading', { name: /C01/ }).waitFor();
-  assert.match(await result.innerText(), /模型原始选择 · 超出范围/);
+  if (expectsModel) assert.match(await result.innerText(), /模型原始选择 · 超出范围/);
+  else assert.match(await page.locator('#audit-mode').innerText(), /规则路由/);
   assert.equal(await result.getByRole('link', { name: '宏观发布回放' }).getAttribute('href'), '#macro-clock');
   await question.fill('看 11 月 CPI 和明天的航班。');
   await ask.click();
@@ -134,7 +152,7 @@ async function testAudit(page) {
   assert.match(await page.locator('#payroll-latency-summary tr').last().innerText(), /72／108[\s\S]*4／72/);
 }
 
-async function testArrival(page) {
+async function testArrival(page, url) {
   const panel = page.locator('#macro-arrival');
   if (!await panel.evaluate(element => element.open)) await panel.locator('summary').first().press('Enter');
   const logs = page.locator('#macro-arrival-log');
@@ -223,29 +241,38 @@ async function testArrival(page) {
   await page.getByText('台账与分享链接一致。').waitFor();
 }
 
-async function main() {
+async function main(args) {
+  if (args.length > 1 || (args.length && !['--static', '--pages'].includes(args[0]))) {
+    throw Error('用法 · browser-check.cjs [--static | --pages]');
+  }
+  const staticMode = args[0] === '--static';
+  const pages = args[0] === '--pages';
+  const url = staticMode ? staticUrl : pages ? 'https://hongyuan321.github.io' + sitePrefix + 'quant-lab/' : localUrl;
   const browser = await chromium.launch({ executablePath: process.env.QUANT_CHROMIUM_PATH || undefined });
-  const server = createServer({ audit: request => review(request, {
+  const server = !staticMode && !pages ? createServer({ audit: request => review(request, {
     // Fix the proposed model decision so this browser test exercises a wrong choice.
     ask: async () => ({ check: 'unsupported' })
-  }) });
+  }) }) : null;
   try {
-    await once(server.listen(4185, '127.0.0.1'), 'listening');
+    if (server) await once(server.listen(4185, '127.0.0.1'), 'listening');
     const page = await browser.newPage({ viewport: { width: 375, height: 850 }, acceptDownloads: true });
+    if (staticMode) await staticAssets(page);
+    if (pages) page.setDefaultNavigationTimeout(16000);
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
     await page.goto(url);
     await testBackfill(page);
     await testMacro(page);
-    await testAudit(page);
-    await testArrival(page);
+    await testAudit(page, Boolean(server));
+    await testArrival(page, url);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(pageErrors, []);
-    console.log('PASS · 375px keyboard navigation, payroll evidence, macro receipts, audit routing and collection replay');
+    const target = staticMode ? 'static Pages layout' : pages ? 'deployed GitHub Pages' : 'local study server';
+    console.log('PASS · ' + target + ' · 375px keyboard navigation, release evidence, receipts, audit and collection replay');
   } finally {
     await browser.close();
-    if (server.listening) await new Promise(resolve => server.close(resolve));
+    if (server?.listening) await new Promise(resolve => server.close(resolve));
   }
 }
 
-main().catch(error => { console.error(error); process.exitCode = 1; });
+main(process.argv.slice(2)).catch(error => { console.error(error); process.exitCode = 1; });
