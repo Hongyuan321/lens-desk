@@ -2,10 +2,14 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { execFileSync } = require('node:child_process');
+const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
+const { mkdtemp, rmdir, unlink, writeFile } = require('node:fs/promises');
+const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const Arrival = require('./macro-arrival.js');
-const { observe, watch } = require('./macro-arrival.cjs');
+const { observe, watch, collect, bundleCapture, verifyCapture } = require('./macro-arrival.cjs');
+const Receipt = require('./receipt.js');
 const dataset = require('./bls-payrolls.json');
 const observed = require('./macro-arrival-observations.json');
 const scenario = require('./macro-arrival-scenario.json');
@@ -120,6 +124,38 @@ test('scheduled CPI polling waits for the planned time, records a missing check,
   await assert.rejects(watch(dataset, log, 'cpi-2026-12', {
     duration: 20, interval: 5, now, pause, request: async () => new Response(null, { status: 403 })
   }), /HTTP 403/);
+});
+
+test('a raw offline capture verifies provenance fields, its body and the recognizable official announcement', async t => {
+  const log = { ...observed, observations: [], checkpoints: [] };
+  const html = '<p>8:30 a.m. (ET) Thursday, December 10, 2026 USDL-26-1764</p><p>CONSUMER PRICE INDEX – NOVEMBER 2026</p>';
+  const capture = await collect(dataset, log, 'cpi-2026-11', {
+    request: async () => new Response(html, { headers: { 'Content-Type': 'text/html' } }),
+    now: () => '2026-12-10T13:30:02.123Z'
+  });
+  const document = await bundleCapture(capture);
+  const verified = await verifyCapture(document);
+  assert.equal(verified.bytes, Buffer.byteLength(html));
+  assert.equal(verified.earliestCollectedAt, '2026-12-10T13:30:02.123Z');
+  const dir = await mkdtemp(join(tmpdir(), 'quant-capture-'));
+  const bundle = join(dir, 'capture.json');
+  t.after(async () => {
+    await unlink(bundle);
+    await rmdir(dir);
+  });
+  await writeFile(bundle, JSON.stringify(document));
+  const cli = join(__dirname, 'macro-arrival.cjs');
+  assert.deepEqual(JSON.parse(execFileSync(process.execPath, [cli, 'verify-capture', '--bundle=' + bundle], { encoding: 'utf8' })), verified);
+  assert.deepEqual(JSON.parse(execFileSync(process.execPath, [cli, 'recover-log', '--bundle=' + bundle], { encoding: 'utf8' })), capture.journal);
+  const changed = structuredClone(document);
+  const wrong = Buffer.from(html.replace('NOVEMBER', 'OCTOBER'));
+  changed.bodyBase64 = wrong.toString('base64');
+  await assert.rejects(verifyCapture(changed), /采集包内容与 SHA-256/);
+  const { sha256, ...payload } = changed;
+  await assert.rejects(verifyCapture({ ...payload, sha256: await Receipt.digest(payload) }), /采集正文/);
+  payload.observation.evidence.sha256 = createHash('sha256').update(wrong).digest('hex');
+  payload.observation.evidence.bytes = wrong.length;
+  await assert.rejects(verifyCapture({ ...payload, sha256: await Receipt.digest(payload) }), /CPI 标题/);
 });
 
 test('the committed comparison is reproduced byte for byte by the normal CLI', () => {

@@ -7,6 +7,7 @@ const { setTimeout: sleep } = require('node:timers/promises');
 const Arrival = require('./macro-arrival.js');
 const Events = require('./macro-events.js');
 const Payroll = require('./macro-clock.js');
+const Receipt = require('./receipt.js');
 const { parseRelease } = require('./macro-source.cjs');
 const dataPath = name => join(__dirname, name);
 const maxBody = 4 * 1024 * 1024;
@@ -19,37 +20,42 @@ async function readJson(path, maxBytes = Arrival.maxBytes) {
 
 function captureTarget(dataset, id) {
   const known = Arrival.catalog(dataset).get(id);
-  if (known) return known;
   const event = Events.events.find(item => item.id === id && item.scheduled && item.kind === 'cpi');
+  if (known?.kind === 'payroll') return { ...known, release: dataset.releases.find(item => item.id === id) };
+  if (known?.kind === 'cpi') {
+    const release = Events.events.find(item => item.id === id);
+    return { ...known, period: release.period, ...(release.releaseId ? { releaseId: release.releaseId } : {}) };
+  }
+  if (known) return known;
   if (!event) throw Error('没有找到可采集的正式公告或 CPI 日程。');
   const [year, month, day] = event.at.slice(0, 10).split('-');
-  return { id, kind: 'cpi', publishedAt: event.at, planned: true, schedule: event.source,
+  return { id, kind: 'cpi', period: event.period, publishedAt: event.at, planned: true, schedule: event.source,
     source: `https://www.bls.gov/news.release/archives/cpi_${month}${day}${year}.htm` };
 }
 
-function checkDocument(dataset, publication, body) {
+function checkDocument(publication, body) {
   if (publication.kind === 'payroll') {
-    const expected = dataset.releases.find(item => item.id === publication.id);
+    const expected = publication.release;
     if (!isDeepStrictEqual(parseRelease(body, expected.archiveDate), expected)) throw Error('非农公告读数与快照不同。');
     return;
   }
   const text = body.replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&#160;/gi, ' ').replace(/\s+/g, ' ');
-  const event = Events.events.find(item => item.id === publication.id);
   if (publication.kind === 'cpi') {
-    const month = new Date(event.period + '-15T12:00:00Z').toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
-    const title = new RegExp(`Consumer Price Index\\s*(?:[-–—]+|&mdash;|&ndash;)\\s*${month}\\s+${event.period.slice(0, 4)}\\b`, 'i');
+    const [year, periodMonth] = publication.period.split('-');
+    const month = months[Number(periodMonth) - 1];
+    const title = new RegExp(`Consumer Price Index\\s*(?:[-–—]+|&mdash;|&ndash;)\\s*${month}\\s+${year}\\b`, 'i');
     const timing = /\b8:30\s*a\.m\.\s*\(ET\)\s+\w+,\s+(\w+)\s+(\d{1,2}),\s+(\d{4})/i.exec(text);
     const id = /\bUSDL-\d{2}-\d{4}\b/.exec(text)?.[0];
-    if (!title.test(text) || !timing || !id || (event.releaseId && event.releaseId !== id)) {
+    if (!title.test(text) || !timing || !id || (publication.releaseId && publication.releaseId !== id)) {
       throw Error('CPI 标题、公告编号或官方时间无法核对。');
     }
-    const [, pubMonth, day, year] = timing;
+    const [, pubMonth, day, pubYear] = timing;
     const number = months.findIndex(name => name.toLowerCase() === pubMonth.toLowerCase()) + 1;
-    const publishedAt = Payroll.releaseTime(`${year}-${String(number).padStart(2, '0')}-${day.padStart(2, '0')}`);
+    const publishedAt = Payroll.releaseTime(`${pubYear}-${String(number).padStart(2, '0')}-${day.padStart(2, '0')}`);
     if (publishedAt !== publication.publishedAt) throw Error('CPI 正文时间与已登记时点不同，请核对改期。');
     return id;
   }
-  const date = new Date(event.at).toLocaleDateString('en-US', {
+  const date = new Date(publication.publishedAt).toLocaleDateString('en-US', {
     year: 'numeric', month: 'long', day: '2-digit', timeZone: 'America/New_York'
   });
   const dateText = date.replace(/ 0(?=\d,)/, ' ');
@@ -57,7 +63,7 @@ function checkDocument(dataset, publication, body) {
       (!text.includes(date) && !text.includes(dateText))) throw Error('利率决议标题或公布日期与快照不同。');
 }
 
-async function observe(dataset, log, id, {
+async function collect(dataset, log, id, {
   request = fetch, now = () => new Date().toISOString(), timeoutMs = 15000, lastNotFoundAt
 } = {}) {
   const publication = captureTarget(dataset, id);
@@ -84,7 +90,7 @@ async function observe(dataset, log, id, {
   }
   const collectedAt = now();
   const buffer = Buffer.concat(chunks);
-  const releaseId = checkDocument(dataset, publication, buffer.toString('utf8'));
+  const releaseId = checkDocument(publication, buffer.toString('utf8'));
   const { publishedAt, source } = publication;
   const observation = {
     id, publishedAt, collectedAt, source,
@@ -96,12 +102,17 @@ async function observe(dataset, log, id, {
     throw Error('已有采集记录与官方公告身份不符。');
   }
   const observations = log.observations.filter(item => item.id !== id);
-  observations.push(previous && previous.collectedAt <= collectedAt ? previous : observation);
+  observations.push(previous && previous.collectedAt < collectedAt ? previous : observation);
   observations.sort((a, b) => a.collectedAt.localeCompare(b.collectedAt) || a.id.localeCompare(b.id));
-  return Arrival.validate({ ...log, observations });
+  const journal = Arrival.validate({ ...log, observations });
+  return { journal, publication, observation, buffer };
 }
 
-async function watch(dataset, log, id, { duration = 180, interval = 10, request, pause = sleep,
+async function observe(dataset, log, id, options) {
+  return (await collect(dataset, log, id, options)).journal;
+}
+
+async function watchCapture(dataset, log, id, { duration = 180, interval = 10, request, pause = sleep,
   now = () => new Date().toISOString() } = {}) {
   if (!Number.isInteger(duration) || duration < 1 || duration > 900 ||
       !Number.isInteger(interval) || interval < 5 || interval > 60) throw Error('监听时长须在 1–900 秒，间隔须在 5–60 秒。');
@@ -118,8 +129,8 @@ async function watch(dataset, log, id, { duration = 180, interval = 10, request,
     const remaining = deadline - Date.parse(now());
     if (remaining < 1) break;
     try {
-      const result = await observe(dataset, log, id, { request, now, lastNotFoundAt, timeoutMs: Math.min(remaining, 15000) });
-      if (Date.parse(result.observations.find(item => item.id === id).collectedAt) <= deadline) return result;
+      const result = await collect(dataset, log, id, { request, now, lastNotFoundAt, timeoutMs: Math.min(remaining, 15000) });
+      if (Date.parse(result.observation.collectedAt) <= deadline) return result;
       break;
     } catch (error) {
       if (!error.notFoundAt) throw error;
@@ -131,20 +142,81 @@ async function watch(dataset, log, id, { duration = 180, interval = 10, request,
   throw Error('监听窗口结束，尚未成功取得正文。' + (lastNotFoundAt ? `最后一次 404 · ${lastNotFoundAt}` : ''));
 }
 
+async function watch(dataset, log, id, options) {
+  return (await watchCapture(dataset, log, id, options)).journal;
+}
+
+async function bundleCapture({ journal, publication, observation, buffer }) {
+  const data = { format: 'quant-lab-source-capture', version: 1, journal, publication, observation,
+    bodyBase64: buffer.toString('base64') };
+  return { ...data, sha256: await Receipt.digest(data) };
+}
+
+async function verifyCapture(document) {
+  if (document?.format !== 'quant-lab-source-capture' || document.version !== 1 ||
+      typeof document.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(document.sha256) ||
+      typeof document.bodyBase64 !== 'string' || document.bodyBase64.length > Math.ceil(maxBody / 3) * 4) {
+    throw Error('原文采集包格式有误。');
+  }
+  const { sha256, ...data } = document;
+  if (await Receipt.digest(data) !== sha256) throw Error('采集包内容与 SHA-256 不一致。');
+  const { journal, publication, observation, bodyBase64 } = data;
+  Arrival.validate(journal);
+  Arrival.validate({ ...journal, observations: [observation] });
+  if (journal.mode !== 'observed' || observation.evidence?.method !== 'http-body' ||
+      !publication || !['cpi', 'fomc', 'payroll'].includes(publication.kind) ||
+      (publication.kind === 'cpi' && (typeof publication.period !== 'string' || !/^\d{4}-(?:0[1-9]|1[0-2])$/.test(publication.period))) ||
+      (publication.kind === 'payroll' && (publication.release?.id !== publication.id ||
+        typeof publication.release?.archiveDate !== 'string')) ||
+      ['id', 'publishedAt', 'source'].some(field => publication[field] !== observation[field])) {
+    throw Error('采集包的公告身份与台账不符。');
+  }
+  const buffer = Buffer.from(bodyBase64, 'base64');
+  const { bytes, sha256: bodyHash, releaseId } = observation.evidence;
+  if (buffer.length !== bytes || buffer.length > maxBody || buffer.toString('base64') !== bodyBase64 ||
+      createHash('sha256').update(buffer).digest('hex') !== bodyHash) throw Error('采集正文与保存的摘要不符。');
+  if (checkDocument(publication, buffer.toString('utf8')) !== releaseId) throw Error('正文中的公告编号与记录不符。');
+  const earliest = journal.observations.find(item => item.id === observation.id);
+  if (!earliest || earliest.source !== observation.source || earliest.publishedAt !== observation.publishedAt ||
+      earliest.collectedAt > observation.collectedAt ||
+      (earliest.collectedAt === observation.collectedAt && earliest.evidence?.sha256 !== bodyHash)) {
+    throw Error('采集包中的最早记录无法与这次采集核对。');
+  }
+  return { verified: true, id: observation.id, publishedAt: observation.publishedAt,
+    collectedAt: observation.collectedAt, earliestCollectedAt: earliest.collectedAt, bytes, bodySha256: bodyHash };
+}
+
 function runCheckpoints(dataset, log, threshold) {
   return { mode: log.mode, label: log.label, cases: log.checkpoints.map(item => ({
     label: item.label, result: Arrival.compare(dataset, log, { cutoff: item.cutoff, threshold })
   })) };
 }
 
+async function output(result, file) {
+  const text = JSON.stringify(result, null, 2) + '\n';
+  if (file) await writeFile(file, text, { flag: 'wx' });
+  else process.stdout.write(text);
+}
+
 async function main([command, ...args]) {
   const options = Object.create(null);
   for (const arg of args) {
-    const match = /^--(snapshot|log|cutoff|threshold|id|out|duration|interval|from|until|left|right)=(.+)$/.exec(arg);
+    const match = /^--(snapshot|log|cutoff|threshold|id|out|duration|interval|from|until|left|right|bundle)=(.+)$/.exec(arg);
     if (!match || Object.hasOwn(options, match[1])) throw Error('无效或重复的参数 · ' + arg);
     options[match[1]] = match[2];
   }
-  const { snapshot = dataPath('bls-payrolls.json'), log, cutoff, threshold, id, out, duration, interval, from, until, left, right } = options;
+  const { snapshot = dataPath('bls-payrolls.json'), log, cutoff, threshold, id, out, duration, interval, from, until, left, right,
+    bundle } = options;
+  if (['verify-capture', 'recover-log'].includes(command)) {
+    if (!bundle || Object.keys(options).some(key => !['bundle', 'out'].includes(key))) {
+      throw Error('用法 · macro-arrival.cjs verify-capture 或 recover-log --bundle=capture.json [--out=新文件.json]');
+    }
+    const document = await readJson(bundle, 6 * 1024 * 1024);
+    const verified = await verifyCapture(document);
+    await output(command === 'recover-log' ? document.journal : verified, out);
+    return;
+  }
+  if (bundle && (!['observe', 'watch'].includes(command) || out)) throw Error('observe 或 watch 选择 --out 或 --bundle 之一。');
   if (command !== 'watch' && (duration !== undefined || interval !== undefined)) throw Error('时长和间隔用于 watch。');
   if (command !== 'timeline' && (from !== undefined || until !== undefined)) throw Error('起止时间用于 timeline。');
   if (!['channels', 'channel-policies'].includes(command) && (left !== undefined || right !== undefined)) {
@@ -173,9 +245,10 @@ async function main([command, ...args]) {
   } else if (['observe', 'watch'].includes(command) && id && cutoff === undefined && threshold === undefined) {
     const existing = log ? await readJson(log) :
       { format: Arrival.format, version: 1, mode: 'observed', label: '本地官方归档采集', checkpoints: [], observations: [] };
-    result = command === 'observe' ? await observe(dataset, existing, id) : await watch(dataset, existing, id, {
+    const capture = command === 'observe' ? await collect(dataset, existing, id) : await watchCapture(dataset, existing, id, {
       duration: duration === undefined ? undefined : Number(duration), interval: interval === undefined ? undefined : Number(interval)
     });
+    result = bundle ? await bundleCapture(capture) : capture.journal;
   } else if (command === 'plan' && id && !log && cutoff === undefined && threshold === undefined) {
     const target = captureTarget(dataset, id);
     const { publishedAt, planned, ...identity } = target;
@@ -188,15 +261,13 @@ async function main([command, ...args]) {
     else result = { format: 'quant-lab-macro-arrival-timeline-study', version: 1,
       groups: logs.map(item => Arrival.timeline(dataset, item, { ...Arrival.timelineExamples[item.mode], threshold: jobs })) };
   } else {
-    throw Error('用法 · macro-arrival.cjs study、timeline-study、channel-study 或 channel-policy-study | replay 或 freshness --log=journal.json --cutoff=UTC | timeline --log=journal.json --from=UTC --until=UTC | channels 或 channel-policies --left=a.json --right=b.json --cutoff=UTC | plan 或 observe --id=公告编号 | watch --id=公告编号 [--duration=180 --interval=10]，可加 --out=新文件.json');
+    throw Error('用法 · macro-arrival.cjs study、timeline-study、channel-study 或 channel-policy-study | replay 或 freshness --log=journal.json --cutoff=UTC | timeline --log=journal.json --from=UTC --until=UTC | channels 或 channel-policies --left=a.json --right=b.json --cutoff=UTC | plan、observe 或 watch --id=公告编号 | verify-capture 或 recover-log --bundle=采集包.json');
   }
-  const text = JSON.stringify(result, null, 2) + '\n';
-  if (out) await writeFile(out, text, { flag: 'wx' });
-  else process.stdout.write(text);
+  await output(result, out ?? bundle);
 }
 
 if (require.main === module) main(process.argv.slice(2)).catch(error => {
   console.error(error.message);
   process.exitCode = 1;
 });
-module.exports = { observe, watch };
+module.exports = { observe, watch, collect, bundleCapture, verifyCapture };
