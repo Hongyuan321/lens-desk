@@ -1,0 +1,132 @@
+'use strict';
+const MacroArrival = (() => {
+  const isNode = typeof module !== 'undefined' && module.exports;
+  const Payroll = isNode ? require('./macro-clock.js') : PayrollClock;
+  const Events = isNode ? require('./macro-events.js') : OfficialMacroEvents;
+  const format = 'quant-lab-macro-arrival-log';
+  const maxBytes = 512 * 1024;
+
+  function iso(value) {
+    return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value) &&
+      Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value;
+  }
+
+  function officialUrl(value) {
+    if (typeof value !== 'string') return false;
+    try {
+      const url = new URL(value);
+      return url.protocol === 'https:' && ['www.bls.gov', 'www.federalreserve.gov'].includes(url.host) &&
+        !url.username && !url.password;
+    } catch { return false; }
+  }
+
+  function catalog(dataset, official = Events.events) {
+    const { releases } = Payroll.compile(dataset);
+    return new Map([
+      ...official.filter(event => !event.scheduled).map(event => [event.id, {
+        id: event.id, label: event.label, kind: event.kind, publishedAt: event.at, source: event.source
+      }]),
+      ...releases.map(release => [release.id, {
+        id: release.id, label: release.month + ' 非农公告', kind: 'payroll', publishedAt: release.publishedAt, source: release.url
+      }])
+    ]);
+  }
+
+  function validate(log) {
+    if (log?.format !== format || log.version !== 1 || !['observed', 'scenario'].includes(log.mode) ||
+        typeof log.label !== 'string' || !log.label.trim() || log.label.length > 80 ||
+        !Array.isArray(log.observations) || log.observations.length > 240 ||
+        !Array.isArray(log.checkpoints) || log.checkpoints.length > 20) throw Error('采集台账格式有误。');
+    const ids = new Set();
+    for (const observation of log.observations) {
+      if (!observation || typeof observation.id !== 'string' || !/^[a-z\d-]{1,48}$/i.test(observation.id) ||
+          ids.has(observation.id) || !iso(observation.publishedAt) || !iso(observation.collectedAt) ||
+          observation.collectedAt < observation.publishedAt || !officialUrl(observation.source)) {
+        throw Error('采集台账的公告编号、两个时间或来源有误。');
+      }
+      const evidence = observation.evidence;
+      if (log.mode === 'observed' && (!evidence || !['archive-lookup', 'http-body'].includes(evidence.method) ||
+          !iso(evidence.startedAt) || evidence.startedAt > observation.collectedAt ||
+          (evidence.method === 'http-body' && (typeof evidence.sha256 !== 'string' || !/^[a-f\d]{64}$/.test(evidence.sha256) ||
+            !Number.isInteger(evidence.bytes) || evidence.bytes < 1)) ||
+          (evidence.method === 'archive-lookup' && (typeof evidence.detail !== 'string' || !evidence.detail.trim() ||
+            evidence.detail.length > 140)))) throw Error('实际采集记录缺少有效的取证信息。');
+      if (log.mode === 'scenario' && Object.hasOwn(observation, 'evidence')) throw Error('情景时间不能登记为实测。');
+      ids.add(observation.id);
+    }
+    const checkpoints = new Set();
+    for (const item of log.checkpoints) {
+      if (!item || !iso(item.cutoff) || checkpoints.has(item.cutoff) ||
+          typeof item.label !== 'string' || !item.label.trim() || item.label.length > 65) throw Error('采集回放时点有误。');
+      checkpoints.add(item.cutoff);
+    }
+    return log;
+  }
+
+  function bind(log, releases) {
+    const matched = new Map();
+    const unmatched = [];
+    for (const item of validate(log).observations) {
+      const release = releases.get(item.id);
+      if (!release) { unmatched.push(item.id); continue; }
+      if (release.publishedAt !== item.publishedAt || release.source !== item.source) {
+        throw Error(`采集记录 ${item.id} 与官方发布时间或来源不符。`);
+      }
+      matched.set(item.id, item);
+    }
+    return { matched, unmatched };
+  }
+
+  function compare(dataset, log, config = {}) {
+    const payroll = Payroll.report(dataset, config);
+    const { cutoff, threshold } = payroll;
+    const official = Events.snapshotFor(cutoff);
+    const { matched, unmatched } = bind(log, catalog(dataset));
+    const rows = [];
+
+    function row(key, label, rule, versions, read, passes) {
+      function choice(version) {
+        if (!version) return null;
+        const value = read(version);
+        return {
+          id: version.id, label: version.label ?? label, source: version.source ?? version.url, value,
+          publishedAt: version.at ?? version.publishedAt, collectedAt: matched.get(version.id)?.collectedAt ?? null,
+          judgment: value === null ? null : passes(value)
+        };
+      }
+      const visible = versions.filter(item => (item.at ?? item.publishedAt) <= cutoff);
+      const byPublication = choice(visible.at(-1));
+      const byCollection = choice(visible.findLast(item => matched.get(item.id)?.collectedAt <= cutoff));
+      const comparable = typeof byPublication?.judgment === 'boolean' && typeof byCollection?.judgment === 'boolean';
+      const status = !byPublication ? 'not-published' : !comparable ? 'unknown' :
+        byPublication.judgment !== byCollection.judgment ? 'flipped' :
+        byPublication.id !== byCollection.id ? 'same-judgment' : 'same-release';
+      const observedAt = byPublication?.collectedAt;
+      const collection = !byPublication ? null : observedAt == null ? 'no-record' : observedAt <= cutoff ? 'collected' : 'later';
+      rows.push({ key, label, rule, byPublication, byCollection, collection, status });
+    }
+
+    const published = official.events.filter(event => !event.scheduled);
+    const cpi = published.filter(event => event.kind === 'cpi');
+    row('cpi', '总体 CPI 季调环比', '环比为负', cpi, event => event.monthlyPct, value => value < 0);
+    row('core-cpi', '核心 CPI 季调环比', '环比为负', cpi, event => event.core?.monthlyPct ?? null, value => value < 0);
+    row('fomc', '利率决议变动', '加息', published.filter(event => event.kind === 'fomc'),
+      event => event.changeBps, value => value > 0);
+    for (const month of payroll.rows) {
+      row('payroll-' + month.month, month.month + ' 非农', '达到岗位门槛', month.versions, item => item.value, value => value >= threshold);
+    }
+    const summary = { comparable: 0, flipped: 0, sameJudgment: 0, sameRelease: 0, unknown: 0, notPublished: 0 };
+    const totals = { flipped: 'flipped', 'same-judgment': 'sameJudgment', 'same-release': 'sameRelease',
+      unknown: 'unknown', 'not-published': 'notPublished' };
+    for (const item of rows) summary[totals[item.status]]++;
+    summary.comparable = summary.flipped + summary.sameJudgment + summary.sameRelease;
+    const observations = [...matched.values()].map(item => ({
+      ...item, delayMs: Date.parse(item.collectedAt) - Date.parse(item.publishedAt), visible: item.collectedAt <= cutoff
+    })).sort((a, b) => a.collectedAt.localeCompare(b.collectedAt) || a.id.localeCompare(b.id));
+    return { format: 'quant-lab-macro-arrival-report', version: 1, mode: log.mode, label: log.label, cutoff, threshold,
+      coverage: official.coverage, summary, rows, observations, unmatched };
+  }
+
+  return { format, maxBytes, iso, validate, catalog, compare };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = MacroArrival;

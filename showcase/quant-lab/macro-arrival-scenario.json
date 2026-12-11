@@ -1,0 +1,70 @@
+{
+  "format": "quant-lab-macro-arrival-log",
+  "version": 1,
+  "mode": "scenario",
+  "label": "假设新公告统一晚入库 120 秒",
+  "checkpoints": [
+    {
+      "label": "12 月 4 日非农公布后 60 秒",
+      "cutoff": "2026-12-04T13:31:00.000Z"
+    },
+    {
+      "label": "12 月 9 日决议公布后 60 秒",
+      "cutoff": "2026-12-09T19:01:00.000Z"
+    },
+    {
+      "label": "11 月 CPI 公布前 1 毫秒",
+      "cutoff": "2026-12-10T13:29:59.999Z"
+    },
+    {
+      "label": "11 月 CPI 公布后 60 秒",
+      "cutoff": "2026-12-10T13:31:00.000Z"
+    },
+    {
+      "label": "11 月 CPI 采集前 1 毫秒",
+      "cutoff": "2026-12-10T13:31:59.999Z"
+    },
+    {
+      "label": "11 月 CPI 采集时",
+      "cutoff": "2026-12-10T13:32:00.000Z"
+    }
+  ],
+  "observations": [
+    {
+      "id": "cpi-2026-10",
+      "publishedAt": "2026-11-10T13:30:00.000Z",
+      "collectedAt": "2026-11-10T13:30:00.000Z",
+      "source": "https://www.bls.gov/news.release/archives/cpi_11102026.htm"
+    },
+    {
+      "id": "USDL-26-1632",
+      "publishedAt": "2026-11-06T13:30:00.000Z",
+      "collectedAt": "2026-11-06T13:30:00.000Z",
+      "source": "https://www.bls.gov/news.release/archives/empsit_11062026.htm"
+    },
+    {
+      "id": "fomc-2026-10-28",
+      "publishedAt": "2026-10-28T18:00:00.000Z",
+      "collectedAt": "2026-10-28T18:00:00.000Z",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm"
+    },
+    {
+      "id": "cpi-2026-11",
+      "publishedAt": "2026-12-10T13:30:00.000Z",
+      "collectedAt": "2026-12-10T13:32:00.000Z",
+      "source": "https://www.bls.gov/news.release/archives/cpi_12102026.htm"
+    },
+    {
+      "id": "USDL-26-1747",
+      "publishedAt": "2026-12-04T13:30:00.000Z",
+      "collectedAt": "2026-12-04T13:32:00.000Z",
+      "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm"
+    },
+    {
+      "id": "fomc-2026-12-09",
+      "publishedAt": "2026-12-09T19:00:00.000Z",
+      "collectedAt": "2026-12-09T19:02:00.000Z",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"
+    }
+  ]
+}

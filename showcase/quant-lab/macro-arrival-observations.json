@@ -1,0 +1,88 @@
+{
+  "format": "quant-lab-macro-arrival-log",
+  "version": 1,
+  "mode": "observed",
+  "label": "两批归档实测（2026-12-12 北京时间）",
+  "checkpoints": [
+    {
+      "label": "采集启动前",
+      "cutoff": "2026-12-11T17:33:23.000Z"
+    },
+    {
+      "label": "只完成第一批采集",
+      "cutoff": "2026-12-11T17:33:45.000Z"
+    },
+    {
+      "label": "两批采集均完成",
+      "cutoff": "2026-12-11T17:33:47.000Z"
+    }
+  ],
+  "observations": [
+    {
+      "id": "cpi-2026-10",
+      "publishedAt": "2026-11-10T13:30:00.000Z",
+      "collectedAt": "2026-12-11T17:33:25.000Z",
+      "source": "https://www.bls.gov/news.release/archives/cpi_11102026.htm",
+      "evidence": {
+        "method": "archive-lookup",
+        "startedAt": "2026-12-11T17:33:23.000Z",
+        "detail": "2026 年 10 月总体季调环比 +0.4%，核心 +0.3%。"
+      }
+    },
+    {
+      "id": "USDL-26-1632",
+      "publishedAt": "2026-11-06T13:30:00.000Z",
+      "collectedAt": "2026-12-11T17:33:25.000Z",
+      "source": "https://www.bls.gov/news.release/archives/empsit_11062026.htm",
+      "evidence": {
+        "method": "archive-lookup",
+        "startedAt": "2026-12-11T17:33:23.000Z",
+        "detail": "2026 年 9 月非农修订为 +60,000，10 月首报 +165,000。"
+      }
+    },
+    {
+      "id": "fomc-2026-10-28",
+      "publishedAt": "2026-10-28T18:00:00.000Z",
+      "collectedAt": "2026-12-11T17:33:25.000Z",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm",
+      "evidence": {
+        "method": "archive-lookup",
+        "startedAt": "2026-12-11T17:33:23.000Z",
+        "detail": "利率目标区间维持 3.75%–4.00%。"
+      }
+    },
+    {
+      "id": "cpi-2026-11",
+      "publishedAt": "2026-12-10T13:30:00.000Z",
+      "collectedAt": "2026-12-11T17:33:47.000Z",
+      "source": "https://www.bls.gov/news.release/archives/cpi_12102026.htm",
+      "evidence": {
+        "method": "archive-lookup",
+        "startedAt": "2026-12-11T17:33:45.000Z",
+        "detail": "2026 年 11 月总体季调环比 −0.1%，核心 +0.2%。"
+      }
+    },
+    {
+      "id": "USDL-26-1747",
+      "publishedAt": "2026-12-04T13:30:00.000Z",
+      "collectedAt": "2026-12-11T17:33:47.000Z",
+      "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+      "evidence": {
+        "method": "archive-lookup",
+        "startedAt": "2026-12-11T17:33:45.000Z",
+        "detail": "2026 年 9 月非农修订为 +3,000，10 月修订为 +144,000，11 月首报 −6,000。"
+      }
+    },
+    {
+      "id": "fomc-2026-12-09",
+      "publishedAt": "2026-12-09T19:00:00.000Z",
+      "collectedAt": "2026-12-11T17:33:47.000Z",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+      "evidence": {
+        "method": "archive-lookup",
+        "startedAt": "2026-12-11T17:33:45.000Z",
+        "detail": "加息 25 个基点至目标区间 4.00%–4.25%。"
+      }
+    }
+  ]
+}

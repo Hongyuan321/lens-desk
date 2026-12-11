@@ -110,6 +110,38 @@ async function testAudit(page) {
   assert.match(await cpi.innerText(), /核心 · 环比 \+0\.2% · 同比 \+2\.9%/);
 }
 
+async function testArrival(page) {
+  const panel = page.locator('#macro-arrival');
+  await panel.locator('summary').first().press('Enter');
+  const logs = page.locator('#macro-arrival-log');
+  const checkpoints = page.locator('#macro-arrival-checkpoint');
+  const status = page.locator('#macro-arrival-status');
+  const cutoff = page.locator('#macro-cutoff');
+  const both = require('./macro-arrival-observations.json');
+  await checkpoints.selectOption(both.checkpoints[1].cutoff);
+  assert.equal(await cutoff.inputValue(), both.checkpoints[1].cutoff);
+  assert.match(await status.innerText(), /3／5 项可比较判断翻转，1 项信息不足/);
+  assert.match(await panel.getByRole('row', { name: /2026-09 非农/ }).innerText(), /\+3,000[\s\S]*\+60,000[\s\S]*判断翻转/);
+  const evidence = await download(page, '#macro-arrival-export');
+  assert.deepEqual(evidence, require('./macro-arrival.js').compare(payroll, both, { cutoff: both.checkpoints[1].cutoff }));
+  await logs.selectOption('scenario');
+  await checkpoints.selectOption('2026-12-10T13:31:59.999Z');
+  assert.match(await status.innerText(), /假设情景 · 1／6/);
+  await checkpoints.selectOption('2026-12-10T13:32:00.000Z');
+  assert.match(await status.innerText(), /假设情景 · 0／6/);
+  const file = page.locator('#macro-arrival-file');
+  await file.setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
+  await status.getByText(/打开台账失败/).waitFor();
+  assert.equal(await logs.inputValue(), 'scenario');
+  await file.setInputFiles({ name: 'recorded.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(both)) });
+  await status.getByText(/实际采集台账/).waitFor();
+  assert.equal(await logs.inputValue(), 'imported');
+  await page.goto(url + '?at=2026-12-10T13%3A31%3A59.999Z&arrival=scenario#macro-arrival');
+  await status.getByText(/假设情景 · 1／6/).waitFor();
+  assert.equal(await cutoff.inputValue(), '2026-12-10T13:31:59.999Z');
+  assert.equal(await panel.evaluate(element => element.open), true);
+}
+
 async function main() {
   const browser = await chromium.launch({ executablePath: process.env.QUANT_CHROMIUM_PATH || undefined });
   const server = createServer({ audit: request => review(request, {
@@ -125,9 +157,10 @@ async function main() {
     await testBackfill(page);
     await testMacro(page);
     await testAudit(page);
+    await testArrival(page);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(pageErrors, []);
-    console.log('PASS · 375px keyboard navigation, payroll evidence, macro receipts and compound audit routing');
+    console.log('PASS · 375px keyboard navigation, payroll evidence, macro receipts, audit routing and collection replay');
   } finally {
     await browser.close();
     if (server.listening) await new Promise(resolve => server.close(resolve));

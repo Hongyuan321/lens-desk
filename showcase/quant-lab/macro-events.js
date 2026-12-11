@@ -51,8 +51,7 @@ const OfficialMacroEvents = (() => {
     {
       id: 'cpi-2026-11', kind: 'cpi', label: '11 月 CPI', period: '2026-11', at: '2026-12-10T13:30:00.000Z',
       monthlyPct: -0.1, annualPct: 3.7, core: { monthlyPct: 0.2, annualPct: 2.9 }, releaseId: 'USDL-26-1764',
-      source: 'https://www.bls.gov/news.release/pdf/cpi.pdf',
-      sourceLabel: 'BLS 当期公告 PDF（滚动地址）', sourceArchive: 'https://www.bls.gov/bls/news-release/cpi.htm'
+      source: 'https://www.bls.gov/news.release/archives/cpi_12102026.htm'
     },
     {
       id: 'cpi-2026-12', kind: 'cpi', label: '12 月 CPI', period: '2026-12', at: '2027-01-13T13:30:00.000Z',

@@ -16,6 +16,7 @@
   <script defer src="research-notes.js"></script>
   <script defer src="data-clock-ui.js"></script>
   <script defer src="macro-clock.js"></script>
+  <script defer src="macro-arrival.js"></script>
   <script defer src="macro-receipt.js"></script>
   <script defer src="macro-ui.js"></script>
   <script defer src="payroll-backfill.js"></script>
@@ -88,6 +89,39 @@
         </table>
       </div>
       <ol id="macro-versions" class="macro-versions"></ol>
+      <details id="macro-arrival" class="clock-evidence">
+        <summary>官方发布时间与实际采集时间</summary>
+        <p>在同一截止时点，比较官方已公开的版本和这份台账已采到的版本。</p>
+        <div class="macro-config">
+          <label for="macro-arrival-log">采集台账
+            <select id="macro-arrival-log" disabled><option value="observed">两批归档实测</option><option value="scenario">假设晚入库 120 秒</option></select>
+          </label>
+          <label for="macro-arrival-checkpoint">跳到台账中的时点
+            <select id="macro-arrival-checkpoint" disabled></select>
+          </label>
+        </div>
+        <div class="shortcuts">
+          <button id="macro-arrival-import" type="button">打开采集台账 JSON</button>
+          <input id="macro-arrival-file" type="file" accept=".json,application/json" hidden>
+          <button id="macro-arrival-export" type="button" disabled>下载两种时钟对照</button>
+          <a class="text-link" href="https://github.com/Hongyuan321/lens-desk/blob/main/showcase/quant-lab/发布时间与采集时间.md">方法与答辩案例</a>
+        </div>
+        <p id="macro-arrival-status" class="status" role="status">正在加载采集台账。</p>
+        <div class="table-scroll">
+          <table id="macro-arrival-table" hidden>
+            <thead><tr><th scope="col">指标与判断</th><th scope="col">按发布时间</th><th scope="col">按采集时间</th><th scope="col">结论</th></tr></thead>
+            <tbody id="macro-arrival-rows"></tbody>
+          </table>
+        </div>
+        <details id="macro-arrival-evidence" hidden>
+          <summary>查看公告与两种时间</summary>
+          <div class="table-scroll">
+            <table><thead><tr><th scope="col">公告</th><th scope="col">公布（UTC）</th><th scope="col">采集（UTC）</th><th scope="col">两者相隔</th></tr></thead>
+              <tbody id="macro-arrival-observations"></tbody>
+            </table>
+          </div>
+        </details>
+      </details>
       <div class="shortcuts">
         <button id="macro-import" type="button">打开 BLS 快照 JSON</button>
         <input id="macro-file" type="file" accept=".json,application/json" hidden>

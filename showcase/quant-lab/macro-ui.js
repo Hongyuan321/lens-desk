@@ -12,11 +12,19 @@
   const receiptPreview = $('macro-receipt-preview');
   const shareBox = $('macro-link-box');
   const shareStatus = $('macro-link-status');
+  const arrivalPicker = $('macro-arrival-log');
+  const checkpoint = $('macro-arrival-checkpoint');
+  const arrivalStatus = $('macro-arrival-status');
+  const arrivalExport = $('macro-arrival-export');
+  const arrivalDetails = $('macro-arrival');
+  const arrivalLogs = new Map();
   const signed = new Intl.NumberFormat('zh-CN', { signDisplay: 'exceptZero' });
+  const intervals = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 3 });
   let sample, dataset, active, sealing = false;
   let revision = 0;
   let verification = 0;
   let view = 0;
+  let arrivalReport, arrivalRead = 0;
 
   function snapshotHash(payroll, at) {
     return StudyReceipt.digest({ payroll, official: OfficialMacroEvents.snapshotFor(at) });
@@ -90,6 +98,75 @@
     }));
   }
 
+  function renderArrival() {
+    arrivalReport = null;
+    arrivalExport.disabled = true;
+    $('macro-arrival-table').hidden = $('macro-arrival-evidence').hidden = true;
+    const log = arrivalLogs.get(arrivalPicker.value);
+    checkpoint.value = log?.checkpoints.some(item => item.cutoff === cutoff.value) ? cutoff.value : '';
+    if (!log || !active) return;
+    try {
+      arrivalReport = MacroArrival.compare(dataset, log, { cutoff: active.cutoff, threshold: active.threshold });
+    } catch (error) {
+      arrivalStatus.textContent = '采集对照无法运行 · ' + error.message;
+      return;
+    }
+    const { summary, rows, observations, unmatched } = arrivalReport;
+    const mode = log.mode === 'observed' ? '实际采集台账' : '假设情景';
+    arrivalStatus.textContent = `${mode} · ${summary.flipped}／${summary.comparable} 项可比较判断翻转，${summary.unknown} 项信息不足，${summary.notPublished} 项未发布或无快照覆盖。` +
+      (unmatched.length ? `当前快照没有匹配到 ${unmatched.length} 条采集记录。` : '');
+    const names = { flipped: '判断翻转', 'same-judgment': '版本不同，判断相同', 'same-release': '版本与判断相同',
+      unknown: '信息不足', 'not-published': '未发布或无覆盖' };
+    const table = $('macro-arrival-rows');
+    table.replaceChildren();
+    for (const item of rows) {
+      const row = table.insertRow();
+      const heading = document.createElement('th');
+      heading.scope = 'row';
+      heading.textContent = item.label + ' · ' + item.rule;
+      row.append(heading);
+      const unit = item.key === 'fomc' ? ' 基点' : item.key.startsWith('payroll-') ? ' 个岗位' : '%';
+      for (const version of [item.byPublication, item.byCollection]) {
+        const cell = row.insertCell();
+        if (!version) cell.textContent = '该时点无可用记录';
+        else {
+          const value = version.value === null ? '缺读数' : signed.format(version.value) + unit;
+          const outcome = version.judgment === null ? '' : version.judgment ? '（是）' : '（否）';
+          cell.append(value + outcome + ' · ', sourceLink(version, version.id));
+        }
+      }
+      const result = row.insertCell();
+      result.textContent = names[item.status];
+      if (item.collection === 'later') result.append(' · 最新公告稍后采到');
+      if (item.collection === 'no-record') result.append(' · 最新公告无采集记录');
+      if (item.status === 'flipped') result.className = 'macro-emphasis';
+    }
+    const history = $('macro-arrival-observations');
+    history.replaceChildren();
+    for (const item of observations) {
+      const row = history.insertRow();
+      row.insertCell().append(sourceLink(item));
+      row.insertCell().textContent = item.publishedAt;
+      row.insertCell().textContent = item.collectedAt;
+      row.insertCell().textContent = `${intervals.format(item.delayMs / 1000)} 秒`;
+    }
+    $('macro-arrival-table').hidden = false;
+    $('macro-arrival-evidence').hidden = observations.length === 0;
+    arrivalExport.disabled = false;
+  }
+
+  function adjustArrival() {
+    const log = arrivalLogs.get(arrivalPicker.value);
+    checkpoint.replaceChildren(new Option('选择时点', ''), ...(log?.checkpoints ?? []).map(item => new Option(item.label, item.cutoff)));
+    checkpoint.disabled = !log?.checkpoints.length || !dataset;
+    renderArrival();
+  }
+
+  function selectCutoff(at) {
+    if (!Array.from(cutoff.options).some(option => option.value === at)) cutoff.add(new Option(at + ' · 自定义', at));
+    cutoff.value = at;
+  }
+
   function render() {
     if (!dataset) return;
     view++;
@@ -105,9 +182,11 @@
       $('macro-table').hidden = true;
       $('macro-versions').replaceChildren();
       status.textContent = '请填写范围内的整数门槛。';
+      renderArrival();
       return;
     }
     active = { ...PayrollClock.report(dataset, { cutoff: cutoff.value, threshold: threshold.valueAsNumber }), officialEvents };
+    renderArrival();
     $('macro-export').disabled = false;
     const firstMonth = active.rows[0].month;
     const beforePayrollCoverage = firstMonth > active.cutoff.slice(0, 7);
@@ -149,11 +228,11 @@
     const selected = query.get('month') ?? month.value;
     const has = (control, value) => Array.from(control.options).some(option => option.value === value);
     const savedThreshold = Number(jobs);
-    if (!has(cutoff, at) || !/^-?\d+$/.test(jobs) || !Number.isSafeInteger(savedThreshold) ||
+    if (!MacroArrival.iso(at) || !/^-?\d+$/.test(jobs) || !Number.isSafeInteger(savedThreshold) ||
         savedThreshold < Number(threshold.min) || savedThreshold > Number(threshold.max) || !has(month, selected)) {
       return false;
     }
-    cutoff.value = at;
+    selectCutoff(at);
     threshold.value = jobs;
     month.value = selected;
     return true;
@@ -193,6 +272,7 @@
     $('macro-source').textContent = `CPI 与利率公告核验于 2026-12-10。非农使用${data === sample ? '仓库' : '导入'}快照，截至 ${releases.at(-1).publishedAt.slice(0, 10)} 公告，共 ${releases.length} 期。`;
     const validLink = !useLinkedState || restoreLink();
     render();
+    checkpoint.disabled = !arrivalLogs.get(arrivalPicker.value)?.checkpoints.length;
     if (!validLink) shareStatus.textContent = '该链接的回放参数不可用，已恢复默认值。';
     else if (useLinkedState) checkLinkedSnapshot();
   }
@@ -226,6 +306,33 @@
     }
   });
   $('macro-reset').addEventListener('click', () => { revision++; use(sample); });
+  arrivalPicker.addEventListener('change', adjustArrival);
+  checkpoint.addEventListener('change', () => {
+    if (!dataset || !checkpoint.value) return;
+    selectCutoff(checkpoint.value);
+    render();
+  });
+  const arrivalInput = $('macro-arrival-file');
+  $('macro-arrival-import').addEventListener('click', () => arrivalInput.click());
+  arrivalInput.addEventListener('change', async () => {
+    const [file] = arrivalInput.files;
+    arrivalInput.value = '';
+    if (!file) return;
+    const request = ++arrivalRead;
+    try {
+      if (file.size > MacroArrival.maxBytes) throw Error('采集台账不能超过 512 KB。');
+      const log = MacroArrival.validate(JSON.parse((await file.text()).replace(/^\uFEFF/, '')));
+      if (request !== arrivalRead) return;
+      if (active) MacroArrival.compare(dataset, log, { cutoff: active.cutoff, threshold: active.threshold });
+      if (!arrivalLogs.has('imported')) arrivalPicker.add(new Option('导入的台账', 'imported'));
+      arrivalLogs.set('imported', log);
+      arrivalPicker.value = 'imported';
+      arrivalPicker.disabled = false;
+      adjustArrival();
+    } catch (error) {
+      if (request === arrivalRead) arrivalStatus.textContent = '打开台账失败 · ' + error.message;
+    }
+  });
   share.addEventListener('click', async () => {
     const sharedView = ++view;
     const url = new URL(location.href);
@@ -259,6 +366,9 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  arrivalExport.addEventListener('click', () => {
+    if (arrivalReport) saveEvidence('macro-arrival-' + arrivalReport.cutoff.slice(0, 10) + '.json', arrivalReport);
+  });
   $('macro-export').addEventListener('click', () => saveEvidence(`bls-replay-${active.cutoff.slice(0, 10)}.json`, active));
   seal.addEventListener('click', async () => {
     if (!active || sealing) return;
@@ -330,5 +440,28 @@
     else $('macro-reset').hidden = dataset === data;
   }).catch(() => {
     if (!dataset) $('macro-source').textContent = '仓库快照加载失败。可以打开本机快照 JSON。';
+  });
+  const builtInLogs = [
+    ['observed', 'macro-arrival-observations.json'], ['scenario', 'macro-arrival-scenario.json']
+  ];
+  if (location.hash === '#macro-arrival') arrivalDetails.open = true;
+  Promise.allSettled(builtInLogs.map(async ([key, file]) => {
+    const response = await fetch(file);
+    if (!response.ok) throw Error('采集台账读取失败。');
+    const log = MacroArrival.validate(await response.json());
+    if (log.mode !== key) throw Error('采集台账类型与入口不一致。');
+    return [key, log];
+  })).then(results => {
+    for (const entry of results) {
+      if (entry.status === 'fulfilled') arrivalLogs.set(...entry.value);
+    }
+    for (const option of arrivalPicker.options) option.disabled = !arrivalLogs.has(option.value);
+    if (arrivalLogs.size) {
+      const requested = new URLSearchParams(location.search).get('arrival');
+      if (arrivalPicker.value !== 'imported' && arrivalLogs.has(requested)) arrivalPicker.value = requested;
+      if (!arrivalLogs.has(arrivalPicker.value)) arrivalPicker.value = arrivalLogs.keys().next().value;
+      arrivalPicker.disabled = false;
+      adjustArrival();
+    } else arrivalStatus.textContent = '仓库采集台账加载失败。可以打开本机台账 JSON。';
   });
 })();

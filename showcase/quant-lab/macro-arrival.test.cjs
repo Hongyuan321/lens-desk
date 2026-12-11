@@ -1,0 +1,93 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const { execFileSync } = require('node:child_process');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+const Arrival = require('./macro-arrival.js');
+const { observe } = require('./macro-arrival.cjs');
+const dataset = require('./bls-payrolls.json');
+const observed = require('./macro-arrival-observations.json');
+const scenario = require('./macro-arrival-scenario.json');
+const cpiAt = '2026-12-10T13:30:00.000Z';
+const find = (report, key) => report.rows.find(row => row.key === key);
+
+test('actual staged collection separates missing evidence, flipped decisions and unchanged decisions', () => {
+  const [before, between, after] = observed.checkpoints.map(({ cutoff }) => Arrival.compare(dataset, observed, { cutoff }));
+  assert.equal(before.summary.comparable, 0);
+  assert.equal(before.summary.unknown, 6);
+  assert.deepEqual(between.summary, { comparable: 5, flipped: 3, sameJudgment: 2, sameRelease: 0, unknown: 1, notPublished: 0 });
+  assert.deepEqual(between.rows.filter(row => row.status === 'flipped').map(row => row.key), ['cpi', 'fomc', 'payroll-2026-09']);
+  const september = find(between, 'payroll-2026-09');
+  assert.deepEqual([september.byPublication.value, september.byCollection.value], [3000, 60000]);
+  assert.equal(find(between, 'payroll-2026-11').byCollection, null);
+  assert.equal(find(between, 'core-cpi').status, 'same-judgment');
+  assert.equal(after.summary.sameRelease, 6);
+});
+
+test('scenario never reads a scheduled release, and coincident collection is immediately visible', () => {
+  const september = Arrival.compare(dataset, scenario, { cutoff: '2026-12-04T13:31:00.000Z', threshold: 60000 });
+  assert.equal(find(september, 'payroll-2026-09').byCollection.judgment, true);
+  const notPublished = Arrival.compare(dataset, scenario, { cutoff: '2026-12-10T13:29:59.999Z' });
+  assert.equal(find(notPublished, 'cpi').byPublication.id, 'cpi-2026-10');
+  for (const cutoff of [cpiAt, '2026-12-10T13:31:59.999Z']) {
+    const row = find(Arrival.compare(dataset, scenario, { cutoff }), 'cpi');
+    assert.equal(row.status, 'flipped');
+    assert.equal(row.byCollection.id, 'cpi-2026-10');
+  }
+  const ready = Arrival.compare(dataset, scenario, { cutoff: '2026-12-10T13:32:00.000Z' });
+  assert.equal(find(ready, 'cpi').status, 'same-release');
+  const future = Arrival.compare(dataset, scenario, { cutoff: '2027-01-13T13:30:00.000Z' });
+  assert.equal(find(future, 'cpi').byPublication.id, 'cpi-2026-11');
+});
+
+test('a late older version never replaces a more recent release already collected', () => {
+  const data = structuredClone(scenario);
+  data.observations.find(item => item.id === 'cpi-2026-10').collectedAt = '2026-12-11T13:30:00.000Z';
+  const report = Arrival.compare(dataset, data, { cutoff: '2026-12-11T14:00:00.000Z' });
+  assert.equal(find(report, 'cpi').byCollection.id, 'cpi-2026-11');
+});
+
+test('reject invalid or cross-wired clocks and keep unmapped IDs out of custom snapshots', () => {
+  const invalid = structuredClone(scenario);
+  invalid.observations[0].collectedAt = '2026-11-10T13:29:59.999Z';
+  assert.throws(() => Arrival.validate(invalid), /两个时间/);
+  invalid.observations[0].collectedAt = observed.observations[0].collectedAt;
+  invalid.observations[0].source = invalid.observations[1].source;
+  assert.throws(() => Arrival.compare(dataset, invalid), /来源不符/);
+  invalid.observations[0].source = 'javascript:alert(0)';
+  assert.throws(() => Arrival.validate(invalid), /来源/);
+  const shorter = { ...dataset, releases: dataset.releases.slice(0, 2) };
+  assert.deepEqual(Arrival.compare(shorter, observed).unmatched, ['USDL-26-1747']);
+});
+
+test('collector timestamps the complete body, checks document identity and preserves earlier evidence', async () => {
+  const log = { ...observed, observations: [], checkpoints: [] };
+  const source = 'https://www.bls.gov/news.release/archives/cpi_12102026.htm';
+  const timestamps = ['2026-12-10T13:30:00.000Z', '2026-12-10T13:30:01.004Z'];
+  const now = () => timestamps.shift();
+  const request = async (url, options) => {
+    assert.equal(url, source);
+    assert.equal(options.redirect, 'error');
+    return new Response('<p>CONSUMER PRICE INDEX – NOVEMBER 2026</p><p>USDL-26-1764</p>', {
+      headers: { 'Content-Type': 'text/html' }
+    });
+  };
+  const recorded = await observe(dataset, log, 'cpi-2026-11', { request, now });
+  const [item] = recorded.observations;
+  assert.equal(item.publishedAt, cpiAt);
+  assert.equal(item.collectedAt, '2026-12-10T13:30:01.004Z');
+  assert.equal(item.evidence.startedAt, cpiAt);
+  assert.match(item.evidence.sha256, /^[0-9a-f]{64}$/);
+  assert.deepEqual(await observe(dataset, recorded, 'cpi-2026-11', { request, now: () => '2026-12-13T10:00:00.000Z' }), recorded);
+  await assert.rejects(observe(dataset, log, 'cpi-2026-11', {
+    request: async () => new Response('<p>CONSUMER PRICE INDEX – OCTOBER 2026</p>', { headers: { 'Content-Type': 'text/html' } }),
+    now: () => '2026-12-13T10:00:00.000Z'
+  }), /标题/);
+  await assert.rejects(observe(dataset, scenario, 'cpi-2026-11', { request }), /实际采集台账/);
+});
+
+test('the committed comparison is reproduced byte for byte by the normal CLI', () => {
+  const output = execFileSync(process.execPath, [join(__dirname, 'macro-arrival.cjs'), 'study']);
+  assert.deepEqual(output, readFileSync(join(__dirname, 'macro-arrival-evidence.json')));
+});
