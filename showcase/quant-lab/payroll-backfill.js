@@ -162,19 +162,25 @@ const PayrollBackfill = (() => {
       rules: rules.map(({ id, label }) => ({ id, label })), scenarios };
   }
 
+  const releaseDecisionDelayMs = 60000;
+  const releaseLongCollectionDelayMs = 120000;
+
+  function releaseDelayRows(months, collectionDelayMs) {
+    return months.flatMap(({ month, versions }) => versions.map(published => {
+      const cutoffMs = Date.parse(published.publishedAt) + releaseDecisionDelayMs;
+      const cutoff = new Date(cutoffMs).toISOString();
+      const collected = versions.findLast(quote => Date.parse(quote.publishedAt) + collectionDelayMs <= cutoffMs) ?? null;
+      const differentRules = collected ? rules.filter(rule => rule.passes(published.value) !== rule.passes(collected.value))
+        .map(rule => rule.id) : [];
+      return { month, cutoff, published, collected, differentRules };
+    }));
+  }
+
   function releaseDelayStudy(historyReport) {
-    const decisionDelayMs = 60000;
-    const delays = [0, 60000, 120000];
     const months = historyReport.windows.flatMap(window => window.rows);
+    const delays = [0, releaseDecisionDelayMs, releaseLongCollectionDelayMs];
     const scenarios = delays.map(collectionDelayMs => {
-      const rows = months.flatMap(({ month, versions }) => versions.map(published => {
-        const cutoffMs = Date.parse(published.publishedAt) + decisionDelayMs;
-        const cutoff = new Date(cutoffMs).toISOString();
-        const collected = versions.findLast(quote => Date.parse(quote.publishedAt) + collectionDelayMs <= cutoffMs) ?? null;
-        const differentRules = collected ? rules.filter(rule => rule.passes(published.value) !== rule.passes(collected.value))
-          .map(rule => rule.id) : [];
-        return { month, cutoff, published, collected, differentRules };
-      }));
+      const rows = releaseDelayRows(months, collectionDelayMs);
       const flipped = rows.filter(row => row.differentRules.length);
       const byStage = [1, 2, 3].map(stage => {
         const group = rows.filter(row => row.published.stage === stage);
@@ -189,10 +195,43 @@ const PayrollBackfill = (() => {
         flipped: flipped.length, flippedMonths: [...new Set(flipped.map(row => row.month))], cases: flipped };
     });
     return { format: 'quant-lab-payroll-release-delay', version: 1, sampleFrom: historyReport.sampleFrom,
-      sampleThrough: historyReport.sampleThrough, months: months.length, decisionDelayMs, rules: rules.map(({ id, label }) => ({ id, label })),
+      sampleThrough: historyReport.sampleThrough, months: months.length, decisionDelayMs: releaseDecisionDelayMs,
+      rules: rules.map(({ id, label }) => ({ id, label })),
       scenarios };
   }
 
-  return { compile, asOf, run, compare, thresholdTrace, thresholdSweep, history, waitingStudy, releaseDelayStudy };
+  function crossesThreshold({ published, collected }, threshold) {
+    return (published.value >= threshold) !== (collected.value >= threshold);
+  }
+
+  function releaseLagThreshold(report, threshold) {
+    if (!Number.isInteger(threshold) || Math.abs(threshold) > thresholdLimit) throw Error('岗位门槛须为范围内的整数。');
+    const interval = report.intervals.find(band => band.from <= threshold && threshold <= band.through);
+    const cases = report.comparableRows.filter(row => crossesThreshold(row, threshold));
+    return { ...interval, cases };
+  }
+
+  function releaseLagSweep(historyReport) {
+    const months = historyReport.windows.flatMap(window => window.rows);
+    const decisions = releaseDelayRows(months, releaseLongCollectionDelayMs);
+    const comparableRows = decisions.filter(row => row.collected).map(({ differentRules, ...row }) => row);
+    // A reported number still passes at equality, so the next integer is the boundary.
+    const candidates = comparableRows.filter(row => row.published.value !== row.collected.value)
+      .flatMap(row => [row.published.value + 1, row.collected.value + 1]);
+    const starts = [-thresholdLimit, ...new Set(candidates.filter(value => value > -thresholdLimit && value <= thresholdLimit))]
+      .sort((a, b) => a - b);
+    const intervals = starts.map((from, index) => {
+      const cases = comparableRows.filter(row => crossesThreshold(row, from));
+      return { from, through: (starts[index + 1] ?? thresholdLimit + 1) - 1,
+        changed: cases.length, changedMonths: new Set(cases.map(row => row.month)).size };
+    });
+    return { format: 'quant-lab-payroll-release-lag-sweep', version: 1, sampleFrom: historyReport.sampleFrom,
+      sampleThrough: historyReport.sampleThrough, decisionDelayMs: releaseDecisionDelayMs,
+      collectionDelayMs: releaseLongCollectionDelayMs, total: decisions.length, comparable: comparableRows.length,
+      unavailable: decisions.length - comparableRows.length, intervals, comparableRows };
+  }
+
+  return { compile, asOf, run, compare, thresholdTrace, thresholdSweep, history, waitingStudy, releaseDelayStudy,
+    releaseLagSweep, releaseLagThreshold };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PayrollBackfill;

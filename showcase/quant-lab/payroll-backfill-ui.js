@@ -13,10 +13,11 @@
   const guideStatus = $('guide-status');
   const windowPicker = $('payroll-backfill-window');
   const waitingPicker = $('payroll-waiting-days');
+  const latencyValue = $('payroll-latency-value');
   const threshold = $('payroll-threshold-value');
   const curve = $('payroll-threshold-curve');
   const axisLabels = new Intl.NumberFormat('zh-CN');
-  let snapshots, oldestSnapshot, result, history, waiting, latency, sweep, bounds;
+  let snapshots, oldestSnapshot, result, history, waiting, latency, lagSweep, sweep, bounds;
 
   function renderWindow() {
     const report = windowPicker.value === 'oldest' ? history.windows[0] : result[windowPicker.value];
@@ -138,6 +139,7 @@
 
   function renderLatency(historyReport) {
     latency = PayrollBackfill.releaseDelayStudy(historyReport);
+    lagSweep = PayrollBackfill.releaseLagSweep(historyReport);
     const rows = $('payroll-latency-summary');
     rows.replaceChildren();
     for (const scenario of latency.scenarios) {
@@ -168,6 +170,35 @@
       row.insertCell().textContent = incident.differentRules.map(rule => labels.get(rule)).join('、');
     }
     $('payroll-latency-study').hidden = false;
+    renderLatencyThreshold();
+  }
+
+  function renderLatencyThreshold() {
+    if (!lagSweep) return;
+    const table = $('payroll-latency-threshold-table');
+    const status = $('payroll-latency-threshold-status');
+    if (!latencyValue.validity.valid) {
+      status.textContent = '请输入范围内的整数岗位数。';
+      table.hidden = true;
+      return;
+    }
+    const band = PayrollBackfill.releaseLagThreshold(lagSweep, latencyValue.valueAsNumber);
+    status.textContent = `延迟 120 秒时，${lagSweep.comparable} 个可比较时点有 ${band.changed} 次翻转，涉及 ${band.changedMonths} 个月。` +
+      `同一组案例在 ${axisLabels.format(band.from)} 至 ${axisLabels.format(band.through)} 之间保持不变。`;
+    const rows = $('payroll-latency-threshold-rows');
+    rows.replaceChildren();
+    for (const item of band.cases) {
+      const row = rows.insertRow();
+      row.insertCell().textContent = item.month;
+      for (const version of [item.published, item.collected]) {
+        const link = document.createElement('a');
+        link.className = 'text-link';
+        link.href = version.source;
+        link.textContent = `第 ${version.stage} 版 · ${signed.format(version.value)}`;
+        row.insertCell().append(link);
+      }
+    }
+    table.hidden = !rows.rows.length;
   }
 
   function render(report) {
@@ -333,6 +364,7 @@
 
   windowPicker.addEventListener('change', renderWindow);
   waitingPicker.addEventListener('change', renderWaitingRows);
+  latencyValue.addEventListener('input', renderLatencyThreshold);
   threshold.addEventListener('input', renderThreshold);
   new ResizeObserver(drawCurve).observe(curve);
   curve.addEventListener('click', event => {
@@ -357,6 +389,7 @@
   historyDownload.addEventListener('click', () => downloadEvidence(history, 'payroll-window-history.json'));
   $('payroll-waiting-download').addEventListener('click', () => downloadEvidence(waiting, 'payroll-waiting-study.json'));
   $('payroll-latency-download').addEventListener('click', () => downloadEvidence(latency, 'payroll-release-delay.json'));
+  $('payroll-latency-sweep-export').addEventListener('click', () => downloadEvidence(lagSweep, 'payroll-release-lag-sweep.json'));
 
   async function openLinkedLatency() {
     if (location.hash !== '#payroll-latency-study') return;

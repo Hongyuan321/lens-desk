@@ -1,0 +1,1695 @@
+{
+  "format": "quant-lab-payroll-release-lag-sweep",
+  "version": 1,
+  "sampleFrom": "2022-09",
+  "sampleThrough": "2025-08",
+  "decisionDelayMs": 60000,
+  "collectionDelayMs": 120000,
+  "total": 108,
+  "comparable": 72,
+  "unavailable": 36,
+  "intervals": [
+    {
+      "from": -50000000,
+      "through": -26000,
+      "changed": 0,
+      "changedMonths": 0
+    },
+    {
+      "from": -25999,
+      "through": -13000,
+      "changed": 1,
+      "changedMonths": 1
+    },
+    {
+      "from": -12999,
+      "through": -4000,
+      "changed": 2,
+      "changedMonths": 2
+    },
+    {
+      "from": -3999,
+      "through": 12000,
+      "changed": 2,
+      "changedMonths": 2
+    },
+    {
+      "from": 12001,
+      "through": 14000,
+      "changed": 3,
+      "changedMonths": 3
+    },
+    {
+      "from": 14001,
+      "through": 19000,
+      "changed": 3,
+      "changedMonths": 3
+    },
+    {
+      "from": 19001,
+      "through": 22000,
+      "changed": 4,
+      "changedMonths": 4
+    },
+    {
+      "from": 22001,
+      "through": 36000,
+      "changed": 3,
+      "changedMonths": 3
+    },
+    {
+      "from": 36001,
+      "through": 43000,
+      "changed": 3,
+      "changedMonths": 3
+    },
+    {
+      "from": 43001,
+      "through": 72000,
+      "changed": 2,
+      "changedMonths": 2
+    },
+    {
+      "from": 72001,
+      "through": 73000,
+      "changed": 3,
+      "changedMonths": 3
+    },
+    {
+      "from": 73001,
+      "through": 78000,
+      "changed": 4,
+      "changedMonths": 3
+    },
+    {
+      "from": 78001,
+      "through": 79000,
+      "changed": 5,
+      "changedMonths": 4
+    },
+    {
+      "from": 79001,
+      "through": 89000,
+      "changed": 3,
+      "changedMonths": 3
+    },
+    {
+      "from": 89001,
+      "through": 102000,
+      "changed": 5,
+      "changedMonths": 4
+    },
+    {
+      "from": 102001,
+      "through": 105000,
+      "changed": 6,
+      "changedMonths": 5
+    },
+    {
+      "from": 105001,
+      "through": 108000,
+      "changed": 8,
+      "changedMonths": 7
+    },
+    {
+      "from": 108001,
+      "through": 111000,
+      "changed": 9,
+      "changedMonths": 8
+    },
+    {
+      "from": 111001,
+      "through": 114000,
+      "changed": 10,
+      "changedMonths": 9
+    },
+    {
+      "from": 114001,
+      "through": 117000,
+      "changed": 9,
+      "changedMonths": 9
+    },
+    {
+      "from": 117001,
+      "through": 118000,
+      "changed": 9,
+      "changedMonths": 9
+    },
+    {
+      "from": 118001,
+      "through": 120000,
+      "changed": 10,
+      "changedMonths": 10
+    },
+    {
+      "from": 120001,
+      "through": 125000,
+      "changed": 11,
+      "changedMonths": 11
+    },
+    {
+      "from": 125001,
+      "through": 139000,
+      "changed": 11,
+      "changedMonths": 11
+    },
+    {
+      "from": 139001,
+      "through": 142000,
+      "changed": 12,
+      "changedMonths": 11
+    },
+    {
+      "from": 142001,
+      "through": 143000,
+      "changed": 13,
+      "changedMonths": 11
+    },
+    {
+      "from": 143001,
+      "through": 144000,
+      "changed": 12,
+      "changedMonths": 10
+    },
+    {
+      "from": 144001,
+      "through": 147000,
+      "changed": 9,
+      "changedMonths": 8
+    },
+    {
+      "from": 147001,
+      "through": 150000,
+      "changed": 10,
+      "changedMonths": 8
+    },
+    {
+      "from": 150001,
+      "through": 151000,
+      "changed": 9,
+      "changedMonths": 7
+    },
+    {
+      "from": 151001,
+      "through": 157000,
+      "changed": 8,
+      "changedMonths": 6
+    },
+    {
+      "from": 157001,
+      "through": 158000,
+      "changed": 10,
+      "changedMonths": 7
+    },
+    {
+      "from": 158001,
+      "through": 159000,
+      "changed": 9,
+      "changedMonths": 7
+    },
+    {
+      "from": 159001,
+      "through": 165000,
+      "changed": 7,
+      "changedMonths": 6
+    },
+    {
+      "from": 165001,
+      "through": 173000,
+      "changed": 10,
+      "changedMonths": 8
+    },
+    {
+      "from": 173001,
+      "through": 175000,
+      "changed": 12,
+      "changedMonths": 9
+    },
+    {
+      "from": 175001,
+      "through": 177000,
+      "changed": 11,
+      "changedMonths": 8
+    },
+    {
+      "from": 177001,
+      "through": 179000,
+      "changed": 10,
+      "changedMonths": 7
+    },
+    {
+      "from": 179001,
+      "through": 182000,
+      "changed": 10,
+      "changedMonths": 7
+    },
+    {
+      "from": 182001,
+      "through": 185000,
+      "changed": 9,
+      "changedMonths": 7
+    },
+    {
+      "from": 185001,
+      "through": 187000,
+      "changed": 9,
+      "changedMonths": 7
+    },
+    {
+      "from": 187001,
+      "through": 199000,
+      "changed": 9,
+      "changedMonths": 7
+    },
+    {
+      "from": 199001,
+      "through": 206000,
+      "changed": 8,
+      "changedMonths": 6
+    },
+    {
+      "from": 206001,
+      "through": 209000,
+      "changed": 7,
+      "changedMonths": 5
+    },
+    {
+      "from": 209001,
+      "through": 212000,
+      "changed": 6,
+      "changedMonths": 4
+    },
+    {
+      "from": 212001,
+      "through": 216000,
+      "changed": 8,
+      "changedMonths": 5
+    },
+    {
+      "from": 216001,
+      "through": 217000,
+      "changed": 10,
+      "changedMonths": 7
+    },
+    {
+      "from": 217001,
+      "through": 218000,
+      "changed": 10,
+      "changedMonths": 8
+    },
+    {
+      "from": 218001,
+      "through": 223000,
+      "changed": 10,
+      "changedMonths": 8
+    },
+    {
+      "from": 223001,
+      "through": 227000,
+      "changed": 13,
+      "changedMonths": 10
+    },
+    {
+      "from": 227001,
+      "through": 228000,
+      "changed": 10,
+      "changedMonths": 9
+    },
+    {
+      "from": 228001,
+      "through": 229000,
+      "changed": 9,
+      "changedMonths": 8
+    },
+    {
+      "from": 229001,
+      "through": 236000,
+      "changed": 11,
+      "changedMonths": 9
+    },
+    {
+      "from": 236001,
+      "through": 239000,
+      "changed": 10,
+      "changedMonths": 8
+    },
+    {
+      "from": 239001,
+      "through": 248000,
+      "changed": 11,
+      "changedMonths": 8
+    },
+    {
+      "from": 248001,
+      "through": 253000,
+      "changed": 12,
+      "changedMonths": 9
+    },
+    {
+      "from": 253001,
+      "through": 254000,
+      "changed": 13,
+      "changedMonths": 9
+    },
+    {
+      "from": 254001,
+      "through": 255000,
+      "changed": 12,
+      "changedMonths": 9
+    },
+    {
+      "from": 255001,
+      "through": 256000,
+      "changed": 11,
+      "changedMonths": 8
+    },
+    {
+      "from": 256001,
+      "through": 260000,
+      "changed": 13,
+      "changedMonths": 10
+    },
+    {
+      "from": 260001,
+      "through": 261000,
+      "changed": 11,
+      "changedMonths": 9
+    },
+    {
+      "from": 261001,
+      "through": 262000,
+      "changed": 11,
+      "changedMonths": 9
+    },
+    {
+      "from": 262001,
+      "through": 263000,
+      "changed": 12,
+      "changedMonths": 10
+    },
+    {
+      "from": 263001,
+      "through": 269000,
+      "changed": 13,
+      "changedMonths": 11
+    },
+    {
+      "from": 269001,
+      "through": 270000,
+      "changed": 14,
+      "changedMonths": 11
+    },
+    {
+      "from": 270001,
+      "through": 272000,
+      "changed": 14,
+      "changedMonths": 11
+    },
+    {
+      "from": 272001,
+      "through": 275000,
+      "changed": 13,
+      "changedMonths": 10
+    },
+    {
+      "from": 275001,
+      "through": 281000,
+      "changed": 12,
+      "changedMonths": 9
+    },
+    {
+      "from": 281001,
+      "through": 284000,
+      "changed": 13,
+      "changedMonths": 10
+    },
+    {
+      "from": 284001,
+      "through": 290000,
+      "changed": 11,
+      "changedMonths": 9
+    },
+    {
+      "from": 290001,
+      "through": 294000,
+      "changed": 11,
+      "changedMonths": 8
+    },
+    {
+      "from": 294001,
+      "through": 297000,
+      "changed": 9,
+      "changedMonths": 7
+    },
+    {
+      "from": 297001,
+      "through": 303000,
+      "changed": 9,
+      "changedMonths": 7
+    },
+    {
+      "from": 303001,
+      "through": 306000,
+      "changed": 10,
+      "changedMonths": 8
+    },
+    {
+      "from": 306001,
+      "through": 307000,
+      "changed": 10,
+      "changedMonths": 8
+    },
+    {
+      "from": 307001,
+      "through": 310000,
+      "changed": 10,
+      "changedMonths": 8
+    },
+    {
+      "from": 310001,
+      "through": 311000,
+      "changed": 11,
+      "changedMonths": 8
+    },
+    {
+      "from": 311001,
+      "through": 315000,
+      "changed": 12,
+      "changedMonths": 8
+    },
+    {
+      "from": 315001,
+      "through": 323000,
+      "changed": 8,
+      "changedMonths": 6
+    },
+    {
+      "from": 323001,
+      "through": 326000,
+      "changed": 7,
+      "changedMonths": 5
+    },
+    {
+      "from": 326001,
+      "through": 333000,
+      "changed": 5,
+      "changedMonths": 4
+    },
+    {
+      "from": 333001,
+      "through": 336000,
+      "changed": 3,
+      "changedMonths": 3
+    },
+    {
+      "from": 336001,
+      "through": 339000,
+      "changed": 2,
+      "changedMonths": 2
+    },
+    {
+      "from": 339001,
+      "through": 353000,
+      "changed": 1,
+      "changedMonths": 1
+    },
+    {
+      "from": 353001,
+      "through": 472000,
+      "changed": 0,
+      "changedMonths": 0
+    },
+    {
+      "from": 472001,
+      "through": 504000,
+      "changed": 1,
+      "changedMonths": 1
+    },
+    {
+      "from": 504001,
+      "through": 517000,
+      "changed": 1,
+      "changedMonths": 1
+    },
+    {
+      "from": 517001,
+      "through": 50000000,
+      "changed": 0,
+      "changedMonths": 0
+    }
+  ],
+  "comparableRows": [
+    {
+      "month": "2022-09",
+      "cutoff": "2022-11-04T12:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2022-11-04T12:30:00.000Z",
+        "value": 315000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_11042022.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2022-10-07T12:30:00.000Z",
+        "value": 263000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_10072022.htm"
+      }
+    },
+    {
+      "month": "2022-09",
+      "cutoff": "2022-12-02T13:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2022-12-02T13:30:00.000Z",
+        "value": 269000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_12022022.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2022-11-04T12:30:00.000Z",
+        "value": 315000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_11042022.htm"
+      }
+    },
+    {
+      "month": "2022-10",
+      "cutoff": "2022-12-02T13:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2022-12-02T13:30:00.000Z",
+        "value": 284000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_12022022.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2022-11-04T12:30:00.000Z",
+        "value": 261000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_11042022.htm"
+      }
+    },
+    {
+      "month": "2022-10",
+      "cutoff": "2023-01-06T13:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2023-01-06T13:30:00.000Z",
+        "value": 263000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_01062023.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2022-12-02T13:30:00.000Z",
+        "value": 284000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_12022022.htm"
+      }
+    },
+    {
+      "month": "2022-11",
+      "cutoff": "2023-01-06T13:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2023-01-06T13:30:00.000Z",
+        "value": 256000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_01062023.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2022-12-02T13:30:00.000Z",
+        "value": 263000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_12022022.htm"
+      }
+    },
+    {
+      "month": "2022-11",
+      "cutoff": "2023-02-03T13:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2023-02-03T13:30:00.000Z",
+        "value": 290000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_02032023.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2023-01-06T13:30:00.000Z",
+        "value": 256000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_01062023.htm"
+      }
+    },
+    {
+      "month": "2022-12",
+      "cutoff": "2023-02-03T13:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2023-02-03T13:30:00.000Z",
+        "value": 260000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_02032023.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2023-01-06T13:30:00.000Z",
+        "value": 223000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_01062023.htm"
+      }
+    },
+    {
+      "month": "2022-12",
+      "cutoff": "2023-03-10T13:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2023-03-10T13:30:00.000Z",
+        "value": 239000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_03102023.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2023-02-03T13:30:00.000Z",
+        "value": 260000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_02032023.htm"
+      }
+    },
+    {
+      "month": "2023-01",
+      "cutoff": "2023-03-10T13:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2023-03-10T13:30:00.000Z",
+        "value": 504000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_03102023.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2023-02-03T13:30:00.000Z",
+        "value": 517000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_02032023.htm"
+      }
+    },
+    {
+      "month": "2023-01",
+      "cutoff": "2023-04-07T12:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2023-04-07T12:30:00.000Z",
+        "value": 472000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_04072023.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2023-03-10T13:30:00.000Z",
+        "value": 504000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_03102023.htm"
+      }
+    },
+    {
+      "month": "2023-02",
+      "cutoff": "2023-04-07T12:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2023-04-07T12:30:00.000Z",
+        "value": 326000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_04072023.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2023-03-10T13:30:00.000Z",
+        "value": 311000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_03102023.htm"
+      }
+    },
+    {
+      "month": "2023-02",
+      "cutoff": "2023-05-05T12:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2023-05-05T12:30:00.000Z",
+        "value": 248000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_05052023.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2023-04-07T12:30:00.000Z",
+        "value": 326000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_04072023.htm"
+      }
+    },
+    {
+      "month": "2023-03",
+      "cutoff": "2023-05-05T12:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2023-05-05T12:30:00.000Z",
+        "value": 165000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_05052023.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2023-04-07T12:30:00.000Z",
+        "value": 236000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_04072023.htm"
+      }
+    },
+    {
+      "month": "2023-03",
+      "cutoff": "2023-06-02T12:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2023-06-02T12:30:00.000Z",
+        "value": 217000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_06022023.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2023-05-05T12:30:00.000Z",
+        "value": 165000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_05052023.htm"
+      }
+    },
+    {
+      "month": "2023-04",
+      "cutoff": "2023-06-02T12:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2023-06-02T12:30:00.000Z",
+        "value": 294000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_06022023.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2023-05-05T12:30:00.000Z",
+        "value": 253000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_05052023.htm"
+      }
+    },
+    {
+      "month": "2023-04",
+      "cutoff": "2023-07-07T12:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2023-07-07T12:30:00.000Z",
+        "value": 217000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_07072023.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2023-06-02T12:30:00.000Z",
+        "value": 294000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_06022023.htm"
+      }
+    },
+    {
+      "month": "2023-05",
+      "cutoff": "2023-07-07T12:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2023-07-07T12:30:00.000Z",
+        "value": 306000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_07072023.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2023-06-02T12:30:00.000Z",
+        "value": 339000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_06022023.htm"
+      }
+    },
+    {
+      "month": "2023-05",
+      "cutoff": "2023-08-04T12:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2023-08-04T12:30:00.000Z",
+        "value": 281000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_08042023.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2023-07-07T12:30:00.000Z",
+        "value": 306000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_07072023.htm"
+      }
+    },
+    {
+      "month": "2023-06",
+      "cutoff": "2023-08-04T12:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2023-08-04T12:30:00.000Z",
+        "value": 185000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_08042023.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2023-07-07T12:30:00.000Z",
+        "value": 209000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_07072023.htm"
+      }
+    },
+    {
+      "month": "2023-06",
+      "cutoff": "2023-09-01T12:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2023-09-01T12:30:00.000Z",
+        "value": 105000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_09012023.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2023-08-04T12:30:00.000Z",
+        "value": 185000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_08042023.htm"
+      }
+    },
+    {
+      "month": "2023-07",
+      "cutoff": "2023-09-01T12:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2023-09-01T12:30:00.000Z",
+        "value": 157000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_09012023.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2023-08-04T12:30:00.000Z",
+        "value": 187000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_08042023.htm"
+      }
+    },
+    {
+      "month": "2023-07",
+      "cutoff": "2023-10-06T12:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2023-10-06T12:30:00.000Z",
+        "value": 236000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_10062023.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2023-09-01T12:30:00.000Z",
+        "value": 157000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_09012023.htm"
+      }
+    },
+    {
+      "month": "2023-08",
+      "cutoff": "2023-10-06T12:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2023-10-06T12:30:00.000Z",
+        "value": 227000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_10062023.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2023-09-01T12:30:00.000Z",
+        "value": 187000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_09012023.htm"
+      }
+    },
+    {
+      "month": "2023-08",
+      "cutoff": "2023-11-03T12:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2023-11-03T12:30:00.000Z",
+        "value": 165000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_11032023.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2023-10-06T12:30:00.000Z",
+        "value": 227000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_10062023.htm"
+      }
+    },
+    {
+      "month": "2023-09",
+      "cutoff": "2023-11-03T12:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2023-11-03T12:30:00.000Z",
+        "value": 297000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_11032023.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2023-10-06T12:30:00.000Z",
+        "value": 336000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_10062023.htm"
+      }
+    },
+    {
+      "month": "2023-09",
+      "cutoff": "2023-12-08T13:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2023-12-08T13:30:00.000Z",
+        "value": 262000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_12082023.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2023-11-03T12:30:00.000Z",
+        "value": 297000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_11032023.htm"
+      }
+    },
+    {
+      "month": "2023-10",
+      "cutoff": "2023-12-08T13:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2023-12-08T13:30:00.000Z",
+        "value": 150000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_12082023.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2023-11-03T12:30:00.000Z",
+        "value": 150000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_11032023.htm"
+      }
+    },
+    {
+      "month": "2023-10",
+      "cutoff": "2024-01-05T13:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2024-01-05T13:30:00.000Z",
+        "value": 105000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_01052024.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2023-12-08T13:30:00.000Z",
+        "value": 150000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_12082023.htm"
+      }
+    },
+    {
+      "month": "2023-11",
+      "cutoff": "2024-01-05T13:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2024-01-05T13:30:00.000Z",
+        "value": 173000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_01052024.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2023-12-08T13:30:00.000Z",
+        "value": 199000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_12082023.htm"
+      }
+    },
+    {
+      "month": "2023-11",
+      "cutoff": "2024-02-02T13:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2024-02-02T13:30:00.000Z",
+        "value": 182000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_02022024.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2024-01-05T13:30:00.000Z",
+        "value": 173000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_01052024.htm"
+      }
+    },
+    {
+      "month": "2023-12",
+      "cutoff": "2024-02-02T13:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2024-02-02T13:30:00.000Z",
+        "value": 333000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_02022024.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2024-01-05T13:30:00.000Z",
+        "value": 216000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_01052024.htm"
+      }
+    },
+    {
+      "month": "2023-12",
+      "cutoff": "2024-03-08T13:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2024-03-08T13:30:00.000Z",
+        "value": 290000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_03082024.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2024-02-02T13:30:00.000Z",
+        "value": 333000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_02022024.htm"
+      }
+    },
+    {
+      "month": "2024-01",
+      "cutoff": "2024-03-08T13:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2024-03-08T13:30:00.000Z",
+        "value": 229000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_03082024.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2024-02-02T13:30:00.000Z",
+        "value": 353000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_02022024.htm"
+      }
+    },
+    {
+      "month": "2024-01",
+      "cutoff": "2024-04-05T12:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2024-04-05T12:30:00.000Z",
+        "value": 256000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_04052024.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2024-03-08T13:30:00.000Z",
+        "value": 229000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_03082024.htm"
+      }
+    },
+    {
+      "month": "2024-02",
+      "cutoff": "2024-04-05T12:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2024-04-05T12:30:00.000Z",
+        "value": 270000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_04052024.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2024-03-08T13:30:00.000Z",
+        "value": 275000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_03082024.htm"
+      }
+    },
+    {
+      "month": "2024-02",
+      "cutoff": "2024-05-03T12:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2024-05-03T12:30:00.000Z",
+        "value": 236000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_05032024.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2024-04-05T12:30:00.000Z",
+        "value": 270000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_04052024.htm"
+      }
+    },
+    {
+      "month": "2024-03",
+      "cutoff": "2024-05-03T12:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2024-05-03T12:30:00.000Z",
+        "value": 315000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_05032024.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2024-04-05T12:30:00.000Z",
+        "value": 303000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_04052024.htm"
+      }
+    },
+    {
+      "month": "2024-03",
+      "cutoff": "2024-06-07T12:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2024-06-07T12:30:00.000Z",
+        "value": 310000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_06072024.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2024-05-03T12:30:00.000Z",
+        "value": 315000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_05032024.htm"
+      }
+    },
+    {
+      "month": "2024-04",
+      "cutoff": "2024-06-07T12:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2024-06-07T12:30:00.000Z",
+        "value": 165000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_06072024.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2024-05-03T12:30:00.000Z",
+        "value": 175000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_05032024.htm"
+      }
+    },
+    {
+      "month": "2024-04",
+      "cutoff": "2024-07-05T12:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2024-07-05T12:30:00.000Z",
+        "value": 108000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_07052024.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2024-06-07T12:30:00.000Z",
+        "value": 165000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_06072024.htm"
+      }
+    },
+    {
+      "month": "2024-05",
+      "cutoff": "2024-07-05T12:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2024-07-05T12:30:00.000Z",
+        "value": 218000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_07052024.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2024-06-07T12:30:00.000Z",
+        "value": 272000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_06072024.htm"
+      }
+    },
+    {
+      "month": "2024-05",
+      "cutoff": "2024-08-02T12:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2024-08-02T12:30:00.000Z",
+        "value": 216000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_08022024.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2024-07-05T12:30:00.000Z",
+        "value": 218000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_07052024.htm"
+      }
+    },
+    {
+      "month": "2024-06",
+      "cutoff": "2024-08-02T12:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2024-08-02T12:30:00.000Z",
+        "value": 179000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_08022024.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2024-07-05T12:30:00.000Z",
+        "value": 206000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_07052024.htm"
+      }
+    },
+    {
+      "month": "2024-06",
+      "cutoff": "2024-09-06T12:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2024-09-06T12:30:00.000Z",
+        "value": 118000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_09062024.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2024-08-02T12:30:00.000Z",
+        "value": 179000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_08022024.htm"
+      }
+    },
+    {
+      "month": "2024-07",
+      "cutoff": "2024-09-06T12:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2024-09-06T12:30:00.000Z",
+        "value": 89000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_09062024.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2024-08-02T12:30:00.000Z",
+        "value": 114000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_08022024.htm"
+      }
+    },
+    {
+      "month": "2024-07",
+      "cutoff": "2024-10-04T12:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2024-10-04T12:30:00.000Z",
+        "value": 144000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_10042024.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2024-09-06T12:30:00.000Z",
+        "value": 89000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_09062024.htm"
+      }
+    },
+    {
+      "month": "2024-08",
+      "cutoff": "2024-10-04T12:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2024-10-04T12:30:00.000Z",
+        "value": 159000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_10042024.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2024-09-06T12:30:00.000Z",
+        "value": 142000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_09062024.htm"
+      }
+    },
+    {
+      "month": "2024-08",
+      "cutoff": "2024-11-01T12:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2024-11-01T12:30:00.000Z",
+        "value": 78000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_11012024.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2024-10-04T12:30:00.000Z",
+        "value": 159000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_10042024.htm"
+      }
+    },
+    {
+      "month": "2024-09",
+      "cutoff": "2024-11-01T12:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2024-11-01T12:30:00.000Z",
+        "value": 223000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_11012024.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2024-10-04T12:30:00.000Z",
+        "value": 254000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_10042024.htm"
+      }
+    },
+    {
+      "month": "2024-09",
+      "cutoff": "2024-12-06T13:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2024-12-06T13:30:00.000Z",
+        "value": 255000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_12062024.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2024-11-01T12:30:00.000Z",
+        "value": 223000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_11012024.htm"
+      }
+    },
+    {
+      "month": "2024-10",
+      "cutoff": "2024-12-06T13:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2024-12-06T13:30:00.000Z",
+        "value": 36000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_12062024.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2024-11-01T12:30:00.000Z",
+        "value": 12000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_11012024.htm"
+      }
+    },
+    {
+      "month": "2024-10",
+      "cutoff": "2025-01-10T13:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2025-01-10T13:30:00.000Z",
+        "value": 43000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_01102025.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2024-12-06T13:30:00.000Z",
+        "value": 36000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_12062024.htm"
+      }
+    },
+    {
+      "month": "2024-11",
+      "cutoff": "2025-01-10T13:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2025-01-10T13:30:00.000Z",
+        "value": 212000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_01102025.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2024-12-06T13:30:00.000Z",
+        "value": 227000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_12062024.htm"
+      }
+    },
+    {
+      "month": "2024-11",
+      "cutoff": "2025-02-07T13:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2025-02-07T13:30:00.000Z",
+        "value": 261000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_02072025.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2025-01-10T13:30:00.000Z",
+        "value": 212000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_01102025.htm"
+      }
+    },
+    {
+      "month": "2024-12",
+      "cutoff": "2025-02-07T13:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2025-02-07T13:30:00.000Z",
+        "value": 307000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_02072025.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2025-01-10T13:30:00.000Z",
+        "value": 256000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_01102025.htm"
+      }
+    },
+    {
+      "month": "2024-12",
+      "cutoff": "2025-03-07T13:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2025-03-07T13:30:00.000Z",
+        "value": 323000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_03072025.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2025-02-07T13:30:00.000Z",
+        "value": 307000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_02072025.htm"
+      }
+    },
+    {
+      "month": "2025-01",
+      "cutoff": "2025-03-07T13:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2025-03-07T13:30:00.000Z",
+        "value": 125000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_03072025.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2025-02-07T13:30:00.000Z",
+        "value": 143000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_02072025.htm"
+      }
+    },
+    {
+      "month": "2025-01",
+      "cutoff": "2025-04-04T12:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2025-04-04T12:30:00.000Z",
+        "value": 111000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_04042025.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2025-03-07T13:30:00.000Z",
+        "value": 125000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_03072025.htm"
+      }
+    },
+    {
+      "month": "2025-02",
+      "cutoff": "2025-04-04T12:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2025-04-04T12:30:00.000Z",
+        "value": 117000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_04042025.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2025-03-07T13:30:00.000Z",
+        "value": 151000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_03072025.htm"
+      }
+    },
+    {
+      "month": "2025-02",
+      "cutoff": "2025-05-02T12:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2025-05-02T12:30:00.000Z",
+        "value": 102000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_05022025.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2025-04-04T12:30:00.000Z",
+        "value": 117000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_04042025.htm"
+      }
+    },
+    {
+      "month": "2025-03",
+      "cutoff": "2025-05-02T12:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2025-05-02T12:30:00.000Z",
+        "value": 185000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_05022025.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2025-04-04T12:30:00.000Z",
+        "value": 228000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_04042025.htm"
+      }
+    },
+    {
+      "month": "2025-03",
+      "cutoff": "2025-06-06T12:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2025-06-06T12:30:00.000Z",
+        "value": 120000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_06062025.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2025-05-02T12:30:00.000Z",
+        "value": 185000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_05022025.htm"
+      }
+    },
+    {
+      "month": "2025-04",
+      "cutoff": "2025-06-06T12:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2025-06-06T12:30:00.000Z",
+        "value": 147000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_06062025.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2025-05-02T12:30:00.000Z",
+        "value": 177000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_05022025.htm"
+      }
+    },
+    {
+      "month": "2025-04",
+      "cutoff": "2025-07-03T12:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2025-07-03T12:30:00.000Z",
+        "value": 158000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_07032025.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2025-06-06T12:30:00.000Z",
+        "value": 147000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_06062025.htm"
+      }
+    },
+    {
+      "month": "2025-05",
+      "cutoff": "2025-07-03T12:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2025-07-03T12:30:00.000Z",
+        "value": 144000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_07032025.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2025-06-06T12:30:00.000Z",
+        "value": 139000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_06062025.htm"
+      }
+    },
+    {
+      "month": "2025-05",
+      "cutoff": "2025-08-01T12:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2025-08-01T12:30:00.000Z",
+        "value": 19000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_08012025.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2025-07-03T12:30:00.000Z",
+        "value": 144000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_07032025.htm"
+      }
+    },
+    {
+      "month": "2025-06",
+      "cutoff": "2025-08-01T12:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2025-08-01T12:30:00.000Z",
+        "value": 14000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_08012025.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2025-07-03T12:30:00.000Z",
+        "value": 147000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_07032025.htm"
+      }
+    },
+    {
+      "month": "2025-06",
+      "cutoff": "2025-09-05T12:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2025-09-05T12:30:00.000Z",
+        "value": -13000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_09052025.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2025-08-01T12:30:00.000Z",
+        "value": 14000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_08012025.htm"
+      }
+    },
+    {
+      "month": "2025-07",
+      "cutoff": "2025-09-05T12:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2025-09-05T12:30:00.000Z",
+        "value": 79000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_09052025.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2025-08-01T12:30:00.000Z",
+        "value": 73000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_08012025.htm"
+      }
+    },
+    {
+      "month": "2025-07",
+      "cutoff": "2025-11-20T13:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2025-11-20T13:30:00.000Z",
+        "value": 72000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_11202025.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2025-09-05T12:30:00.000Z",
+        "value": 79000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_09052025.htm"
+      }
+    },
+    {
+      "month": "2025-08",
+      "cutoff": "2025-11-20T13:31:00.000Z",
+      "published": {
+        "stage": 2,
+        "publishedAt": "2025-11-20T13:30:00.000Z",
+        "value": -4000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_11202025.htm"
+      },
+      "collected": {
+        "stage": 1,
+        "publishedAt": "2025-09-05T12:30:00.000Z",
+        "value": 22000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_09052025.htm"
+      }
+    },
+    {
+      "month": "2025-08",
+      "cutoff": "2025-12-16T13:31:00.000Z",
+      "published": {
+        "stage": 3,
+        "publishedAt": "2025-12-16T13:30:00.000Z",
+        "value": -26000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_12162025.htm"
+      },
+      "collected": {
+        "stage": 2,
+        "publishedAt": "2025-11-20T13:30:00.000Z",
+        "value": -4000,
+        "source": "https://www.bls.gov/news.release/archives/empsit_11202025.htm"
+      }
+    }
+  ]
+}

@@ -194,3 +194,31 @@ test('a one-minute decision deadline treats a simultaneous arrival as visible an
   const cli = execFileSync(process.execPath, [path.join(__dirname, 'payroll-backfill.cjs'), '--latency']);
   assert.deepEqual(cli, readFileSync(path.join(__dirname, 'payroll-release-delay.json')));
 });
+
+test('each latency threshold band has exactly the same affected releases at either integer boundary', () => {
+  const series = Backfill.history([historical, earlier, sample]);
+  const sweep = Backfill.releaseLagSweep(series);
+  assert.equal(sweep.comparable, 72);
+  assert.equal(sweep.unavailable, 36);
+  assert.equal(sweep.intervals[0].from, -50000000);
+  assert.equal(sweep.intervals.at(-1).through, 50000000);
+  let next = -50000000;
+  for (const band of sweep.intervals) {
+    assert.equal(band.from, next);
+    const atStart = Backfill.releaseLagThreshold(sweep, band.from);
+    const atEnd = Backfill.releaseLagThreshold(sweep, band.through);
+    assert.deepEqual(atStart.cases, atEnd.cases, String(band.from));
+    const direct = sweep.comparableRows.filter(row =>
+      Math.min(row.collected.value, row.published.value) < band.from &&
+      band.from <= Math.max(row.collected.value, row.published.value));
+    assert.deepEqual(atStart.cases, direct);
+    assert.equal(atStart.cases.length, band.changed);
+    assert.equal(new Set(atStart.cases.map(row => row.month)).size, band.changedMonths);
+    next = band.through + 1;
+  }
+  assert.equal(Backfill.releaseLagThreshold(sweep, 50000).changed, 2);
+  assert.equal(Backfill.releaseLagThreshold(sweep, 270000).changed, 14);
+  assert.equal(Math.max(...sweep.intervals.map(band => band.changed)), 14);
+  const output = execFileSync(process.execPath, [path.join(__dirname, 'payroll-backfill.cjs'), '--latency-sweep']);
+  assert.deepEqual(output, readFileSync(path.join(__dirname, 'payroll-release-lag-sweep.json')));
+});

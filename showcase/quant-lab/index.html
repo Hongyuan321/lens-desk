@@ -263,6 +263,18 @@
           <tbody id="payroll-latency-cases"></tbody>
         </table></div>
         <button id="payroll-latency-download" type="button">下载发布后 60 秒实验</button>
+        <details id="payroll-latency-threshold">
+          <summary>岗位门槛改变时，哪些判断最敏感？</summary>
+          <label for="payroll-latency-value">至少新增岗位数
+            <input id="payroll-latency-value" type="number" min="-50000000" max="50000000" step="1" value="50000" required>
+          </label>
+          <p id="payroll-latency-threshold-status" class="status" role="status"></p>
+          <div class="table-scroll"><table id="payroll-latency-threshold-table" hidden>
+            <thead><tr><th scope="col">统计月</th><th scope="col">当时已公开</th><th scope="col">已经采到</th></tr></thead>
+            <tbody id="payroll-latency-threshold-rows"></tbody>
+          </table></div>
+          <button id="payroll-latency-sweep-export" type="button">下载岗位门槛区间</button>
+        </details>
       </details>
       <label for="payroll-backfill-window" id="payroll-backfill-window-label" hidden>选择逐月明细
         <select id="payroll-backfill-window">
