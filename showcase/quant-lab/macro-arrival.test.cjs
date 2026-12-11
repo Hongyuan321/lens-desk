@@ -126,3 +126,24 @@ test('the committed comparison is reproduced byte for byte by the normal CLI', (
   const output = execFileSync(process.execPath, [join(__dirname, 'macro-arrival.cjs'), 'study']);
   assert.deepEqual(output, readFileSync(join(__dirname, 'macro-arrival-evidence.json')));
 });
+
+test('the exact timeline splits at releases, observations and coverage boundaries', () => {
+  const recorded = Arrival.timeline(dataset, observed, Arrival.timelineExamples.observed);
+  assert.equal(recorded.durationMs, 25000);
+  assert.equal(recorded.anyFlipMs, 22000);
+  assert.deepEqual(recorded.intervals.map(item => [item.durationMs, item.flipped.length, item.summary.unknown]),
+    [[2000, 0, 6], [22000, 3, 1], [1000, 0, 0]]);
+  const assumed = Arrival.timeline(dataset, scenario, Arrival.timelineExamples.scenario);
+  assert.deepEqual(assumed.intervals.map(item => [item.durationMs, item.flipped.map(row => row.key)]),
+    [[1, []], [120000, ['cpi']], [1, []]]);
+  assert.equal(assumed.anyFlipMs, 120000);
+  assert.equal(assumed.rules.find(item => item.key === 'core-cpi').flippedMs, 0);
+  const coverage = Arrival.timeline(dataset, observed, {
+    from: '2026-09-30T23:59:59.999Z', until: '2026-10-01T00:00:00.001Z'
+  });
+  assert.equal(coverage.intervals.length, 2);
+  assert.equal(coverage.intervals.at(-1).from, '2026-10-01T00:00:00.000Z');
+  assert.throws(() => Arrival.timeline(dataset, observed, { from: cpiAt, until: cpiAt }), /起点须早于/);
+  const output = execFileSync(process.execPath, [join(__dirname, 'macro-arrival.cjs'), 'timeline-study']);
+  assert.deepEqual(output, readFileSync(join(__dirname, 'macro-arrival-timeline-evidence.json')));
+});

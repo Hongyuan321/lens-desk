@@ -130,6 +130,42 @@ const MacroArrival = (() => {
       coverage: official.coverage, summary, rows, observations, unmatched };
   }
 
-  return { format, maxBytes, iso, validate, catalog, compare };
+  function timeline(dataset, log, { from, until, threshold } = {}) {
+    if (!iso(from) || !iso(until) || from >= until) throw Error('需要两个 UTC 时间，起点须早于终点。');
+    const releases = catalog(dataset);
+    const { matched } = bind(log, releases);
+    const changes = [...Events.coverageBoundaries, ...Array.from(releases.values(), item => item.publishedAt),
+      ...Array.from(matched.values(), item => item.collectedAt)];
+    const edges = [from, ...[...new Set(changes.filter(at => from < at && at < until))].sort(), until];
+    const byRule = new Map();
+    let anyFlipMs = 0;
+    const intervals = edges.slice(0, -1).map((start, index) => {
+      const end = edges[index + 1];
+      const durationMs = Date.parse(end) - Date.parse(start);
+      const { rows, summary } = compare(dataset, log, { cutoff: start, threshold });
+      if (summary.flipped) anyFlipMs += durationMs;
+      const flipped = [];
+      for (const row of rows) {
+        if (!byRule.has(row.key)) byRule.set(row.key, { key: row.key, label: row.label, flippedMs: 0, unknownMs: 0, notPublishedMs: 0 });
+        const tally = byRule.get(row.key);
+        if (row.status === 'flipped') {
+          tally.flippedMs += durationMs;
+          flipped.push({ key: row.key, label: row.label, byPublication: row.byPublication, byCollection: row.byCollection });
+        }
+        if (row.status === 'unknown') tally.unknownMs += durationMs;
+        if (row.status === 'not-published') tally.notPublishedMs += durationMs;
+      }
+      return { from: start, until: end, durationMs, summary, flipped };
+    });
+    return { format: 'quant-lab-macro-arrival-timeline', version: 1, mode: log.mode, label: log.label, from, until,
+      threshold: threshold ?? 50000, durationMs: Date.parse(until) - Date.parse(from), anyFlipMs, rules: [...byRule.values()], intervals };
+  }
+
+  const timelineExamples = {
+    observed: { from: '2026-12-11T17:33:23.000Z', until: '2026-12-11T17:33:48.000Z' },
+    scenario: { from: '2026-12-10T13:29:59.999Z', until: '2026-12-10T13:32:00.001Z' }
+  };
+
+  return { format, maxBytes, iso, validate, catalog, compare, timeline, timelineExamples };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = MacroArrival;

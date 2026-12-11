@@ -18,6 +18,8 @@
   const arrivalExport = $('macro-arrival-export');
   const arrivalSeal = $('macro-arrival-seal');
   const arrivalDetails = $('macro-arrival');
+  const durationDetails = $('macro-arrival-intervals');
+  const durationExport = $('macro-arrival-interval-download');
   const arrivalLogs = new Map();
   const signed = new Intl.NumberFormat('zh-CN', { signDisplay: 'exceptZero' });
   const intervals = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 3 });
@@ -25,7 +27,7 @@
   let revision = 0;
   let verification = 0;
   let view = 0;
-  let arrivalReport, arrivalRead = 0;
+  let arrivalReport, arrivalTimeline, arrivalRead = 0;
 
   function snapshotHash(payroll, at) {
     return StudyReceipt.digest({ payroll, official: OfficialMacroEvents.snapshotFor(at) });
@@ -101,6 +103,8 @@
 
   function renderArrival() {
     arrivalReport = null;
+    arrivalTimeline = null;
+    durationDetails.hidden = durationExport.disabled = true;
     arrivalSeal.disabled = arrivalExport.disabled = true;
     $('macro-arrival-table').hidden = $('macro-arrival-evidence').hidden = true;
     const log = arrivalLogs.get(arrivalPicker.value);
@@ -155,6 +159,30 @@
     $('macro-arrival-evidence').hidden = observations.length === 0;
     arrivalExport.disabled = false;
     arrivalSeal.disabled = sealing;
+    durationDetails.hidden = !Object.hasOwn(MacroArrival.timelineExamples, arrivalPicker.value);
+    renderArrivalTimeline();
+  }
+
+  function renderArrivalTimeline() {
+    if (!durationDetails.open || durationDetails.hidden || !arrivalReport) return;
+    const log = arrivalLogs.get(arrivalPicker.value);
+    const range = MacroArrival.timelineExamples[arrivalPicker.value];
+    const { threshold } = arrivalReport;
+    arrivalTimeline = MacroArrival.timeline(dataset, log, { ...range, threshold });
+    const seconds = value => intervals.format(value / 1000) + ' 秒';
+    $('macro-arrival-interval-status').textContent =
+      `从开始到结束共 ${seconds(arrivalTimeline.durationMs)}。其中至少一项判断翻转的时间合计 ${seconds(arrivalTimeline.anyFlipMs)}。每段包含开始时点，结束时点归下一段。`;
+    const rows = $('macro-arrival-interval-rows');
+    rows.replaceChildren();
+    for (const item of arrivalTimeline.intervals) {
+      const row = rows.insertRow();
+      row.insertCell().textContent = item.from;
+      row.insertCell().textContent = item.until;
+      row.insertCell().textContent = seconds(item.durationMs);
+      row.insertCell().textContent = item.flipped.map(check => check.label).join('、') ||
+        (item.summary.unknown ? '有信息不足的判断' : '无翻转');
+    }
+    durationExport.disabled = false;
   }
 
   function adjustArrival() {
@@ -309,6 +337,7 @@
   });
   $('macro-reset').addEventListener('click', () => { revision++; use(sample); });
   arrivalPicker.addEventListener('change', adjustArrival);
+  durationDetails.addEventListener('toggle', renderArrivalTimeline);
   checkpoint.addEventListener('change', () => {
     if (!dataset || !checkpoint.value) return;
     selectCutoff(checkpoint.value);
@@ -370,6 +399,9 @@
 
   arrivalExport.addEventListener('click', () => {
     if (arrivalReport) saveEvidence('macro-arrival-' + arrivalReport.cutoff.slice(0, 10) + '.json', arrivalReport);
+  });
+  durationExport.addEventListener('click', () => {
+    if (arrivalTimeline) saveEvidence('macro-arrival-timeline-' + arrivalTimeline.mode + '.json', arrivalTimeline);
   });
   $('macro-export').addEventListener('click', () => saveEvidence(`bls-replay-${active.cutoff.slice(0, 10)}.json`, active));
   async function downloadReceipt(log) {

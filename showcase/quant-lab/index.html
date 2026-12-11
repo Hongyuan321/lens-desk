@@ -122,6 +122,15 @@
             </table>
           </div>
         </details>
+        <details id="macro-arrival-intervals" hidden>
+          <summary>判断分歧持续了多久？</summary>
+          <p id="macro-arrival-interval-status" class="muted"></p>
+          <div class="table-scroll"><table>
+            <thead><tr><th scope="col">开始（UTC）</th><th scope="col">结束时点（UTC）</th><th scope="col">时长</th><th scope="col">翻转的判断</th></tr></thead>
+            <tbody id="macro-arrival-interval-rows"></tbody>
+          </table></div>
+          <button id="macro-arrival-interval-download" type="button">下载分歧区间</button>
+        </details>
       </details>
       <div class="shortcuts">
         <button id="macro-import" type="button">打开 BLS 快照 JSON</button>

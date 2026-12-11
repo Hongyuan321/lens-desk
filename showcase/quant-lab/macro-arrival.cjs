@@ -140,17 +140,20 @@ function runCheckpoints(dataset, log, threshold) {
 async function main([command, ...args]) {
   const options = Object.create(null);
   for (const arg of args) {
-    const match = /^--(snapshot|log|cutoff|threshold|id|out|duration|interval)=(.+)$/.exec(arg);
+    const match = /^--(snapshot|log|cutoff|threshold|id|out|duration|interval|from|until)=(.+)$/.exec(arg);
     if (!match || Object.hasOwn(options, match[1])) throw Error('无效或重复的参数 · ' + arg);
     options[match[1]] = match[2];
   }
-  const { snapshot = dataPath('bls-payrolls.json'), log, cutoff, threshold, id, out, duration, interval } = options;
+  const { snapshot = dataPath('bls-payrolls.json'), log, cutoff, threshold, id, out, duration, interval, from, until } = options;
   if (command !== 'watch' && (duration !== undefined || interval !== undefined)) throw Error('时长和间隔用于 watch。');
+  if (command !== 'timeline' && (from !== undefined || until !== undefined)) throw Error('起止时间用于 timeline。');
   const jobs = threshold === undefined ? undefined : Number(threshold);
   const dataset = await readJson(snapshot);
   let result;
   if (command === 'replay' && log && Arrival.iso(cutoff) && !id) {
     result = Arrival.compare(dataset, await readJson(log), { cutoff, threshold: jobs });
+  } else if (command === 'timeline' && log && cutoff === undefined && !id) {
+    result = Arrival.timeline(dataset, await readJson(log), { from, until, threshold: jobs });
   } else if (['observe', 'watch'].includes(command) && id && cutoff === undefined && threshold === undefined) {
     const existing = log ? await readJson(log) :
       { format: Arrival.format, version: 1, mode: 'observed', label: '本地官方归档采集', checkpoints: [], observations: [] };
@@ -161,13 +164,15 @@ async function main([command, ...args]) {
     const target = captureTarget(dataset, id);
     const { publishedAt, planned, ...identity } = target;
     result = { ...identity, ...(planned ? { scheduledAt: publishedAt } : { publishedAt }) };
-  } else if (command === 'study' && !log && cutoff === undefined && !id) {
+  } else if (['study', 'timeline-study'].includes(command) && !log && cutoff === undefined && !id) {
     const logs = await Promise.all(['macro-arrival-observations.json', 'macro-arrival-scenario.json']
       .map(name => readJson(dataPath(name))));
-    result = { format: 'quant-lab-macro-arrival-study', version: 1,
+    if (command === 'study') result = { format: 'quant-lab-macro-arrival-study', version: 1,
       groups: logs.map(item => runCheckpoints(dataset, item, jobs)) };
+    else result = { format: 'quant-lab-macro-arrival-timeline-study', version: 1,
+      groups: logs.map(item => Arrival.timeline(dataset, item, { ...Arrival.timelineExamples[item.mode], threshold: jobs })) };
   } else {
-    throw Error('用法 · macro-arrival.cjs study | replay --log=journal.json --cutoff=UTC | plan 或 observe --id=公告编号 | watch --id=公告编号 [--duration=180 --interval=10]，可加 --out=新文件.json');
+    throw Error('用法 · macro-arrival.cjs study 或 timeline-study | replay --log=journal.json --cutoff=UTC | timeline --log=journal.json --from=UTC --until=UTC | plan 或 observe --id=公告编号 | watch --id=公告编号 [--duration=180 --interval=10]，可加 --out=新文件.json');
   }
   const text = JSON.stringify(result, null, 2) + '\n';
   if (out) await writeFile(out, text, { flag: 'wx' });

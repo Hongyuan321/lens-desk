@@ -63,6 +63,7 @@ const OfficialMacroEvents = (() => {
     { id: 'tightening-2022', label: '2022 年 5–7 月 · 加息阶段', from: '2022-05-04', until: '2022-08-01' },
     { id: 'releases-2026', label: '2026 年 10 月起 · 近期公告', from: '2026-10-01', until: '2027-01-14' }
   ];
+  const coverageBoundaries = windows.flatMap(window => [window.from, window.until].map(day => day + 'T00:00:00.000Z'));
 
   const presets = [
     ['决议公布前', '2026-12-09T18:59:59.999Z'],
@@ -111,6 +112,6 @@ const OfficialMacroEvents = (() => {
     return { ...payrollReport, officialEvents: atCutoff(payrollReport.cutoff, snapshot) };
   }
 
-  return { events, presets, snapshotFor, replayLink, atCutoff, withEvents };
+  return { events, presets, coverageBoundaries, snapshotFor, replayLink, atCutoff, withEvents };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = OfficialMacroEvents;
