@@ -124,11 +124,19 @@ async function testArrival(page) {
   assert.match(await panel.getByRole('row', { name: /2026-09 非农/ }).innerText(), /\+3,000[\s\S]*\+60,000[\s\S]*判断翻转/);
   const evidence = await download(page, '#macro-arrival-export');
   assert.deepEqual(evidence, require('./macro-arrival.js').compare(payroll, both, { cutoff: both.checkpoints[1].cutoff }));
+  const receipt = await download(page, '#macro-arrival-seal');
+  assert.equal((await MacroReceipt.verify(receipt)).collection.flipped, 3);
   await logs.selectOption('scenario');
   await checkpoints.selectOption('2026-12-10T13:31:59.999Z');
   assert.match(await status.innerText(), /假设情景 · 1／6/);
   await checkpoints.selectOption('2026-12-10T13:32:00.000Z');
   assert.match(await status.innerText(), /假设情景 · 0／6/);
+  await page.locator('#macro-receipt-file').setInputFiles({
+    name: 'dual-clock.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(receipt))
+  });
+  await page.locator('#macro-receipt-preview summary').click();
+  assert.match(await page.locator('#macro-receipt-collection').innerText(), /3／5 项翻转，1 项信息不足/);
+  assert.equal(await cutoff.inputValue(), '2026-12-10T13:32:00.000Z');
   const file = page.locator('#macro-arrival-file');
   await file.setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
   await status.getByText(/打开台账失败/).waitFor();

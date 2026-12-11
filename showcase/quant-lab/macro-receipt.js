@@ -3,6 +3,7 @@ const MacroReceipt = (() => {
   const isNode = typeof module !== 'undefined' && module.exports;
   const Payroll = isNode ? require('./macro-clock.js') : PayrollClock;
   const Events = isNode ? require('./macro-events.js') : OfficialMacroEvents;
+  const Arrival = isNode ? require('./macro-arrival.js') : MacroArrival;
   const Receipt = isNode ? require('./receipt.js') : StudyReceipt;
   const format = 'quant-lab-macro-receipt';
   const maxBytes = 2 * 1024 * 1024;
@@ -60,17 +61,29 @@ const MacroReceipt = (() => {
     }
   }
 
-  async function seal(dataset, config) {
+  function calculation(payrollReplay, sources, version) {
+    const replay = Events.withEvents(payrollReplay, sources.official);
+    if (version === 2) {
+      const { cutoff, threshold } = replay;
+      replay.collection = Arrival.compare(sources.payroll, sources.collectionLog, { cutoff, threshold }, sources.official);
+    }
+    return replay;
+  }
+
+  async function seal(dataset, config, log) {
     const payroll = structuredClone(dataset);
     const replay = Payroll.report(payroll, config);
     const official = structuredClone(Events.snapshotFor(replay.cutoff));
     validateEventSnapshot(official, replay.cutoff);
-    const body = { format, version: 1, sources: { payroll, official }, result: Events.withEvents(replay, official) };
+    const sources = { payroll, official };
+    const version = log === undefined ? 1 : 2;
+    if (version === 2) sources.collectionLog = structuredClone(log);
+    const body = { format, version, sources, result: calculation(replay, sources, version) };
     return { ...body, sha256: await Receipt.digest(body) };
   }
 
   async function verify(receipt) {
-    if (receipt?.format !== format || receipt.version !== 1 || !receipt.sources || !receipt.result ||
+    if (receipt?.format !== format || ![1, 2].includes(receipt.version) || !receipt.sources || !receipt.result ||
         typeof receipt.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(receipt.sha256)) throw Error('宏观回执格式有误。');
     const { sha256, ...body } = receipt;
     if (await Receipt.digest(body) !== sha256) throw Error('回执内容与 SHA-256 不一致。');
@@ -78,10 +91,11 @@ const MacroReceipt = (() => {
     if (!dateValid(cutoff) || !Number.isInteger(threshold)) throw Error('回执缺少有效的回放参数。');
     const { payroll, official } = body.sources;
     validateEventSnapshot(official, cutoff);
-    const replay = Events.withEvents(Payroll.report(payroll, { cutoff, threshold }), official);
+    const replay = calculation(Payroll.report(payroll, { cutoff, threshold }), body.sources, body.version);
     if (await Receipt.digest(replay) !== await Receipt.digest(body.result)) throw Error('回执结果与原始快照重算不一致。');
     return { verified: true, sha256, cutoff, threshold, months: replay.rows.length,
-      releases: official.events.length, changed: replay.changed };
+      releases: official.events.length, changed: replay.changed,
+      ...(replay.collection ? { collection: replay.collection.summary } : {}) };
   }
 
   return { seal, verify, maxBytes };

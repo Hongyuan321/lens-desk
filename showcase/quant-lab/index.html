@@ -104,6 +104,7 @@
           <button id="macro-arrival-import" type="button">打开采集台账 JSON</button>
           <input id="macro-arrival-file" type="file" accept=".json,application/json" hidden>
           <button id="macro-arrival-export" type="button" disabled>下载两种时钟对照</button>
+          <button id="macro-arrival-seal" type="button" disabled>下载双时钟验算回执</button>
           <a class="text-link" href="https://github.com/Hongyuan321/lens-desk/blob/main/showcase/quant-lab/发布时间与采集时间.md">方法与答辩案例</a>
         </div>
         <p id="macro-arrival-status" class="status" role="status">正在加载采集台账。</p>
@@ -147,6 +148,7 @@
           </table>
         </div>
         <p id="macro-receipt-payroll" class="muted"></p>
+        <p id="macro-receipt-collection" class="muted" hidden></p>
         <ul id="macro-receipt-flips" class="macro-versions"></ul>
       </details>
       <label id="macro-link-box" for="macro-share-url" hidden>当前回放链接

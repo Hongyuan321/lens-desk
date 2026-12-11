@@ -16,6 +16,7 @@
   const checkpoint = $('macro-arrival-checkpoint');
   const arrivalStatus = $('macro-arrival-status');
   const arrivalExport = $('macro-arrival-export');
+  const arrivalSeal = $('macro-arrival-seal');
   const arrivalDetails = $('macro-arrival');
   const arrivalLogs = new Map();
   const signed = new Intl.NumberFormat('zh-CN', { signDisplay: 'exceptZero' });
@@ -100,7 +101,7 @@
 
   function renderArrival() {
     arrivalReport = null;
-    arrivalExport.disabled = true;
+    arrivalSeal.disabled = arrivalExport.disabled = true;
     $('macro-arrival-table').hidden = $('macro-arrival-evidence').hidden = true;
     const log = arrivalLogs.get(arrivalPicker.value);
     checkpoint.value = log?.checkpoints.some(item => item.cutoff === cutoff.value) ? cutoff.value : '';
@@ -153,6 +154,7 @@
     $('macro-arrival-table').hidden = false;
     $('macro-arrival-evidence').hidden = observations.length === 0;
     arrivalExport.disabled = false;
+    arrivalSeal.disabled = sealing;
   }
 
   function adjustArrival() {
@@ -370,21 +372,26 @@
     if (arrivalReport) saveEvidence('macro-arrival-' + arrivalReport.cutoff.slice(0, 10) + '.json', arrivalReport);
   });
   $('macro-export').addEventListener('click', () => saveEvidence(`bls-replay-${active.cutoff.slice(0, 10)}.json`, active));
-  seal.addEventListener('click', async () => {
+  async function downloadReceipt(log) {
     if (!active || sealing) return;
     const { cutoff, threshold: chosenThreshold } = active;
-    sealing = seal.disabled = true;
-    receiptStatus.textContent = '正在封存官方快照与回放结果。';
+    sealing = seal.disabled = arrivalSeal.disabled = true;
+    const progress = log ? arrivalStatus : receiptStatus;
+    progress.textContent = log ? '正在封存官方快照、采集台账与回放结果。' : '正在封存官方快照与回放结果。';
     try {
-      const report = await MacroReceipt.seal(dataset, { cutoff, threshold: chosenThreshold });
-      saveEvidence(`macro-receipt-${cutoff.slice(0, 10)}.json`, report);
-      receiptStatus.textContent = `回执已下载 · SHA-256 ${report.sha256.slice(0, 12)}…`;
-    } catch (error) { receiptStatus.textContent = error.message; }
+      const report = await MacroReceipt.seal(dataset, { cutoff, threshold: chosenThreshold }, log);
+      const prefix = log ? 'macro-arrival-receipt-' : 'macro-receipt-';
+      saveEvidence(prefix + cutoff.slice(0, 10) + '.json', report);
+      progress.textContent = `回执已下载 · SHA-256 ${report.sha256.slice(0, 12)}…`;
+    } catch (error) { progress.textContent = error.message; }
     finally {
       sealing = false;
       seal.disabled = !active;
+      arrivalSeal.disabled = !arrivalReport;
     }
-  });
+  }
+  seal.addEventListener('click', () => downloadReceipt());
+  arrivalSeal.addEventListener('click', () => downloadReceipt(arrivalLogs.get(arrivalPicker.value)));
   const receiptInput = $('macro-receipt-file');
 
   function showReceipt(result) {
@@ -393,6 +400,12 @@
       `${coverage.label} · 读数取自这份回执保存的快照。` : '回执的截止时点没有收录 CPI 和利率公告。';
     fillEventRows($('macro-receipt-event-rows'), compare);
     $('macro-receipt-payroll').textContent = `非农门槛 ${result.threshold.toLocaleString('zh-CN')} 个岗位 · ${result.changed} 个月被后续修订改写判断`;
+    const collection = $('macro-receipt-collection');
+    collection.hidden = !result.collection;
+    if (result.collection) {
+      const { summary, mode } = result.collection;
+      collection.textContent = `双时钟 · ${mode === 'observed' ? '实际采集台账' : '假设情景'} · ${summary.flipped}／${summary.comparable} 项翻转，${summary.unknown} 项信息不足`;
+    }
     $('macro-receipt-flips').replaceChildren(...result.rows
       .filter(row => row.asOf && row.passedAsOf !== row.passedLatest)
       .map(row => {

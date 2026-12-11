@@ -77,11 +77,11 @@ const MacroArrival = (() => {
     return { matched, unmatched };
   }
 
-  function compare(dataset, log, config = {}) {
+  function compare(dataset, log, config = {}, officialSnapshot) {
     const payroll = Payroll.report(dataset, config);
     const { cutoff, threshold } = payroll;
-    const official = Events.snapshotFor(cutoff);
-    const { matched, unmatched } = bind(log, catalog(dataset));
+    const official = officialSnapshot ?? Events.snapshotFor(cutoff);
+    const { matched, unmatched } = bind(log, catalog(dataset, official.events));
     const rows = [];
 
     function row(key, label, rule, versions, read, passes) {
