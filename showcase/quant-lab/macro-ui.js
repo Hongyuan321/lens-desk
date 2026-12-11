@@ -308,10 +308,12 @@
     fillEventRows($('macro-receipt-event-rows'), compare);
     $('macro-receipt-payroll').textContent = `非农门槛 ${result.threshold.toLocaleString('zh-CN')} 个岗位 · ${result.changed} 个月被后续修订改写判断`;
     const collection = $('macro-receipt-collection');
-    collection.hidden = !result.collection;
+    const collectionTable = $('macro-receipt-collection-table');
+    collection.hidden = collectionTable.hidden = !result.collection;
     if (result.collection) {
       const { summary, mode } = result.collection;
       collection.textContent = `双时钟 · ${mode === 'observed' ? '实际采集台账' : '假设情景'} · ${summary.flipped}／${summary.comparable} 项翻转，${summary.unknown} 项信息不足`;
+      MacroCollectionUI.fillComparisonRows($('macro-receipt-collection-rows'), result.collection.rows, sourceLink);
     }
     $('macro-receipt-flips').replaceChildren(...result.rows
       .filter(row => row.asOf && row.passedAsOf !== row.passedLatest)

@@ -86,6 +86,7 @@ async function testMacro(page) {
   });
   await upload(receipt);
   const preview = page.locator('#macro-receipt-preview');
+  assert.equal(await page.locator('#macro-receipt-collection-table').isHidden(), true);
   await preview.locator('summary').click();
   assert.match(await preview.locator('#macro-receipt-event-rows tr').first().innerText(), /11 月 CPI[\s\S]*\+3\.7%/);
   assert.match(await preview.locator('#macro-receipt-event-rows tr').first().innerText(), /核心 · 环比 \+0\.2% · 同比 \+2\.9%/);
@@ -169,6 +170,9 @@ async function testArrival(page) {
   });
   await page.locator('#macro-receipt-preview summary').click();
   assert.match(await page.locator('#macro-receipt-collection').innerText(), /3／5 项翻转，1 项信息不足/);
+  const sealedPayroll = page.locator('#macro-receipt-collection-rows').getByRole('row', { name: /2026-09 非农/ });
+  assert.match(await sealedPayroll.innerText(), /\+3,000[\s\S]*\+60,000[\s\S]*判断翻转/);
+  assert.match(await sealedPayroll.getByRole('link').first().getAttribute('href'), /empsit_12042026\.htm$/);
   assert.equal(await cutoff.inputValue(), '2026-12-10T13:32:00.000Z');
   const file = page.locator('#macro-arrival-file');
   await file.setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{}') });

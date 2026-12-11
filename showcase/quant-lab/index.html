@@ -120,7 +120,7 @@
         <details id="macro-arrival-evidence" hidden>
           <summary>查看公告与两种时间</summary>
           <div class="table-scroll">
-            <table><thead><tr><th scope="col">公告</th><th scope="col">公布（UTC）</th><th scope="col">采集（UTC）</th><th scope="col">两者相隔</th></tr></thead>
+            <table><thead><tr><th scope="col">公告</th><th scope="col">公布（UTC）</th><th scope="col">采集（UTC）</th><th scope="col">两者相隔</th><th scope="col">取证方式</th></tr></thead>
               <tbody id="macro-arrival-observations"></tbody>
             </table>
           </div>
@@ -191,6 +191,13 @@
         </div>
         <p id="macro-receipt-payroll" class="muted"></p>
         <p id="macro-receipt-collection" class="muted" hidden></p>
+        <div class="table-scroll">
+          <table id="macro-receipt-collection-table" hidden>
+            <caption>回执里保存的双时钟结果</caption>
+            <thead><tr><th scope="col">指标与判断</th><th scope="col">按发布时间</th><th scope="col">按采集时间</th><th scope="col">结论</th></tr></thead>
+            <tbody id="macro-receipt-collection-rows"></tbody>
+          </table>
+        </div>
         <ul id="macro-receipt-flips" class="macro-versions"></ul>
       </details>
       <label id="macro-link-box" for="macro-share-url" hidden>当前回放链接

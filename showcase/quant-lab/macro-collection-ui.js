@@ -1,6 +1,41 @@
 'use strict';
-const MacroCollectionUI = {
-  mount({ sourceLink, saveEvidence, onCutoff, onShare, onSeal }) {
+const MacroCollectionUI = (() => {
+  const signed = new Intl.NumberFormat('zh-CN', { signDisplay: 'exceptZero' });
+
+  function releaseUnit(key) {
+    if (key === 'fomc') return ' 基点';
+    return key.startsWith('payroll-') ? ' 个岗位' : '%';
+  }
+
+  function fillComparisonRows(table, rows, sourceLink) {
+    const names = { flipped: '判断翻转', 'same-judgment': '版本不同，判断相同', 'same-release': '版本与判断相同',
+      unknown: '信息不足', 'not-published': '未发布或无覆盖' };
+    table.replaceChildren();
+    for (const item of rows) {
+      const row = table.insertRow();
+      const heading = document.createElement('th');
+      heading.scope = 'row';
+      heading.textContent = item.label + ' · ' + item.rule;
+      row.append(heading);
+      const unit = releaseUnit(item.key);
+      for (const version of [item.byPublication, item.byCollection]) {
+        const cell = row.insertCell();
+        if (!version) cell.textContent = '该时点无可用记录';
+        else {
+          const value = version.value === null ? '缺读数' : signed.format(version.value) + unit;
+          const outcome = version.judgment === null ? '' : version.judgment ? '（是）' : '（否）';
+          cell.append(value + outcome + ' · ', sourceLink(version, version.id));
+        }
+      }
+      const result = row.insertCell();
+      result.textContent = names[item.status];
+      if (item.collection === 'later') result.append(' · 最新公告稍后采到');
+      if (item.collection === 'no-record') result.append(' · 最新公告无采集记录');
+      if (item.status === 'flipped') result.className = 'macro-emphasis';
+    }
+  }
+
+  function mount({ sourceLink, saveEvidence, onCutoff, onShare, onSeal }) {
     const $ = id => document.getElementById(id);
     const arrivalPicker = $('macro-arrival-log');
     const checkpoint = $('macro-arrival-checkpoint');
@@ -21,16 +56,10 @@ const MacroCollectionUI = {
     const channelLinkStatus = $('macro-channel-link-status');
     const channelPolicyDetails = $('macro-channel-policy');
     const arrivalLogs = new Map();
-    const signed = new Intl.NumberFormat('zh-CN', { signDisplay: 'exceptZero' });
     const intervals = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 3 });
     let dataset, active, cutoffValue, canShare = false, sealing = false;
     let arrivalReport, arrivalTimeline, arrivalFreshness, arrivalRead = 0;
     let channels, channelReport, channelPolicyReport;
-
-    function releaseUnit(key) {
-      if (key === 'fomc') return ' 基点';
-      return key.startsWith('payroll-') ? ' 个岗位' : '%';
-    }
 
     function renderArrival() {
       arrivalReport = null;
@@ -53,40 +82,17 @@ const MacroCollectionUI = {
       const mode = log.mode === 'observed' ? '实际采集台账' : '假设情景';
       arrivalStatus.textContent = `${mode} · ${summary.flipped}／${summary.comparable} 项可比较判断翻转，${summary.unknown} 项信息不足，${summary.notPublished} 项未发布或无快照覆盖。` +
         (unmatched.length ? `当前快照没有匹配到 ${unmatched.length} 条采集记录。` : '');
-      const names = { flipped: '判断翻转', 'same-judgment': '版本不同，判断相同', 'same-release': '版本与判断相同',
-        unknown: '信息不足', 'not-published': '未发布或无覆盖' };
-      const table = $('macro-arrival-rows');
-      table.replaceChildren();
-      for (const item of rows) {
-        const row = table.insertRow();
-        const heading = document.createElement('th');
-        heading.scope = 'row';
-        heading.textContent = item.label + ' · ' + item.rule;
-        row.append(heading);
-        const unit = releaseUnit(item.key);
-        for (const version of [item.byPublication, item.byCollection]) {
-          const cell = row.insertCell();
-          if (!version) cell.textContent = '该时点无可用记录';
-          else {
-            const value = version.value === null ? '缺读数' : signed.format(version.value) + unit;
-            const outcome = version.judgment === null ? '' : version.judgment ? '（是）' : '（否）';
-            cell.append(value + outcome + ' · ', sourceLink(version, version.id));
-          }
-        }
-        const result = row.insertCell();
-        result.textContent = names[item.status];
-        if (item.collection === 'later') result.append(' · 最新公告稍后采到');
-        if (item.collection === 'no-record') result.append(' · 最新公告无采集记录');
-        if (item.status === 'flipped') result.className = 'macro-emphasis';
-      }
+      fillComparisonRows($('macro-arrival-rows'), rows, sourceLink);
       const history = $('macro-arrival-observations');
       history.replaceChildren();
+      const methodNames = { 'archive-lookup': '官方归档查询', 'http-body': '已校验的 HTTP 正文' };
       for (const item of observations) {
         const row = history.insertRow();
         row.insertCell().append(sourceLink(item));
         row.insertCell().textContent = item.publishedAt;
         row.insertCell().textContent = item.collectedAt;
         row.insertCell().textContent = `${intervals.format(item.delayMs / 1000)} 秒`;
+        row.insertCell().textContent = methodNames[item.evidence?.method] ?? '假设采集时点';
       }
       $('macro-arrival-table').hidden = false;
       $('macro-arrival-evidence').hidden = observations.length === 0;
@@ -332,4 +338,6 @@ const MacroCollectionUI = {
       }
     };
   }
-};
+
+  return { mount, fillComparisonRows };
+})();
