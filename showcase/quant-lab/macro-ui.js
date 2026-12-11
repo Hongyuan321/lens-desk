@@ -29,6 +29,7 @@
   const channelDownload = $('macro-channel-export');
   const channelShare = $('macro-channel-share');
   const channelLinkStatus = $('macro-channel-link-status');
+  const channelPolicyDetails = $('macro-channel-policy');
   const arrivalLogs = new Map();
   const signed = new Intl.NumberFormat('zh-CN', { signDisplay: 'exceptZero' });
   const intervals = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 3 });
@@ -37,7 +38,7 @@
   let verification = 0;
   let view = 0;
   let arrivalReport, arrivalTimeline, arrivalFreshness, arrivalRead = 0;
-  let channels, channelReport;
+  let channels, channelReport, channelPolicyReport;
 
   function snapshotHash(payroll, at) {
     return StudyReceipt.digest({ payroll, official: OfficialMacroEvents.snapshotFor(at) });
@@ -231,6 +232,8 @@
 
   function renderChannels() {
     channelReport = null;
+    channelPolicyReport = null;
+    channelPolicyDetails.hidden = true;
     channelShare.disabled = channelDownload.disabled = true;
     $('macro-channel-table').hidden = true;
     if (!active || !channels || !channelDetails.open) return;
@@ -264,6 +267,26 @@
     $('macro-channel-table').hidden = !rows.rows.length;
     channelDownload.disabled = false;
     channelShare.disabled = dataset !== sample;
+    channelPolicyDetails.hidden = false;
+    renderChannelPolicies();
+  }
+
+  function renderChannelPolicies() {
+    if (!channelPolicyDetails.open || !channelReport) return;
+    const { cutoff, threshold } = channelReport;
+    channelPolicyReport = MacroArrival.channelPolicies(dataset, channels.left, channels.right, { cutoff, threshold });
+    const rows = $('macro-channel-policy-rows');
+    rows.replaceChildren();
+    for (const policy of channelPolicyReport.policies) {
+      const row = rows.insertRow();
+      row.insertCell().textContent = policy.label;
+      const cpi = policy.result.rows.find(item => item.key === 'cpi')?.byCollection;
+      const readout = row.insertCell();
+      if (cpi) readout.append(`${cpi.label} · ${signed.format(cpi.value)}% · `, sourceLink(cpi, '原公告'));
+      else readout.textContent = '无可用版本';
+      const { comparable, flipped, unknown } = policy.result.summary;
+      row.insertCell().textContent = `${flipped}／${comparable} 项判断不同，${unknown} 项信息不足`;
+    }
   }
 
   function selectCutoff(at) {
@@ -428,6 +451,7 @@
   durationDetails.addEventListener('toggle', renderArrivalTimeline);
   freshnessDetails.addEventListener('toggle', renderFreshness);
   channelDetails.addEventListener('toggle', renderChannels);
+  channelPolicyDetails.addEventListener('toggle', renderChannelPolicies);
   channelCheckpoint.addEventListener('change', () => {
     if (!dataset || !channelCheckpoint.value) return;
     selectCutoff(channelCheckpoint.value);
@@ -515,6 +539,9 @@
   });
   channelDownload.addEventListener('click', () => {
     if (channelReport) saveEvidence('macro-channel-comparison.json', channelReport);
+  });
+  $('macro-channel-policy-export').addEventListener('click', () => {
+    if (channelPolicyReport) saveEvidence('macro-channel-policies.json', channelPolicyReport);
   });
   $('macro-export').addEventListener('click', () => saveEvidence(`bls-replay-${active.cutoff.slice(0, 10)}.json`, active));
   async function downloadReceipt(log) {

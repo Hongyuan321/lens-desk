@@ -187,3 +187,21 @@ test('a freshness rule trades coverage for abstention and measures age from publ
     '--log=' + join(__dirname, 'macro-arrival-scenario.json'), '--cutoff=' + cutoff]);
   assert.deepEqual(output, readFileSync(join(__dirname, 'macro-arrival-freshness-evidence.json')));
 });
+
+test('channel adoption can use the first sighting or wait for the same release in both logs', () => {
+  const { left, right, checkpoints } = require('./macro-arrival-channels.json');
+  const { cutoff } = checkpoints[1];
+  const report = Arrival.channelPolicies(dataset, left, right, { cutoff });
+  const [first, both] = report.policies.map(policy => find(policy.result, 'cpi'));
+  assert.equal(first.byCollection.id, 'cpi-2026-11');
+  assert.equal(first.status, 'same-release');
+  assert.equal(both.byCollection.id, 'cpi-2026-10');
+  assert.equal(both.status, 'flipped');
+  const settled = Arrival.channelPolicies(dataset, left, right, { cutoff: checkpoints[2].cutoff });
+  assert(settled.policies.every(policy => find(policy.result, 'cpi').status === 'same-release'));
+  const noOldPdf = { ...right, observations: right.observations.slice(1) };
+  const partial = Arrival.channelPolicies(dataset, left, noOldPdf, { cutoff });
+  assert.equal(find(partial.policies[1].result, 'cpi').status, 'unknown');
+  const output = execFileSync(process.execPath, [join(__dirname, 'macro-arrival.cjs'), 'channel-policy-study']);
+  assert.deepEqual(output, readFileSync(join(__dirname, 'macro-arrival-channel-policies.json')));
+});

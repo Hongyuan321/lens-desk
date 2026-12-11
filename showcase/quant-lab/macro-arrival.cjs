@@ -147,7 +147,9 @@ async function main([command, ...args]) {
   const { snapshot = dataPath('bls-payrolls.json'), log, cutoff, threshold, id, out, duration, interval, from, until, left, right } = options;
   if (command !== 'watch' && (duration !== undefined || interval !== undefined)) throw Error('时长和间隔用于 watch。');
   if (command !== 'timeline' && (from !== undefined || until !== undefined)) throw Error('起止时间用于 timeline。');
-  if (command !== 'channels' && (left !== undefined || right !== undefined)) throw Error('左右台账用于 channels。');
+  if (!['channels', 'channel-policies'].includes(command) && (left !== undefined || right !== undefined)) {
+    throw Error('左右台账用于 channels 或 channel-policies。');
+  }
   const jobs = threshold === undefined ? undefined : Number(threshold);
   const dataset = await readJson(snapshot);
   let result;
@@ -156,13 +158,17 @@ async function main([command, ...args]) {
     if (command === 'freshness') result = Arrival.freshness(result);
   } else if (command === 'timeline' && log && cutoff === undefined && !id) {
     result = Arrival.timeline(dataset, await readJson(log), { from, until, threshold: jobs });
-  } else if (command === 'channels' && left && right && !log && Arrival.iso(cutoff) && !id) {
+  } else if (['channels', 'channel-policies'].includes(command) && left && right && !log && Arrival.iso(cutoff) && !id) {
     const [a, b] = await Promise.all([readJson(left), readJson(right)]);
-    result = Arrival.compareChannels(dataset, a, b, { cutoff, threshold: jobs });
-  } else if (command === 'channel-study' && !log && cutoff === undefined && !id) {
+    const run = command === 'channels' ? Arrival.compareChannels : Arrival.channelPolicies;
+    result = run(dataset, a, b, { cutoff, threshold: jobs });
+  } else if (['channel-study', 'channel-policy-study'].includes(command) && !log && cutoff === undefined && !id) {
     const study = Arrival.validateChannelStudy(await readJson(dataPath('macro-arrival-channels.json')));
-    result = { format: 'quant-lab-macro-arrival-channel-results', version: 1, cases: study.checkpoints.map(item => ({
-      label: item.label, result: Arrival.compareChannels(dataset, study.left, study.right, { cutoff: item.cutoff, threshold: jobs })
+    const pair = command === 'channel-study';
+    const run = pair ? Arrival.compareChannels : Arrival.channelPolicies;
+    result = { format: pair ? 'quant-lab-macro-arrival-channel-results' : 'quant-lab-macro-channel-policy-study',
+      version: 1, cases: study.checkpoints.map(item => ({
+        label: item.label, result: run(dataset, study.left, study.right, { cutoff: item.cutoff, threshold: jobs })
     })) };
   } else if (['observe', 'watch'].includes(command) && id && cutoff === undefined && threshold === undefined) {
     const existing = log ? await readJson(log) :
@@ -182,7 +188,7 @@ async function main([command, ...args]) {
     else result = { format: 'quant-lab-macro-arrival-timeline-study', version: 1,
       groups: logs.map(item => Arrival.timeline(dataset, item, { ...Arrival.timelineExamples[item.mode], threshold: jobs })) };
   } else {
-    throw Error('用法 · macro-arrival.cjs study、timeline-study 或 channel-study | replay 或 freshness --log=journal.json --cutoff=UTC | timeline --log=journal.json --from=UTC --until=UTC | channels --left=a.json --right=b.json --cutoff=UTC | plan 或 observe --id=公告编号 | watch --id=公告编号 [--duration=180 --interval=10]，可加 --out=新文件.json');
+    throw Error('用法 · macro-arrival.cjs study、timeline-study、channel-study 或 channel-policy-study | replay 或 freshness --log=journal.json --cutoff=UTC | timeline --log=journal.json --from=UTC --until=UTC | channels 或 channel-policies --left=a.json --right=b.json --cutoff=UTC | plan 或 observe --id=公告编号 | watch --id=公告编号 [--duration=180 --interval=10]，可加 --out=新文件.json');
   }
   const text = JSON.stringify(result, null, 2) + '\n';
   if (out) await writeFile(out, text, { flag: 'wx' });

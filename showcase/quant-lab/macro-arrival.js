@@ -35,7 +35,7 @@ const MacroArrival = (() => {
   function validate(log) {
     if (log?.format !== format || log.version !== 1 || !['observed', 'scenario'].includes(log.mode) ||
         typeof log.label !== 'string' || !log.label.trim() || log.label.length > 80 ||
-        !Array.isArray(log.observations) || log.observations.length > 240 ||
+        !Array.isArray(log.observations) || log.observations.length > 300 ||
         !Array.isArray(log.checkpoints) || log.checkpoints.length > 20) throw Error('采集台账格式有误。');
     const ids = new Set();
     for (const observation of log.observations) {
@@ -210,6 +210,37 @@ const MacroArrival = (() => {
     return study;
   }
 
+  function channelPolicies(dataset, left, right, config) {
+    const { cutoff, threshold } = Payroll.report(dataset, config);
+    const official = Events.snapshotFor(cutoff);
+    const releases = catalog(dataset, official.events);
+    const { matched: a, unmatched: leftUnmatched } = bind(left, releases);
+    const { matched: b, unmatched: rightUnmatched } = bind(right, releases);
+    if (left.mode !== right.mode) throw Error('两条采集渠道须使用同一种台账类型。');
+    const earliest = [];
+    const confirmed = [];
+    for (const id of new Set([...a.keys(), ...b.keys()])) {
+      const first = a.get(id);
+      const second = b.get(id);
+      if (!first || !second) {
+        earliest.push(first ?? second);
+        continue;
+      }
+      const leftFirst = first.collectedAt <= second.collectedAt;
+      earliest.push(leftFirst ? first : second);
+      confirmed.push(leftFirst ? second : first);
+    }
+    const proposals = [
+      { id: 'any', label: '任一路取到即采用', observations: earliest },
+      { id: 'both', label: '两路都取到再采用', observations: confirmed }
+    ];
+    const policies = proposals.map(({ id, label, observations }) => ({
+      id, label, result: compare(dataset, { ...left, label, observations }, { cutoff, threshold }, official)
+    }));
+    return { format: 'quant-lab-macro-channel-policies', version: 1, leftLabel: left.label, rightLabel: right.label,
+      mode: left.mode, cutoff, threshold, unmatched: { left: leftUnmatched, right: rightUnmatched }, policies };
+  }
+
   function freshness(report) {
     const cutoff = Date.parse(report.cutoff);
     const day = 86400000;
@@ -238,6 +269,6 @@ const MacroArrival = (() => {
   }
 
   return { format, maxBytes, iso, validate, catalog, compare, timeline, timelineExamples,
-    compareChannels, validateChannelStudy, freshness };
+    compareChannels, validateChannelStudy, channelPolicies, freshness };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = MacroArrival;
