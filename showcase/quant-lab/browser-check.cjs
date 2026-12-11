@@ -241,6 +241,14 @@ async function testArrival(page, url) {
   await page.getByText('台账与分享链接一致。').waitFor();
 }
 
+async function testShortDemo(page, url) {
+  await page.goto(url + '#quick-review');
+  await page.getByRole('link', { name: '直接复跑两批归档实测' }).press('Enter');
+  await page.getByText(/实际采集台账 · 3／5 项可比较判断翻转/).waitFor();
+  assert.equal(await page.locator('#macro-cutoff').inputValue(), '2026-12-11T17:33:45.000Z');
+  assert.equal(await page.locator('#macro-arrival').evaluate(element => element.open), true);
+}
+
 async function main(args) {
   if (args.length > 1 || (args.length && !['--static', '--pages'].includes(args[0]))) {
     throw Error('用法 · browser-check.cjs [--static | --pages]');
@@ -265,6 +273,7 @@ async function main(args) {
     await testMacro(page);
     await testAudit(page, Boolean(server));
     await testArrival(page, url);
+    await testShortDemo(page, url);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(pageErrors, []);
     const target = staticMode ? 'static Pages layout' : pages ? 'deployed GitHub Pages' : 'local study server';

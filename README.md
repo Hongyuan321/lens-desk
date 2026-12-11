@@ -14,7 +14,7 @@
 
 **项目迭代** · [12 月 9 日报告与复现方式](docs/迭代报告-2026-12-09.md)
 
-**开源量化研究** · [砺算研究台](showcase/quant-lab/) · [三分钟复跑](https://hongyuan321.github.io/lens-desk/showcase/quant-lab/#quick-review) · [研究路线](showcase/quant-lab/研究路线.md) · [评审复跑](showcase/quant-lab/评审复跑.md)
+**开源量化研究** · [砺算研究台](showcase/quant-lab/) · [三分钟复跑](https://hongyuan321.github.io/lens-desk/showcase/quant-lab/#quick-review) · [研究路线](showcase/quant-lab/研究路线.md) · [评审复跑](showcase/quant-lab/评审复跑.md) · [双时钟实测](showcase/quant-lab/发布时间与采集时间.md) · [项目设计总览](showcase/quant-lab/项目设计总览.md)
 
 ## 运行
 
