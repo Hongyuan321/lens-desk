@@ -16,6 +16,7 @@ const assets = {
   '/macro-clock.js': ['macro-clock.js', 'text/javascript'], '/macro-ui.js': ['macro-ui.js', 'text/javascript'],
   '/macro-events.js': ['macro-events.js', 'text/javascript'],
   '/macro-arrival.js': ['macro-arrival.js', 'text/javascript'],
+  '/macro-collection-ui.js': ['macro-collection-ui.js', 'text/javascript'],
   '/macro-arrival-observations.json': ['macro-arrival-observations.json', 'application/json'],
   '/macro-arrival-scenario.json': ['macro-arrival-scenario.json', 'application/json'],
   '/macro-arrival-channels.json': ['macro-arrival-channels.json', 'application/json'],

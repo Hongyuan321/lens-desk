@@ -110,6 +110,8 @@ node showcase/quant-lab/browser-check.cjs
 | [共享账本](../quant-clock/engine.js) | 成交、收费、连续净值和前视边界校验 |
 | [audit.js](audit.js) / [gateway.cjs](gateway.cjs) | 有限的检查工具、模型选择校验和重算 |
 | [receipt.js](receipt.js) / [cli.cjs](cli.cjs) | 实验摘要、独立验算和批量种子运行 |
+| [macro-ui.js](macro-ui.js) / [macro-collection-ui.js](macro-collection-ui.js) | 宏观截止时间与官方回放、采集面板与渠道对照的浏览器交互 |
+| [macro-arrival.js](macro-arrival.js) / [macro-arrival.cjs](macro-arrival.cjs) | 双时钟和渠道的共享计算、采集命令与独立复跑 |
 | [study.test.cjs](study.test.cjs) | 时间隔离、未来价格扰动、跨折连续性、费用、模型、复算与 HTTP 契约 |
 
 新增候选时先给出编号、使用的最晚价格和比较基准。附一个未来价格扰动样例，以及一份能通过 `verify` 的最小复现。测试结果变化时记录版本和原因，避免只更新收益截图。项目使用仓库根目录的 [MIT 许可证](../../LICENSE)。
