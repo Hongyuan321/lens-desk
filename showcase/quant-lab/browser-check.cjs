@@ -171,10 +171,26 @@ async function testArrival(page) {
   await file.setInputFiles({ name: 'recorded.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(both)) });
   await status.getByText(/实际采集台账/).waitFor();
   assert.equal(await logs.inputValue(), 'imported');
+  assert.equal(await page.locator('#macro-arrival-share').isDisabled(), true);
   await page.goto(url + '?at=2026-12-10T13%3A31%3A59.999Z&arrival=scenario#macro-arrival');
   await status.getByText(/假设情景 · 1／6/).waitFor();
   assert.equal(await cutoff.inputValue(), '2026-12-10T13:31:59.999Z');
   assert.equal(await panel.evaluate(element => element.open), true);
+  await page.locator('#macro-arrival-share').click();
+  const shareField = page.locator('#macro-share-url');
+  await shareField.waitFor();
+  const arrivalLink = new URL(await shareField.inputValue());
+  assert.equal(arrivalLink.hash, '#macro-arrival');
+  assert.equal(arrivalLink.searchParams.get('arrival'), 'scenario');
+  assert.match(arrivalLink.searchParams.get('ledger'), /^[0-9a-f]{64}$/);
+  await page.goto(arrivalLink.href);
+  const ledgerStatus = page.locator('#macro-arrival-link-status');
+  await ledgerStatus.getByText('台账与分享链接一致。').waitFor();
+  const revised = { ...require('./macro-arrival-scenario.json'), label: '更新后的情景标题' };
+  await page.route('**/macro-arrival-scenario.json', route => route.fulfill({ json: revised }), { times: 1 });
+  await page.reload();
+  await ledgerStatus.getByText(/台账已更新/).waitFor();
+  assert.equal(await cutoff.inputValue(), '2026-12-10T13:31:59.999Z');
   const channels = require('./macro-arrival-channels.json');
   await page.locator('#macro-arrival-channels summary').press('Enter');
   await page.locator('#macro-channel-checkpoint').selectOption(channels.checkpoints[1].cutoff);
@@ -182,6 +198,13 @@ async function testArrival(page) {
   const rightSource = page.locator('#macro-channel-rows tr').first().getByRole('link', { name: '采集来源' }).last();
   assert.match(await rightSource.getAttribute('href'), /cpi_11102026\.pdf$/);
   assert.equal((await download(page, '#macro-channel-export')).summary.flipped, 1);
+  await page.locator('#macro-channel-share').click();
+  await shareField.waitFor();
+  const channelLink = new URL(await shareField.inputValue());
+  assert.equal(channelLink.hash, '#macro-arrival-channels');
+  assert.match(channelLink.searchParams.get('ledger'), /^[0-9a-f]{64}$/);
+  await page.goto(channelLink.href);
+  await page.getByText('台账与分享链接一致。').waitFor();
 }
 
 async function main() {

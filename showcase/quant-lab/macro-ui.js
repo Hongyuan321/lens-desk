@@ -17,6 +17,8 @@
   const arrivalStatus = $('macro-arrival-status');
   const arrivalExport = $('macro-arrival-export');
   const arrivalSeal = $('macro-arrival-seal');
+  const arrivalShare = $('macro-arrival-share');
+  const arrivalLinkStatus = $('macro-arrival-link-status');
   const arrivalDetails = $('macro-arrival');
   const durationDetails = $('macro-arrival-intervals');
   const durationExport = $('macro-arrival-interval-download');
@@ -25,6 +27,8 @@
   const channelCheckpoint = $('macro-channel-checkpoint');
   const channelStatus = $('macro-channel-status');
   const channelDownload = $('macro-channel-export');
+  const channelShare = $('macro-channel-share');
+  const channelLinkStatus = $('macro-channel-link-status');
   const arrivalLogs = new Map();
   const signed = new Intl.NumberFormat('zh-CN', { signDisplay: 'exceptZero' });
   const intervals = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 3 });
@@ -118,7 +122,7 @@
     arrivalFreshness = null;
     durationDetails.hidden = durationExport.disabled = true;
     freshnessDetails.hidden = true;
-    arrivalSeal.disabled = arrivalExport.disabled = true;
+    arrivalShare.disabled = arrivalSeal.disabled = arrivalExport.disabled = true;
     $('macro-arrival-table').hidden = $('macro-arrival-evidence').hidden = true;
     const log = arrivalLogs.get(arrivalPicker.value);
     checkpoint.value = log?.checkpoints.some(item => item.cutoff === cutoff.value) ? cutoff.value : '';
@@ -172,6 +176,7 @@
     $('macro-arrival-evidence').hidden = observations.length === 0;
     arrivalExport.disabled = false;
     arrivalSeal.disabled = sealing;
+    arrivalShare.disabled = dataset !== sample || arrivalPicker.value === 'imported';
     durationDetails.hidden = !Object.hasOwn(MacroArrival.timelineExamples, arrivalPicker.value);
     freshnessDetails.hidden = false;
     renderArrivalTimeline();
@@ -217,6 +222,7 @@
   }
 
   function adjustArrival() {
+    arrivalLinkStatus.textContent = '';
     const log = arrivalLogs.get(arrivalPicker.value);
     checkpoint.replaceChildren(new Option('选择时点', ''), ...(log?.checkpoints ?? []).map(item => new Option(item.label, item.cutoff)));
     checkpoint.disabled = !log?.checkpoints.length || !dataset;
@@ -225,7 +231,7 @@
 
   function renderChannels() {
     channelReport = null;
-    channelDownload.disabled = true;
+    channelShare.disabled = channelDownload.disabled = true;
     $('macro-channel-table').hidden = true;
     if (!active || !channels || !channelDetails.open) return;
     channelCheckpoint.value = channels.checkpoints.some(item => item.cutoff === active.cutoff) ? active.cutoff : '';
@@ -257,6 +263,7 @@
     }
     $('macro-channel-table').hidden = !rows.rows.length;
     channelDownload.disabled = false;
+    channelShare.disabled = dataset !== sample;
   }
 
   function selectCutoff(at) {
@@ -352,6 +359,17 @@
     }
   }
 
+  async function checkLinkedLedger(source, resultStatus, stillSelected = () => true) {
+    const expected = new URLSearchParams(location.search).get('ledger');
+    if (expected === null || !source) return;
+    try {
+      if (!/^[0-9a-f]{64}$/.test(expected)) throw Error('台账摘要格式有误。');
+      const matches = await StudyReceipt.digest(source) === expected;
+      if (stillSelected()) resultStatus.textContent = matches ? '台账与分享链接一致。' :
+        '台账已更新。该链接使用当前台账，当时的结果可从原回执或下载证据复查。';
+    } catch (error) { if (stillSelected()) resultStatus.textContent = error.message; }
+  }
+
   function use(data, useLinkedState = false) {
     const { releases, histories } = PayrollClock.compile(data);
     const events = new Map(OfficialMacroEvents.events.map(event => [event.at, event.label + (event.scheduled ? '（仅日程）' : '')]));
@@ -441,30 +459,42 @@
       if (request === arrivalRead) arrivalStatus.textContent = '打开台账失败 · ' + error.message;
     }
   });
-  share.addEventListener('click', async () => {
+  async function copyReplay({ anchor = 'macro-clock', resultStatus = shareStatus, ledger, arrival } = {}) {
+    if (!active || dataset !== sample) return;
     const sharedView = ++view;
+    const stillSelected = () => sharedView === view && (!arrival ||
+      (arrivalPicker.value === arrival && arrivalLogs.get(arrival) === ledger));
     const url = new URL(location.href);
     const params = new URLSearchParams({ at: active.cutoff, jobs: active.threshold, month: month.value });
-    try { params.set('snapshot', await snapshotHash(sample, active.cutoff)); }
+    if (arrival) params.set('arrival', arrival);
+    try {
+      params.set('snapshot', await snapshotHash(sample, active.cutoff));
+      if (ledger) params.set('ledger', await StudyReceipt.digest(ledger));
+    }
     catch { /* The state link still works when SHA-256 is unavailable. */ }
-    if (sharedView !== view) return;
+    if (!stillSelected()) return;
     url.search = params.toString();
-    url.hash = 'macro-clock';
+    url.hash = anchor;
     const field = $('macro-share-url');
     field.value = url.href;
     shareBox.hidden = false;
     try {
       await navigator.clipboard.writeText(field.value);
-      if (sharedView === view) shareStatus.textContent = params.has('snapshot') ?
+      if (stillSelected()) resultStatus.textContent = params.has('snapshot') ?
         '已复制回放参数与快照摘要。' : '已复制回放参数。当前环境无法计算快照摘要。';
     } catch {
-      if (sharedView === view) {
+      if (stillSelected()) {
         field.focus();
         field.select();
-        shareStatus.textContent = params.has('snapshot') ? '可以手动复制上方链接。' : '可以手动复制上方链接。当前环境无法计算快照摘要。';
+        resultStatus.textContent = params.has('snapshot') ? '可以手动复制回放链接。' : '可以手动复制回放链接。当前环境无法计算快照摘要。';
       }
     }
-  });
+  }
+  share.addEventListener('click', () => copyReplay());
+  arrivalShare.addEventListener('click', () => copyReplay({ anchor: 'macro-arrival', resultStatus: arrivalLinkStatus,
+    ledger: arrivalLogs.get(arrivalPicker.value), arrival: arrivalPicker.value }));
+  channelShare.addEventListener('click', () => copyReplay({ anchor: 'macro-arrival-channels',
+    resultStatus: channelLinkStatus, ledger: channels }));
   function saveEvidence(filename, data) {
     const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + '\n'], { type: 'application/json' }));
     const link = document.createElement('a');
@@ -595,6 +625,9 @@
       if (!arrivalLogs.has(arrivalPicker.value)) arrivalPicker.value = arrivalLogs.keys().next().value;
       arrivalPicker.disabled = false;
       adjustArrival();
+      if (location.hash === '#macro-arrival') {
+        checkLinkedLedger(arrivalLogs.get(requested), arrivalLinkStatus, () => arrivalPicker.value === requested);
+      }
     } else arrivalStatus.textContent = '仓库采集台账加载失败。可以打开本机台账 JSON。';
   });
   fetch('macro-arrival-channels.json').then(response => {
@@ -605,6 +638,7 @@
     channelCheckpoint.replaceChildren(new Option('选择时点', ''), ...channels.checkpoints.map(item => new Option(item.label, item.cutoff)));
     channelCheckpoint.disabled = !dataset;
     renderChannels();
+    if (location.hash === '#macro-arrival-channels') checkLinkedLedger(channels, channelLinkStatus);
   }).catch(error => {
     channelStatus.textContent = '打开渠道台账失败 · ' + error.message;
   });
