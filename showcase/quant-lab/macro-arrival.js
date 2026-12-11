@@ -210,6 +210,34 @@ const MacroArrival = (() => {
     return study;
   }
 
-  return { format, maxBytes, iso, validate, catalog, compare, timeline, timelineExamples, compareChannels, validateChannelStudy };
+  function freshness(report) {
+    const cutoff = Date.parse(report.cutoff);
+    const day = 86400000;
+    const ages = report.rows.map(row => row.byCollection ? cutoff - Date.parse(row.byCollection.publishedAt) : null);
+    const policies = [null, 1, 7, 30, 62].map(maxAgeDays => {
+      const rows = report.rows.map((row, index) => {
+        const ageMs = ages[index];
+        const rejected = maxAgeDays !== null && typeof row.byCollection?.judgment === 'boolean' && ageMs > maxAgeDays * day;
+        return { key: row.key, label: row.label, ageMs, official: row.byPublication,
+          observed: row.byCollection, chosen: rejected ? null : row.byCollection, status: rejected ? 'stale' : row.status };
+      });
+      const summary = { comparable: 0, flipped: 0, stale: 0, unknown: 0, notPublished: 0 };
+      for (const row of rows) {
+        if (row.status === 'stale') summary.stale++;
+        else if (row.status === 'unknown') summary.unknown++;
+        else if (row.status === 'not-published') summary.notPublished++;
+        else {
+          summary.comparable++;
+          if (row.status === 'flipped') summary.flipped++;
+        }
+      }
+      return { maxAgeDays, summary, rows };
+    });
+    return { format: 'quant-lab-macro-arrival-freshness', version: 1, mode: report.mode, label: report.label,
+      cutoff: report.cutoff, threshold: report.threshold, policies };
+  }
+
+  return { format, maxBytes, iso, validate, catalog, compare, timeline, timelineExamples,
+    compareChannels, validateChannelStudy, freshness };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = MacroArrival;

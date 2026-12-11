@@ -1,0 +1,988 @@
+{
+  "format": "quant-lab-macro-arrival-freshness",
+  "version": 1,
+  "mode": "scenario",
+  "label": "假设新公告统一晚入库 120 秒",
+  "cutoff": "2026-12-10T13:31:00.000Z",
+  "threshold": 50000,
+  "policies": [
+    {
+      "maxAgeDays": null,
+      "summary": {
+        "comparable": 6,
+        "flipped": 1,
+        "stale": 0,
+        "unknown": 0,
+        "notPublished": 0
+      },
+      "rows": [
+        {
+          "key": "cpi",
+          "label": "总体 CPI 季调环比",
+          "ageMs": 2592060000,
+          "official": {
+            "id": "cpi-2026-11",
+            "label": "11 月 CPI",
+            "source": "https://www.bls.gov/news.release/archives/cpi_12102026.htm",
+            "value": -0.1,
+            "publishedAt": "2026-12-10T13:30:00.000Z",
+            "collectedAt": "2026-12-10T13:32:00.000Z",
+            "judgment": true
+          },
+          "observed": {
+            "id": "cpi-2026-10",
+            "label": "10 月 CPI",
+            "source": "https://www.bls.gov/news.release/archives/cpi_11102026.htm",
+            "value": 0.4,
+            "publishedAt": "2026-11-10T13:30:00.000Z",
+            "collectedAt": "2026-11-10T13:30:00.000Z",
+            "judgment": false
+          },
+          "chosen": {
+            "id": "cpi-2026-10",
+            "label": "10 月 CPI",
+            "source": "https://www.bls.gov/news.release/archives/cpi_11102026.htm",
+            "value": 0.4,
+            "publishedAt": "2026-11-10T13:30:00.000Z",
+            "collectedAt": "2026-11-10T13:30:00.000Z",
+            "judgment": false
+          },
+          "status": "flipped"
+        },
+        {
+          "key": "core-cpi",
+          "label": "核心 CPI 季调环比",
+          "ageMs": 2592060000,
+          "official": {
+            "id": "cpi-2026-11",
+            "label": "11 月 CPI",
+            "source": "https://www.bls.gov/news.release/archives/cpi_12102026.htm",
+            "value": 0.2,
+            "publishedAt": "2026-12-10T13:30:00.000Z",
+            "collectedAt": "2026-12-10T13:32:00.000Z",
+            "judgment": false
+          },
+          "observed": {
+            "id": "cpi-2026-10",
+            "label": "10 月 CPI",
+            "source": "https://www.bls.gov/news.release/archives/cpi_11102026.htm",
+            "value": 0.3,
+            "publishedAt": "2026-11-10T13:30:00.000Z",
+            "collectedAt": "2026-11-10T13:30:00.000Z",
+            "judgment": false
+          },
+          "chosen": {
+            "id": "cpi-2026-10",
+            "label": "10 月 CPI",
+            "source": "https://www.bls.gov/news.release/archives/cpi_11102026.htm",
+            "value": 0.3,
+            "publishedAt": "2026-11-10T13:30:00.000Z",
+            "collectedAt": "2026-11-10T13:30:00.000Z",
+            "judgment": false
+          },
+          "status": "same-judgment"
+        },
+        {
+          "key": "fomc",
+          "label": "利率决议变动",
+          "ageMs": 66660000,
+          "official": {
+            "id": "fomc-2026-12-09",
+            "label": "12 月利率决议",
+            "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+            "value": 25,
+            "publishedAt": "2026-12-09T19:00:00.000Z",
+            "collectedAt": "2026-12-09T19:02:00.000Z",
+            "judgment": true
+          },
+          "observed": {
+            "id": "fomc-2026-12-09",
+            "label": "12 月利率决议",
+            "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+            "value": 25,
+            "publishedAt": "2026-12-09T19:00:00.000Z",
+            "collectedAt": "2026-12-09T19:02:00.000Z",
+            "judgment": true
+          },
+          "chosen": {
+            "id": "fomc-2026-12-09",
+            "label": "12 月利率决议",
+            "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+            "value": 25,
+            "publishedAt": "2026-12-09T19:00:00.000Z",
+            "collectedAt": "2026-12-09T19:02:00.000Z",
+            "judgment": true
+          },
+          "status": "same-release"
+        },
+        {
+          "key": "payroll-2026-09",
+          "label": "2026-09 非农",
+          "ageMs": 518460000,
+          "official": {
+            "id": "USDL-26-1747",
+            "label": "2026-09 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 3000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "observed": {
+            "id": "USDL-26-1747",
+            "label": "2026-09 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 3000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "chosen": {
+            "id": "USDL-26-1747",
+            "label": "2026-09 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 3000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "status": "same-release"
+        },
+        {
+          "key": "payroll-2026-10",
+          "label": "2026-10 非农",
+          "ageMs": 518460000,
+          "official": {
+            "id": "USDL-26-1747",
+            "label": "2026-10 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 144000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": true
+          },
+          "observed": {
+            "id": "USDL-26-1747",
+            "label": "2026-10 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 144000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": true
+          },
+          "chosen": {
+            "id": "USDL-26-1747",
+            "label": "2026-10 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 144000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": true
+          },
+          "status": "same-release"
+        },
+        {
+          "key": "payroll-2026-11",
+          "label": "2026-11 非农",
+          "ageMs": 518460000,
+          "official": {
+            "id": "USDL-26-1747",
+            "label": "2026-11 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": -6000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "observed": {
+            "id": "USDL-26-1747",
+            "label": "2026-11 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": -6000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "chosen": {
+            "id": "USDL-26-1747",
+            "label": "2026-11 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": -6000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "status": "same-release"
+        }
+      ]
+    },
+    {
+      "maxAgeDays": 1,
+      "summary": {
+        "comparable": 1,
+        "flipped": 0,
+        "stale": 5,
+        "unknown": 0,
+        "notPublished": 0
+      },
+      "rows": [
+        {
+          "key": "cpi",
+          "label": "总体 CPI 季调环比",
+          "ageMs": 2592060000,
+          "official": {
+            "id": "cpi-2026-11",
+            "label": "11 月 CPI",
+            "source": "https://www.bls.gov/news.release/archives/cpi_12102026.htm",
+            "value": -0.1,
+            "publishedAt": "2026-12-10T13:30:00.000Z",
+            "collectedAt": "2026-12-10T13:32:00.000Z",
+            "judgment": true
+          },
+          "observed": {
+            "id": "cpi-2026-10",
+            "label": "10 月 CPI",
+            "source": "https://www.bls.gov/news.release/archives/cpi_11102026.htm",
+            "value": 0.4,
+            "publishedAt": "2026-11-10T13:30:00.000Z",
+            "collectedAt": "2026-11-10T13:30:00.000Z",
+            "judgment": false
+          },
+          "chosen": null,
+          "status": "stale"
+        },
+        {
+          "key": "core-cpi",
+          "label": "核心 CPI 季调环比",
+          "ageMs": 2592060000,
+          "official": {
+            "id": "cpi-2026-11",
+            "label": "11 月 CPI",
+            "source": "https://www.bls.gov/news.release/archives/cpi_12102026.htm",
+            "value": 0.2,
+            "publishedAt": "2026-12-10T13:30:00.000Z",
+            "collectedAt": "2026-12-10T13:32:00.000Z",
+            "judgment": false
+          },
+          "observed": {
+            "id": "cpi-2026-10",
+            "label": "10 月 CPI",
+            "source": "https://www.bls.gov/news.release/archives/cpi_11102026.htm",
+            "value": 0.3,
+            "publishedAt": "2026-11-10T13:30:00.000Z",
+            "collectedAt": "2026-11-10T13:30:00.000Z",
+            "judgment": false
+          },
+          "chosen": null,
+          "status": "stale"
+        },
+        {
+          "key": "fomc",
+          "label": "利率决议变动",
+          "ageMs": 66660000,
+          "official": {
+            "id": "fomc-2026-12-09",
+            "label": "12 月利率决议",
+            "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+            "value": 25,
+            "publishedAt": "2026-12-09T19:00:00.000Z",
+            "collectedAt": "2026-12-09T19:02:00.000Z",
+            "judgment": true
+          },
+          "observed": {
+            "id": "fomc-2026-12-09",
+            "label": "12 月利率决议",
+            "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+            "value": 25,
+            "publishedAt": "2026-12-09T19:00:00.000Z",
+            "collectedAt": "2026-12-09T19:02:00.000Z",
+            "judgment": true
+          },
+          "chosen": {
+            "id": "fomc-2026-12-09",
+            "label": "12 月利率决议",
+            "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+            "value": 25,
+            "publishedAt": "2026-12-09T19:00:00.000Z",
+            "collectedAt": "2026-12-09T19:02:00.000Z",
+            "judgment": true
+          },
+          "status": "same-release"
+        },
+        {
+          "key": "payroll-2026-09",
+          "label": "2026-09 非农",
+          "ageMs": 518460000,
+          "official": {
+            "id": "USDL-26-1747",
+            "label": "2026-09 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 3000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "observed": {
+            "id": "USDL-26-1747",
+            "label": "2026-09 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 3000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "chosen": null,
+          "status": "stale"
+        },
+        {
+          "key": "payroll-2026-10",
+          "label": "2026-10 非农",
+          "ageMs": 518460000,
+          "official": {
+            "id": "USDL-26-1747",
+            "label": "2026-10 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 144000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": true
+          },
+          "observed": {
+            "id": "USDL-26-1747",
+            "label": "2026-10 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 144000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": true
+          },
+          "chosen": null,
+          "status": "stale"
+        },
+        {
+          "key": "payroll-2026-11",
+          "label": "2026-11 非农",
+          "ageMs": 518460000,
+          "official": {
+            "id": "USDL-26-1747",
+            "label": "2026-11 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": -6000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "observed": {
+            "id": "USDL-26-1747",
+            "label": "2026-11 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": -6000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "chosen": null,
+          "status": "stale"
+        }
+      ]
+    },
+    {
+      "maxAgeDays": 7,
+      "summary": {
+        "comparable": 4,
+        "flipped": 0,
+        "stale": 2,
+        "unknown": 0,
+        "notPublished": 0
+      },
+      "rows": [
+        {
+          "key": "cpi",
+          "label": "总体 CPI 季调环比",
+          "ageMs": 2592060000,
+          "official": {
+            "id": "cpi-2026-11",
+            "label": "11 月 CPI",
+            "source": "https://www.bls.gov/news.release/archives/cpi_12102026.htm",
+            "value": -0.1,
+            "publishedAt": "2026-12-10T13:30:00.000Z",
+            "collectedAt": "2026-12-10T13:32:00.000Z",
+            "judgment": true
+          },
+          "observed": {
+            "id": "cpi-2026-10",
+            "label": "10 月 CPI",
+            "source": "https://www.bls.gov/news.release/archives/cpi_11102026.htm",
+            "value": 0.4,
+            "publishedAt": "2026-11-10T13:30:00.000Z",
+            "collectedAt": "2026-11-10T13:30:00.000Z",
+            "judgment": false
+          },
+          "chosen": null,
+          "status": "stale"
+        },
+        {
+          "key": "core-cpi",
+          "label": "核心 CPI 季调环比",
+          "ageMs": 2592060000,
+          "official": {
+            "id": "cpi-2026-11",
+            "label": "11 月 CPI",
+            "source": "https://www.bls.gov/news.release/archives/cpi_12102026.htm",
+            "value": 0.2,
+            "publishedAt": "2026-12-10T13:30:00.000Z",
+            "collectedAt": "2026-12-10T13:32:00.000Z",
+            "judgment": false
+          },
+          "observed": {
+            "id": "cpi-2026-10",
+            "label": "10 月 CPI",
+            "source": "https://www.bls.gov/news.release/archives/cpi_11102026.htm",
+            "value": 0.3,
+            "publishedAt": "2026-11-10T13:30:00.000Z",
+            "collectedAt": "2026-11-10T13:30:00.000Z",
+            "judgment": false
+          },
+          "chosen": null,
+          "status": "stale"
+        },
+        {
+          "key": "fomc",
+          "label": "利率决议变动",
+          "ageMs": 66660000,
+          "official": {
+            "id": "fomc-2026-12-09",
+            "label": "12 月利率决议",
+            "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+            "value": 25,
+            "publishedAt": "2026-12-09T19:00:00.000Z",
+            "collectedAt": "2026-12-09T19:02:00.000Z",
+            "judgment": true
+          },
+          "observed": {
+            "id": "fomc-2026-12-09",
+            "label": "12 月利率决议",
+            "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+            "value": 25,
+            "publishedAt": "2026-12-09T19:00:00.000Z",
+            "collectedAt": "2026-12-09T19:02:00.000Z",
+            "judgment": true
+          },
+          "chosen": {
+            "id": "fomc-2026-12-09",
+            "label": "12 月利率决议",
+            "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+            "value": 25,
+            "publishedAt": "2026-12-09T19:00:00.000Z",
+            "collectedAt": "2026-12-09T19:02:00.000Z",
+            "judgment": true
+          },
+          "status": "same-release"
+        },
+        {
+          "key": "payroll-2026-09",
+          "label": "2026-09 非农",
+          "ageMs": 518460000,
+          "official": {
+            "id": "USDL-26-1747",
+            "label": "2026-09 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 3000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "observed": {
+            "id": "USDL-26-1747",
+            "label": "2026-09 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 3000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "chosen": {
+            "id": "USDL-26-1747",
+            "label": "2026-09 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 3000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "status": "same-release"
+        },
+        {
+          "key": "payroll-2026-10",
+          "label": "2026-10 非农",
+          "ageMs": 518460000,
+          "official": {
+            "id": "USDL-26-1747",
+            "label": "2026-10 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 144000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": true
+          },
+          "observed": {
+            "id": "USDL-26-1747",
+            "label": "2026-10 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 144000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": true
+          },
+          "chosen": {
+            "id": "USDL-26-1747",
+            "label": "2026-10 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 144000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": true
+          },
+          "status": "same-release"
+        },
+        {
+          "key": "payroll-2026-11",
+          "label": "2026-11 非农",
+          "ageMs": 518460000,
+          "official": {
+            "id": "USDL-26-1747",
+            "label": "2026-11 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": -6000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "observed": {
+            "id": "USDL-26-1747",
+            "label": "2026-11 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": -6000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "chosen": {
+            "id": "USDL-26-1747",
+            "label": "2026-11 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": -6000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "status": "same-release"
+        }
+      ]
+    },
+    {
+      "maxAgeDays": 30,
+      "summary": {
+        "comparable": 4,
+        "flipped": 0,
+        "stale": 2,
+        "unknown": 0,
+        "notPublished": 0
+      },
+      "rows": [
+        {
+          "key": "cpi",
+          "label": "总体 CPI 季调环比",
+          "ageMs": 2592060000,
+          "official": {
+            "id": "cpi-2026-11",
+            "label": "11 月 CPI",
+            "source": "https://www.bls.gov/news.release/archives/cpi_12102026.htm",
+            "value": -0.1,
+            "publishedAt": "2026-12-10T13:30:00.000Z",
+            "collectedAt": "2026-12-10T13:32:00.000Z",
+            "judgment": true
+          },
+          "observed": {
+            "id": "cpi-2026-10",
+            "label": "10 月 CPI",
+            "source": "https://www.bls.gov/news.release/archives/cpi_11102026.htm",
+            "value": 0.4,
+            "publishedAt": "2026-11-10T13:30:00.000Z",
+            "collectedAt": "2026-11-10T13:30:00.000Z",
+            "judgment": false
+          },
+          "chosen": null,
+          "status": "stale"
+        },
+        {
+          "key": "core-cpi",
+          "label": "核心 CPI 季调环比",
+          "ageMs": 2592060000,
+          "official": {
+            "id": "cpi-2026-11",
+            "label": "11 月 CPI",
+            "source": "https://www.bls.gov/news.release/archives/cpi_12102026.htm",
+            "value": 0.2,
+            "publishedAt": "2026-12-10T13:30:00.000Z",
+            "collectedAt": "2026-12-10T13:32:00.000Z",
+            "judgment": false
+          },
+          "observed": {
+            "id": "cpi-2026-10",
+            "label": "10 月 CPI",
+            "source": "https://www.bls.gov/news.release/archives/cpi_11102026.htm",
+            "value": 0.3,
+            "publishedAt": "2026-11-10T13:30:00.000Z",
+            "collectedAt": "2026-11-10T13:30:00.000Z",
+            "judgment": false
+          },
+          "chosen": null,
+          "status": "stale"
+        },
+        {
+          "key": "fomc",
+          "label": "利率决议变动",
+          "ageMs": 66660000,
+          "official": {
+            "id": "fomc-2026-12-09",
+            "label": "12 月利率决议",
+            "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+            "value": 25,
+            "publishedAt": "2026-12-09T19:00:00.000Z",
+            "collectedAt": "2026-12-09T19:02:00.000Z",
+            "judgment": true
+          },
+          "observed": {
+            "id": "fomc-2026-12-09",
+            "label": "12 月利率决议",
+            "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+            "value": 25,
+            "publishedAt": "2026-12-09T19:00:00.000Z",
+            "collectedAt": "2026-12-09T19:02:00.000Z",
+            "judgment": true
+          },
+          "chosen": {
+            "id": "fomc-2026-12-09",
+            "label": "12 月利率决议",
+            "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+            "value": 25,
+            "publishedAt": "2026-12-09T19:00:00.000Z",
+            "collectedAt": "2026-12-09T19:02:00.000Z",
+            "judgment": true
+          },
+          "status": "same-release"
+        },
+        {
+          "key": "payroll-2026-09",
+          "label": "2026-09 非农",
+          "ageMs": 518460000,
+          "official": {
+            "id": "USDL-26-1747",
+            "label": "2026-09 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 3000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "observed": {
+            "id": "USDL-26-1747",
+            "label": "2026-09 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 3000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "chosen": {
+            "id": "USDL-26-1747",
+            "label": "2026-09 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 3000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "status": "same-release"
+        },
+        {
+          "key": "payroll-2026-10",
+          "label": "2026-10 非农",
+          "ageMs": 518460000,
+          "official": {
+            "id": "USDL-26-1747",
+            "label": "2026-10 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 144000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": true
+          },
+          "observed": {
+            "id": "USDL-26-1747",
+            "label": "2026-10 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 144000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": true
+          },
+          "chosen": {
+            "id": "USDL-26-1747",
+            "label": "2026-10 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 144000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": true
+          },
+          "status": "same-release"
+        },
+        {
+          "key": "payroll-2026-11",
+          "label": "2026-11 非农",
+          "ageMs": 518460000,
+          "official": {
+            "id": "USDL-26-1747",
+            "label": "2026-11 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": -6000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "observed": {
+            "id": "USDL-26-1747",
+            "label": "2026-11 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": -6000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "chosen": {
+            "id": "USDL-26-1747",
+            "label": "2026-11 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": -6000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "status": "same-release"
+        }
+      ]
+    },
+    {
+      "maxAgeDays": 62,
+      "summary": {
+        "comparable": 6,
+        "flipped": 1,
+        "stale": 0,
+        "unknown": 0,
+        "notPublished": 0
+      },
+      "rows": [
+        {
+          "key": "cpi",
+          "label": "总体 CPI 季调环比",
+          "ageMs": 2592060000,
+          "official": {
+            "id": "cpi-2026-11",
+            "label": "11 月 CPI",
+            "source": "https://www.bls.gov/news.release/archives/cpi_12102026.htm",
+            "value": -0.1,
+            "publishedAt": "2026-12-10T13:30:00.000Z",
+            "collectedAt": "2026-12-10T13:32:00.000Z",
+            "judgment": true
+          },
+          "observed": {
+            "id": "cpi-2026-10",
+            "label": "10 月 CPI",
+            "source": "https://www.bls.gov/news.release/archives/cpi_11102026.htm",
+            "value": 0.4,
+            "publishedAt": "2026-11-10T13:30:00.000Z",
+            "collectedAt": "2026-11-10T13:30:00.000Z",
+            "judgment": false
+          },
+          "chosen": {
+            "id": "cpi-2026-10",
+            "label": "10 月 CPI",
+            "source": "https://www.bls.gov/news.release/archives/cpi_11102026.htm",
+            "value": 0.4,
+            "publishedAt": "2026-11-10T13:30:00.000Z",
+            "collectedAt": "2026-11-10T13:30:00.000Z",
+            "judgment": false
+          },
+          "status": "flipped"
+        },
+        {
+          "key": "core-cpi",
+          "label": "核心 CPI 季调环比",
+          "ageMs": 2592060000,
+          "official": {
+            "id": "cpi-2026-11",
+            "label": "11 月 CPI",
+            "source": "https://www.bls.gov/news.release/archives/cpi_12102026.htm",
+            "value": 0.2,
+            "publishedAt": "2026-12-10T13:30:00.000Z",
+            "collectedAt": "2026-12-10T13:32:00.000Z",
+            "judgment": false
+          },
+          "observed": {
+            "id": "cpi-2026-10",
+            "label": "10 月 CPI",
+            "source": "https://www.bls.gov/news.release/archives/cpi_11102026.htm",
+            "value": 0.3,
+            "publishedAt": "2026-11-10T13:30:00.000Z",
+            "collectedAt": "2026-11-10T13:30:00.000Z",
+            "judgment": false
+          },
+          "chosen": {
+            "id": "cpi-2026-10",
+            "label": "10 月 CPI",
+            "source": "https://www.bls.gov/news.release/archives/cpi_11102026.htm",
+            "value": 0.3,
+            "publishedAt": "2026-11-10T13:30:00.000Z",
+            "collectedAt": "2026-11-10T13:30:00.000Z",
+            "judgment": false
+          },
+          "status": "same-judgment"
+        },
+        {
+          "key": "fomc",
+          "label": "利率决议变动",
+          "ageMs": 66660000,
+          "official": {
+            "id": "fomc-2026-12-09",
+            "label": "12 月利率决议",
+            "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+            "value": 25,
+            "publishedAt": "2026-12-09T19:00:00.000Z",
+            "collectedAt": "2026-12-09T19:02:00.000Z",
+            "judgment": true
+          },
+          "observed": {
+            "id": "fomc-2026-12-09",
+            "label": "12 月利率决议",
+            "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+            "value": 25,
+            "publishedAt": "2026-12-09T19:00:00.000Z",
+            "collectedAt": "2026-12-09T19:02:00.000Z",
+            "judgment": true
+          },
+          "chosen": {
+            "id": "fomc-2026-12-09",
+            "label": "12 月利率决议",
+            "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+            "value": 25,
+            "publishedAt": "2026-12-09T19:00:00.000Z",
+            "collectedAt": "2026-12-09T19:02:00.000Z",
+            "judgment": true
+          },
+          "status": "same-release"
+        },
+        {
+          "key": "payroll-2026-09",
+          "label": "2026-09 非农",
+          "ageMs": 518460000,
+          "official": {
+            "id": "USDL-26-1747",
+            "label": "2026-09 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 3000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "observed": {
+            "id": "USDL-26-1747",
+            "label": "2026-09 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 3000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "chosen": {
+            "id": "USDL-26-1747",
+            "label": "2026-09 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 3000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "status": "same-release"
+        },
+        {
+          "key": "payroll-2026-10",
+          "label": "2026-10 非农",
+          "ageMs": 518460000,
+          "official": {
+            "id": "USDL-26-1747",
+            "label": "2026-10 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 144000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": true
+          },
+          "observed": {
+            "id": "USDL-26-1747",
+            "label": "2026-10 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 144000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": true
+          },
+          "chosen": {
+            "id": "USDL-26-1747",
+            "label": "2026-10 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": 144000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": true
+          },
+          "status": "same-release"
+        },
+        {
+          "key": "payroll-2026-11",
+          "label": "2026-11 非农",
+          "ageMs": 518460000,
+          "official": {
+            "id": "USDL-26-1747",
+            "label": "2026-11 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": -6000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "observed": {
+            "id": "USDL-26-1747",
+            "label": "2026-11 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": -6000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "chosen": {
+            "id": "USDL-26-1747",
+            "label": "2026-11 非农",
+            "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+            "value": -6000,
+            "publishedAt": "2026-12-04T13:30:00.000Z",
+            "collectedAt": "2026-12-04T13:32:00.000Z",
+            "judgment": false
+          },
+          "status": "same-release"
+        }
+      ]
+    }
+  ]
+}

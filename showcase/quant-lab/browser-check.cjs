@@ -149,6 +149,12 @@ async function testArrival(page) {
   await logs.selectOption('scenario');
   await checkpoints.selectOption('2026-12-10T13:31:59.999Z');
   assert.match(await status.innerText(), /假设情景 · 1／6/);
+  await page.locator('#macro-arrival-freshness summary').press('Enter');
+  const seven = page.locator('#macro-arrival-freshness-rows').getByRole('row', { name: /最多 7 天/ });
+  await seven.waitFor();
+  assert.deepEqual(await seven.locator('td').allTextContents(), ['4', '0', '2', '0']);
+  const freshness = await download(page, '#macro-arrival-freshness-export');
+  assert.equal(freshness.policies.find(item => item.maxAgeDays === 7).summary.stale, 2);
   await checkpoints.selectOption('2026-12-10T13:32:00.000Z');
   assert.match(await status.innerText(), /假设情景 · 0／6/);
   assert.equal((await download(page, '#macro-arrival-interval-download')).anyFlipMs, 120000);

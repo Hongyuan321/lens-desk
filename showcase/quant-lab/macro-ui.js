@@ -20,6 +20,7 @@
   const arrivalDetails = $('macro-arrival');
   const durationDetails = $('macro-arrival-intervals');
   const durationExport = $('macro-arrival-interval-download');
+  const freshnessDetails = $('macro-arrival-freshness');
   const channelDetails = $('macro-arrival-channels');
   const channelCheckpoint = $('macro-channel-checkpoint');
   const channelStatus = $('macro-channel-status');
@@ -31,7 +32,7 @@
   let revision = 0;
   let verification = 0;
   let view = 0;
-  let arrivalReport, arrivalTimeline, arrivalRead = 0;
+  let arrivalReport, arrivalTimeline, arrivalFreshness, arrivalRead = 0;
   let channels, channelReport;
 
   function snapshotHash(payroll, at) {
@@ -114,7 +115,9 @@
   function renderArrival() {
     arrivalReport = null;
     arrivalTimeline = null;
+    arrivalFreshness = null;
     durationDetails.hidden = durationExport.disabled = true;
+    freshnessDetails.hidden = true;
     arrivalSeal.disabled = arrivalExport.disabled = true;
     $('macro-arrival-table').hidden = $('macro-arrival-evidence').hidden = true;
     const log = arrivalLogs.get(arrivalPicker.value);
@@ -170,7 +173,9 @@
     arrivalExport.disabled = false;
     arrivalSeal.disabled = sealing;
     durationDetails.hidden = !Object.hasOwn(MacroArrival.timelineExamples, arrivalPicker.value);
+    freshnessDetails.hidden = false;
     renderArrivalTimeline();
+    renderFreshness();
   }
 
   function renderArrivalTimeline() {
@@ -193,6 +198,22 @@
         (item.summary.unknown ? '有信息不足的判断' : '无翻转');
     }
     durationExport.disabled = false;
+  }
+
+  function renderFreshness() {
+    if (!freshnessDetails.open || !arrivalReport) return;
+    arrivalFreshness = MacroArrival.freshness(arrivalReport);
+    const rows = $('macro-arrival-freshness-rows');
+    rows.replaceChildren();
+    for (const policy of arrivalFreshness.policies) {
+      const row = rows.insertRow();
+      const title = document.createElement('th');
+      title.scope = 'row';
+      title.textContent = policy.maxAgeDays === null ? '沿用最新已采版本' : `最多 ${policy.maxAgeDays} 天`;
+      row.append(title);
+      const { comparable, flipped, stale, unknown, notPublished } = policy.summary;
+      for (const count of [comparable, flipped, stale, unknown + notPublished]) row.insertCell().textContent = count;
+    }
   }
 
   function adjustArrival() {
@@ -387,6 +408,7 @@
   $('macro-reset').addEventListener('click', () => { revision++; use(sample); });
   arrivalPicker.addEventListener('change', adjustArrival);
   durationDetails.addEventListener('toggle', renderArrivalTimeline);
+  freshnessDetails.addEventListener('toggle', renderFreshness);
   channelDetails.addEventListener('toggle', renderChannels);
   channelCheckpoint.addEventListener('change', () => {
     if (!dataset || !channelCheckpoint.value) return;
@@ -457,6 +479,9 @@
   });
   durationExport.addEventListener('click', () => {
     if (arrivalTimeline) saveEvidence('macro-arrival-timeline-' + arrivalTimeline.mode + '.json', arrivalTimeline);
+  });
+  $('macro-arrival-freshness-export').addEventListener('click', () => {
+    if (arrivalFreshness) saveEvidence('macro-arrival-freshness.json', arrivalFreshness);
   });
   channelDownload.addEventListener('click', () => {
     if (channelReport) saveEvidence('macro-channel-comparison.json', channelReport);

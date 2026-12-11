@@ -165,3 +165,25 @@ test('two actual channels can disagree on a version without counting an unmeasur
   const output = execFileSync(process.execPath, [join(__dirname, 'macro-arrival.cjs'), 'channel-study']);
   assert.deepEqual(output, readFileSync(join(__dirname, 'macro-arrival-channel-evidence.json')));
 });
+
+test('a freshness rule trades coverage for abstention and measures age from publication', () => {
+  const cutoff = '2026-12-10T13:31:00.000Z';
+  const study = Arrival.freshness(Arrival.compare(dataset, scenario, { cutoff }));
+  const baseline = study.policies[0];
+  const seven = study.policies.find(policy => policy.maxAgeDays === 7);
+  assert.deepEqual(baseline.summary, { comparable: 6, flipped: 1, stale: 0, unknown: 0, notPublished: 0 });
+  assert.deepEqual(seven.summary, { comparable: 4, flipped: 0, stale: 2, unknown: 0, notPublished: 0 });
+  assert.equal(seven.rows.find(row => row.key === 'cpi').status, 'stale');
+  assert.equal(seven.rows.find(row => row.key === 'cpi').chosen, null);
+  const aged = Arrival.freshness(Arrival.compare(dataset, observed, { cutoff: observed.checkpoints[1].cutoff }));
+  const headline = aged.policies.find(policy => policy.maxAgeDays === 7).rows.find(row => row.key === 'cpi');
+  assert.equal(headline.status, 'stale');
+  assert.equal(headline.ageMs, Date.parse(aged.cutoff) - Date.parse(headline.observed.publishedAt));
+  const report = Arrival.compare(dataset, scenario, { cutoff: '2026-12-05T13:30:00.000Z' });
+  const boundary = Arrival.freshness(report).policies.find(policy => policy.maxAgeDays === 1);
+  assert.equal(boundary.rows.find(row => row.key === 'payroll-2026-09').ageMs, 86400000);
+  assert.notEqual(boundary.rows.find(row => row.key === 'payroll-2026-09').status, 'stale');
+  const output = execFileSync(process.execPath, [join(__dirname, 'macro-arrival.cjs'), 'freshness',
+    '--log=' + join(__dirname, 'macro-arrival-scenario.json'), '--cutoff=' + cutoff]);
+  assert.deepEqual(output, readFileSync(join(__dirname, 'macro-arrival-freshness-evidence.json')));
+});

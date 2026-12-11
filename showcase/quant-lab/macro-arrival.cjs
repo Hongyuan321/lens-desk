@@ -151,8 +151,9 @@ async function main([command, ...args]) {
   const jobs = threshold === undefined ? undefined : Number(threshold);
   const dataset = await readJson(snapshot);
   let result;
-  if (command === 'replay' && log && Arrival.iso(cutoff) && !id) {
+  if (['replay', 'freshness'].includes(command) && log && Arrival.iso(cutoff) && !id) {
     result = Arrival.compare(dataset, await readJson(log), { cutoff, threshold: jobs });
+    if (command === 'freshness') result = Arrival.freshness(result);
   } else if (command === 'timeline' && log && cutoff === undefined && !id) {
     result = Arrival.timeline(dataset, await readJson(log), { from, until, threshold: jobs });
   } else if (command === 'channels' && left && right && !log && Arrival.iso(cutoff) && !id) {
@@ -181,7 +182,7 @@ async function main([command, ...args]) {
     else result = { format: 'quant-lab-macro-arrival-timeline-study', version: 1,
       groups: logs.map(item => Arrival.timeline(dataset, item, { ...Arrival.timelineExamples[item.mode], threshold: jobs })) };
   } else {
-    throw Error('用法 · macro-arrival.cjs study、timeline-study 或 channel-study | replay --log=journal.json --cutoff=UTC | timeline --log=journal.json --from=UTC --until=UTC | channels --left=a.json --right=b.json --cutoff=UTC | plan 或 observe --id=公告编号 | watch --id=公告编号 [--duration=180 --interval=10]，可加 --out=新文件.json');
+    throw Error('用法 · macro-arrival.cjs study、timeline-study 或 channel-study | replay 或 freshness --log=journal.json --cutoff=UTC | timeline --log=journal.json --from=UTC --until=UTC | channels --left=a.json --right=b.json --cutoff=UTC | plan 或 observe --id=公告编号 | watch --id=公告编号 [--duration=180 --interval=10]，可加 --out=新文件.json');
   }
   const text = JSON.stringify(result, null, 2) + '\n';
   if (out) await writeFile(out, text, { flag: 'wx' });

@@ -131,6 +131,15 @@
           </table></div>
           <button id="macro-arrival-interval-download" type="button">下载分歧区间</button>
         </details>
+        <details id="macro-arrival-freshness" hidden>
+          <summary>读数太旧时，暂停判断会怎样？</summary>
+          <p>按公告发布时间计算读数年龄。超过有效期时暂停判断，即使刚刚才采到这份公告。</p>
+          <div class="table-scroll"><table>
+            <thead><tr><th scope="col">采用规则</th><th scope="col">可比较</th><th scope="col">翻转</th><th scope="col">因过期暂停</th><th scope="col">信息不足或无覆盖</th></tr></thead>
+            <tbody id="macro-arrival-freshness-rows"></tbody>
+          </table></div>
+          <button id="macro-arrival-freshness-export" type="button">下载有效期对照</button>
+        </details>
       </details>
       <details id="macro-arrival-channels" class="clock-evidence">
         <summary>两条采集渠道看到的是同一版吗？</summary>
