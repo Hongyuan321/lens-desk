@@ -5,7 +5,7 @@ const { execFileSync } = require('node:child_process');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const Arrival = require('./macro-arrival.js');
-const { observe } = require('./macro-arrival.cjs');
+const { observe, watch } = require('./macro-arrival.cjs');
 const dataset = require('./bls-payrolls.json');
 const observed = require('./macro-arrival-observations.json');
 const scenario = require('./macro-arrival-scenario.json');
@@ -69,7 +69,7 @@ test('collector timestamps the complete body, checks document identity and prese
   const request = async (url, options) => {
     assert.equal(url, source);
     assert.equal(options.redirect, 'error');
-    return new Response('<p>CONSUMER PRICE INDEX – NOVEMBER 2026</p><p>USDL-26-1764</p>', {
+    return new Response('<p>8:30 a.m. (ET) Thursday, December 10, 2026 USDL-26-1764</p><p>CONSUMER PRICE INDEX – NOVEMBER 2026</p>', {
       headers: { 'Content-Type': 'text/html' }
     });
   };
@@ -85,6 +85,41 @@ test('collector timestamps the complete body, checks document identity and prese
     now: () => '2026-12-13T10:00:00.000Z'
   }), /标题/);
   await assert.rejects(observe(dataset, scenario, 'cpi-2026-11', { request }), /实际采集台账/);
+});
+
+test('scheduled CPI polling waits for the planned time, records a missing check, and confirms the official timestamp from HTML', async () => {
+  const log = { ...observed, observations: [], checkpoints: [] };
+  let time = Date.parse('2027-01-13T13:29:57.000Z');
+  const now = () => new Date(time).toISOString();
+  const attempts = [];
+  const pause = async ms => { time += ms; };
+  const request = async (url, options) => {
+    assert.equal(url, 'https://www.bls.gov/news.release/archives/cpi_01132027.htm');
+    assert.equal(options.cache, 'no-store');
+    attempts.push(now());
+    time += 250;
+    if (attempts.length === 1) return new Response(null, { status: 404 });
+    return new Response('<p>8:30 a.m. (ET) Wednesday, January 13, 2027 USDL-27-0000</p><h1>Consumer Price Index – December 2026</h1>', {
+      headers: { 'Content-Type': 'text/html' }
+    });
+  };
+  const captured = await watch(dataset, log, 'cpi-2026-12', { duration: 30, interval: 5, now, pause, request });
+  const [item] = captured.observations;
+  assert.deepEqual(attempts, ['2027-01-13T13:30:00.000Z', '2027-01-13T13:30:05.250Z']);
+  assert.equal(item.publishedAt, '2027-01-13T13:30:00.000Z');
+  assert.equal(item.collectedAt, '2027-01-13T13:30:05.500Z');
+  assert.equal(item.evidence.lastNotFoundAt, '2027-01-13T13:30:00.250Z');
+  assert.equal(item.evidence.releaseId, 'USDL-27-0000');
+  assert.deepEqual(Arrival.compare(dataset, captured, { cutoff: now() }).unmatched, ['cpi-2026-12']);
+  assert.deepEqual(log.observations, []);
+  await assert.rejects(watch(dataset, log, 'cpi-2026-12', {
+    duration: 5, interval: 5, now: () => '2027-01-13T13:29:00.000Z', pause, request
+  }), /超出本次监听窗口/);
+  const unavailable = async () => new Response(null, { status: 404 });
+  await assert.rejects(watch(dataset, log, 'cpi-2026-12', { duration: 12, interval: 5, now, pause, request: unavailable }), /窗口结束/);
+  await assert.rejects(watch(dataset, log, 'cpi-2026-12', {
+    duration: 20, interval: 5, now, pause, request: async () => new Response(null, { status: 403 })
+  }), /HTTP 403/);
 });
 
 test('the committed comparison is reproduced byte for byte by the normal CLI', () => {

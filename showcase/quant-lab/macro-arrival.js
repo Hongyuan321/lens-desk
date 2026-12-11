@@ -48,7 +48,10 @@ const MacroArrival = (() => {
       if (log.mode === 'observed' && (!evidence || !['archive-lookup', 'http-body'].includes(evidence.method) ||
           !iso(evidence.startedAt) || evidence.startedAt > observation.collectedAt ||
           (evidence.method === 'http-body' && (typeof evidence.sha256 !== 'string' || !/^[a-f\d]{64}$/.test(evidence.sha256) ||
-            !Number.isInteger(evidence.bytes) || evidence.bytes < 1)) ||
+            !Number.isInteger(evidence.bytes) || evidence.bytes < 1 ||
+            (Object.hasOwn(evidence, 'releaseId') && !/^USDL-\d{2}-\d{4}$/.test(evidence.releaseId)) ||
+            (Object.hasOwn(evidence, 'lastNotFoundAt') && (!iso(evidence.lastNotFoundAt) ||
+              evidence.lastNotFoundAt > evidence.startedAt)))) ||
           (evidence.method === 'archive-lookup' && (typeof evidence.detail !== 'string' || !evidence.detail.trim() ||
             evidence.detail.length > 140)))) throw Error('实际采集记录缺少有效的取证信息。');
       if (log.mode === 'scenario' && Object.hasOwn(observation, 'evidence')) throw Error('情景时间不能登记为实测。');
