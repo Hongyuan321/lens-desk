@@ -259,3 +259,9 @@ test('channel adoption can use the first sighting or wait for the same release i
   const output = execFileSync(process.execPath, [join(__dirname, 'macro-arrival.cjs'), 'channel-policy-study']);
   assert.deepEqual(output, readFileSync(join(__dirname, 'macro-arrival-channel-policies.json')));
 });
+
+test('a separate offline implementation reproduces the archived collection and threshold checks', () => {
+  const checked = JSON.parse(execFileSync(process.execPath, [join(__dirname, 'verify-collection-study.cjs')], { encoding: 'utf8' }));
+  assert.deepEqual(checked, { verified: true, replayRows: 54, historicalDecisionPoints: 108,
+    comparablePairs: 72, thresholdBands: 88, thresholdComparisons: 12672 });
+});
