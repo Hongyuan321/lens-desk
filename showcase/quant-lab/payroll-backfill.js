@@ -162,6 +162,37 @@ const PayrollBackfill = (() => {
       rules: rules.map(({ id, label }) => ({ id, label })), scenarios };
   }
 
-  return { compile, asOf, run, compare, thresholdTrace, thresholdSweep, history, waitingStudy };
+  function releaseDelayStudy(historyReport) {
+    const decisionDelayMs = 60000;
+    const delays = [0, 60000, 120000];
+    const months = historyReport.windows.flatMap(window => window.rows);
+    const scenarios = delays.map(collectionDelayMs => {
+      const rows = months.flatMap(({ month, versions }) => versions.map(published => {
+        const cutoffMs = Date.parse(published.publishedAt) + decisionDelayMs;
+        const cutoff = new Date(cutoffMs).toISOString();
+        const collected = versions.findLast(quote => Date.parse(quote.publishedAt) + collectionDelayMs <= cutoffMs) ?? null;
+        const differentRules = collected ? rules.filter(rule => rule.passes(published.value) !== rule.passes(collected.value))
+          .map(rule => rule.id) : [];
+        return { month, cutoff, published, collected, differentRules };
+      }));
+      const flipped = rows.filter(row => row.differentRules.length);
+      const byStage = [1, 2, 3].map(stage => {
+        const group = rows.filter(row => row.published.stage === stage);
+        const comparable = group.filter(row => row.collected);
+        return { stage, total: group.length, comparable: comparable.length, unavailable: group.length - comparable.length,
+          stale: comparable.filter(row => row.published.stage !== row.collected.stage).length,
+          flipped: comparable.filter(row => row.differentRules.length).length };
+      });
+      return { collectionDelayMs, byStage, total: rows.length,
+        comparable: byStage.reduce((sum, group) => sum + group.comparable, 0),
+        unavailable: byStage.reduce((sum, group) => sum + group.unavailable, 0),
+        flipped: flipped.length, flippedMonths: [...new Set(flipped.map(row => row.month))], cases: flipped };
+    });
+    return { format: 'quant-lab-payroll-release-delay', version: 1, sampleFrom: historyReport.sampleFrom,
+      sampleThrough: historyReport.sampleThrough, months: months.length, decisionDelayMs, rules: rules.map(({ id, label }) => ({ id, label })),
+      scenarios };
+  }
+
+  return { compile, asOf, run, compare, thresholdTrace, thresholdSweep, history, waitingStudy, releaseDelayStudy };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PayrollBackfill;

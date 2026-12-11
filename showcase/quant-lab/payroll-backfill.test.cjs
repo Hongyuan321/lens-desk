@@ -177,3 +177,20 @@ test('the fixed waiting study distinguishes a UTC day from a BLS release date', 
   const cli = execFileSync(process.execPath, [path.join(__dirname, 'payroll-backfill.cjs'), '--waiting'], { encoding: 'utf8' });
   assert.equal(cli, JSON.stringify(waiting, null, 2) + '\n');
 });
+
+test('a one-minute decision deadline treats a simultaneous arrival as visible and omits unread initial estimates', () => {
+  const series = Backfill.history([historical, earlier, sample]);
+  const result = Backfill.releaseDelayStudy(series);
+  const { decisionDelayMs, scenarios } = result;
+  assert.equal(decisionDelayMs, 60000);
+  assert.deepEqual(scenarios.map(item => [item.collectionDelayMs, item.total, item.comparable, item.unavailable, item.flipped]),
+    [[0, 108, 108, 0, 0], [60000, 108, 108, 0, 0], [120000, 108, 72, 36, 4]]);
+  const delayed = scenarios.at(-1);
+  assert.deepEqual(delayed.byStage.map(item => [item.stale, item.unavailable, item.flipped]), [[0, 36, 0], [36, 0, 2], [36, 0, 2]]);
+  assert.deepEqual(delayed.flippedMonths, ['2025-05', '2025-06', '2025-08']);
+  const june = delayed.cases.filter(row => row.month === '2025-06');
+  assert.deepEqual(june.map(row => [row.collected.value, row.published.value, row.differentRules]),
+    [[147000, 14000, ['gain-50k']], [14000, -13000, ['growth']]]);
+  const cli = execFileSync(process.execPath, [path.join(__dirname, 'payroll-backfill.cjs'), '--latency']);
+  assert.deepEqual(cli, readFileSync(path.join(__dirname, 'payroll-release-delay.json')));
+});

@@ -1,0 +1,206 @@
+{
+  "format": "quant-lab-payroll-release-delay",
+  "version": 1,
+  "sampleFrom": "2022-09",
+  "sampleThrough": "2025-08",
+  "months": 36,
+  "decisionDelayMs": 60000,
+  "rules": [
+    {
+      "id": "gain-50k",
+      "label": "新增至少 50,000 个岗位"
+    },
+    {
+      "id": "growth",
+      "label": "岗位净增长（大于零）"
+    }
+  ],
+  "scenarios": [
+    {
+      "collectionDelayMs": 0,
+      "byStage": [
+        {
+          "stage": 1,
+          "total": 36,
+          "comparable": 36,
+          "unavailable": 0,
+          "stale": 0,
+          "flipped": 0
+        },
+        {
+          "stage": 2,
+          "total": 36,
+          "comparable": 36,
+          "unavailable": 0,
+          "stale": 0,
+          "flipped": 0
+        },
+        {
+          "stage": 3,
+          "total": 36,
+          "comparable": 36,
+          "unavailable": 0,
+          "stale": 0,
+          "flipped": 0
+        }
+      ],
+      "total": 108,
+      "comparable": 108,
+      "unavailable": 0,
+      "flipped": 0,
+      "flippedMonths": [],
+      "cases": []
+    },
+    {
+      "collectionDelayMs": 60000,
+      "byStage": [
+        {
+          "stage": 1,
+          "total": 36,
+          "comparable": 36,
+          "unavailable": 0,
+          "stale": 0,
+          "flipped": 0
+        },
+        {
+          "stage": 2,
+          "total": 36,
+          "comparable": 36,
+          "unavailable": 0,
+          "stale": 0,
+          "flipped": 0
+        },
+        {
+          "stage": 3,
+          "total": 36,
+          "comparable": 36,
+          "unavailable": 0,
+          "stale": 0,
+          "flipped": 0
+        }
+      ],
+      "total": 108,
+      "comparable": 108,
+      "unavailable": 0,
+      "flipped": 0,
+      "flippedMonths": [],
+      "cases": []
+    },
+    {
+      "collectionDelayMs": 120000,
+      "byStage": [
+        {
+          "stage": 1,
+          "total": 36,
+          "comparable": 0,
+          "unavailable": 36,
+          "stale": 0,
+          "flipped": 0
+        },
+        {
+          "stage": 2,
+          "total": 36,
+          "comparable": 36,
+          "unavailable": 0,
+          "stale": 36,
+          "flipped": 2
+        },
+        {
+          "stage": 3,
+          "total": 36,
+          "comparable": 36,
+          "unavailable": 0,
+          "stale": 36,
+          "flipped": 2
+        }
+      ],
+      "total": 108,
+      "comparable": 72,
+      "unavailable": 36,
+      "flipped": 4,
+      "flippedMonths": [
+        "2025-05",
+        "2025-06",
+        "2025-08"
+      ],
+      "cases": [
+        {
+          "month": "2025-05",
+          "cutoff": "2025-08-01T12:31:00.000Z",
+          "published": {
+            "stage": 3,
+            "publishedAt": "2025-08-01T12:30:00.000Z",
+            "value": 19000,
+            "source": "https://www.bls.gov/news.release/archives/empsit_08012025.htm"
+          },
+          "collected": {
+            "stage": 2,
+            "publishedAt": "2025-07-03T12:30:00.000Z",
+            "value": 144000,
+            "source": "https://www.bls.gov/news.release/archives/empsit_07032025.htm"
+          },
+          "differentRules": [
+            "gain-50k"
+          ]
+        },
+        {
+          "month": "2025-06",
+          "cutoff": "2025-08-01T12:31:00.000Z",
+          "published": {
+            "stage": 2,
+            "publishedAt": "2025-08-01T12:30:00.000Z",
+            "value": 14000,
+            "source": "https://www.bls.gov/news.release/archives/empsit_08012025.htm"
+          },
+          "collected": {
+            "stage": 1,
+            "publishedAt": "2025-07-03T12:30:00.000Z",
+            "value": 147000,
+            "source": "https://www.bls.gov/news.release/archives/empsit_07032025.htm"
+          },
+          "differentRules": [
+            "gain-50k"
+          ]
+        },
+        {
+          "month": "2025-06",
+          "cutoff": "2025-09-05T12:31:00.000Z",
+          "published": {
+            "stage": 3,
+            "publishedAt": "2025-09-05T12:30:00.000Z",
+            "value": -13000,
+            "source": "https://www.bls.gov/news.release/archives/empsit_09052025.htm"
+          },
+          "collected": {
+            "stage": 2,
+            "publishedAt": "2025-08-01T12:30:00.000Z",
+            "value": 14000,
+            "source": "https://www.bls.gov/news.release/archives/empsit_08012025.htm"
+          },
+          "differentRules": [
+            "growth"
+          ]
+        },
+        {
+          "month": "2025-08",
+          "cutoff": "2025-11-20T13:31:00.000Z",
+          "published": {
+            "stage": 2,
+            "publishedAt": "2025-11-20T13:30:00.000Z",
+            "value": -4000,
+            "source": "https://www.bls.gov/news.release/archives/empsit_11202025.htm"
+          },
+          "collected": {
+            "stage": 1,
+            "publishedAt": "2025-09-05T12:30:00.000Z",
+            "value": 22000,
+            "source": "https://www.bls.gov/news.release/archives/empsit_09052025.htm"
+          },
+          "differentRules": [
+            "growth"
+          ]
+        }
+      ]
+    }
+  ]
+}

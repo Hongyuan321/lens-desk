@@ -16,7 +16,7 @@
   const threshold = $('payroll-threshold-value');
   const curve = $('payroll-threshold-curve');
   const axisLabels = new Intl.NumberFormat('zh-CN');
-  let snapshots, oldestSnapshot, result, history, waiting, sweep, bounds;
+  let snapshots, oldestSnapshot, result, history, waiting, latency, sweep, bounds;
 
   function renderWindow() {
     const report = windowPicker.value === 'oldest' ? history.windows[0] : result[windowPicker.value];
@@ -134,6 +134,40 @@
       } else dateOnlyCell.textContent = '与时点选取相同';
       if (record.differentRules.length) row.className = 'macro-emphasis';
     }
+  }
+
+  function renderLatency(historyReport) {
+    latency = PayrollBackfill.releaseDelayStudy(historyReport);
+    const rows = $('payroll-latency-summary');
+    rows.replaceChildren();
+    for (const scenario of latency.scenarios) {
+      const row = rows.insertRow();
+      const title = document.createElement('th');
+      title.scope = 'row';
+      title.textContent = scenario.collectionDelayMs / 1000 + ' 秒';
+      row.append(title);
+      row.insertCell().textContent = scenario.comparable + '／' + scenario.total;
+      row.insertCell().textContent = scenario.flipped + '／' + scenario.comparable;
+      row.insertCell().textContent = scenario.unavailable;
+    }
+    const longest = latency.scenarios.at(-1);
+    $('payroll-latency-status').textContent = `延迟 120 秒时共 ${longest.flipped} 次版本判断翻转，涉及 ${longest.flippedMonths.length} 个统计月。`;
+    const labels = new Map(latency.rules.map(rule => [rule.id, rule.label]));
+    const cases = $('payroll-latency-cases');
+    cases.replaceChildren();
+    for (const incident of longest.cases) {
+      const row = cases.insertRow();
+      row.insertCell().textContent = incident.month;
+      for (const version of [incident.published, incident.collected]) {
+        const link = document.createElement('a');
+        link.href = version.source;
+        link.className = 'text-link';
+        link.textContent = `第 ${version.stage} 版 · ${signed.format(version.value)}`;
+        row.insertCell().append(link);
+      }
+      row.insertCell().textContent = incident.differentRules.map(rule => labels.get(rule)).join('、');
+    }
+    $('payroll-latency-study').hidden = false;
   }
 
   function render(report) {
@@ -278,6 +312,7 @@
         const historyReport = PayrollBackfill.history([oldest, ...data]);
         renderHistory(historyReport);
         renderWaiting(historyReport);
+        renderLatency(historyReport);
         oldestSnapshot = oldest;
         status.textContent = '三段复跑完成。可以切换到任意窗口核对三版公告。';
       }
@@ -321,4 +356,5 @@
   guideDownload.addEventListener('click', downloadComparison);
   historyDownload.addEventListener('click', () => downloadEvidence(history, 'payroll-window-history.json'));
   $('payroll-waiting-download').addEventListener('click', () => downloadEvidence(waiting, 'payroll-waiting-study.json'));
+  $('payroll-latency-download').addEventListener('click', () => downloadEvidence(latency, 'payroll-release-delay.json'));
 })();

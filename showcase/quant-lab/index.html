@@ -207,6 +207,21 @@
           <a class="text-link" href="https://github.com/Hongyuan321/lens-desk/blob/main/showcase/quant-lab/非农三年复验.md#固定等待时间复验">方法与答辩案例</a>
         </div>
       </details>
+      <details id="payroll-latency-study" hidden>
+        <summary>公告后 60 秒就决策，晚入库会怎样？</summary>
+        <p class="muted">假设 36 个月的每版非农公告统一延迟 0、60 或 120 秒入库。决策固定在各版官方公布后第 60 秒。</p>
+        <div class="table-scroll"><table>
+          <thead><tr><th scope="col">假设延迟</th><th scope="col">可比较</th><th scope="col">翻转</th><th scope="col">无可用版本</th></tr></thead>
+          <tbody id="payroll-latency-summary"></tbody>
+        </table></div>
+        <p id="payroll-latency-status" class="muted"></p>
+        <div class="table-scroll"><table>
+          <caption>延迟 120 秒时的翻转</caption>
+          <thead><tr><th scope="col">统计月</th><th scope="col">发布侧已公开</th><th scope="col">采集侧取得</th><th scope="col">翻转规则</th></tr></thead>
+          <tbody id="payroll-latency-cases"></tbody>
+        </table></div>
+        <button id="payroll-latency-download" type="button">下载发布后 60 秒实验</button>
+      </details>
       <label for="payroll-backfill-window" id="payroll-backfill-window-label" hidden>选择逐月明细
         <select id="payroll-backfill-window">
           <option id="payroll-history-window" value="oldest" disabled hidden>2022 年 9 月–2023 年 8 月</option>

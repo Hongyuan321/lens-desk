@@ -40,6 +40,11 @@ async function testBackfill(page) {
   await page.locator('#payroll-waiting-study summary').press('Enter');
   assert.match(await page.locator('#payroll-waiting-rows tr').first().innerText(), /2024-10[\s\S]*提前 60 分钟/);
   assert.deepEqual(await download(page, '#payroll-waiting-download'), Backfill.waitingStudy(history));
+  await page.locator('#payroll-latency-study summary').press('Enter');
+  const latency = page.locator('#payroll-latency-summary tr').last();
+  assert.match(await latency.innerText(), /120 秒\s+72／108\s+4／72\s+36/);
+  assert.equal(await page.locator('#payroll-latency-cases tr').count(), 4);
+  assert.deepEqual(await download(page, '#payroll-latency-download'), Backfill.releaseDelayStudy(history));
 }
 
 async function testMacro(page) {
