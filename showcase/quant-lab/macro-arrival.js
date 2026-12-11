@@ -47,6 +47,7 @@ const MacroArrival = (() => {
       const evidence = observation.evidence;
       if (log.mode === 'observed' && (!evidence || !['archive-lookup', 'http-body'].includes(evidence.method) ||
           !iso(evidence.startedAt) || evidence.startedAt > observation.collectedAt ||
+          (Object.hasOwn(evidence, 'observedSource') && !officialUrl(evidence.observedSource)) ||
           (evidence.method === 'http-body' && (typeof evidence.sha256 !== 'string' || !/^[a-f\d]{64}$/.test(evidence.sha256) ||
             !Number.isInteger(evidence.bytes) || evidence.bytes < 1 ||
             (Object.hasOwn(evidence, 'releaseId') && !/^USDL-\d{2}-\d{4}$/.test(evidence.releaseId)) ||
@@ -166,6 +167,49 @@ const MacroArrival = (() => {
     scenario: { from: '2026-12-10T13:29:59.999Z', until: '2026-12-10T13:32:00.001Z' }
   };
 
-  return { format, maxBytes, iso, validate, catalog, compare, timeline, timelineExamples };
+  function compareChannels(dataset, left, right, config) {
+    const a = compare(dataset, left, config);
+    const b = compare(dataset, right, config);
+    if (a.mode !== b.mode) throw Error('两条采集渠道须使用同一种台账类型。');
+    const indexA = new Map(a.observations.map(item => [item.id, item]));
+    const indexB = new Map(b.observations.map(item => [item.id, item]));
+    function annotate(choice, index) {
+      if (!choice) return null;
+      const { evidence } = index.get(choice.id);
+      return { ...choice, observedSource: evidence?.observedSource ?? choice.source };
+    }
+    const { cutoff, threshold } = a;
+    const rows = a.rows.map((row, index) => {
+      const byA = annotate(row.byCollection, indexA);
+      const byB = annotate(b.rows[index].byCollection, indexB);
+      const comparable = typeof byA?.judgment === 'boolean' && typeof byB?.judgment === 'boolean';
+      const status = !row.byPublication ? 'not-published' : !comparable ? 'unknown' :
+        byA.judgment !== byB.judgment ? 'flipped' : byA.id !== byB.id ? 'same-judgment' : 'same-release';
+      return { key: row.key, label: row.label, rule: row.rule, official: row.byPublication, left: byA, right: byB, status };
+    });
+    const comparable = rows.filter(row => !['unknown', 'not-published'].includes(row.status)).length;
+    const flipped = rows.filter(row => row.status === 'flipped').length;
+    const unknown = rows.filter(row => row.status === 'unknown').length;
+    const captures = a.observations.flatMap(first => {
+      const second = indexB.get(first.id);
+      if (!second) return [];
+      return [{ id: first.id, publishedAt: first.publishedAt,
+        left: { collectedAt: first.collectedAt, source: first.evidence?.observedSource ?? first.source },
+        right: { collectedAt: second.collectedAt, source: second.evidence?.observedSource ?? second.source },
+        timeDifferenceMs: Date.parse(second.collectedAt) - Date.parse(first.collectedAt) }];
+    });
+    return { format: 'quant-lab-macro-channel-comparison', version: 1, mode: a.mode, leftLabel: a.label, rightLabel: b.label,
+      cutoff, threshold, summary: { comparable, flipped, unknown, notPublished: rows.length - comparable - unknown }, rows, captures };
+  }
+
+  function validateChannelStudy(study) {
+    if (study?.format !== 'quant-lab-macro-arrival-channel-study' || study.version !== 1) throw Error('渠道样例格式有误。');
+    validate({ ...study.left, checkpoints: study.checkpoints });
+    validate(study.right);
+    if (study.left.mode !== study.right.mode) throw Error('渠道样例的台账类型不一致。');
+    return study;
+  }
+
+  return { format, maxBytes, iso, validate, catalog, compare, timeline, timelineExamples, compareChannels, validateChannelStudy };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = MacroArrival;

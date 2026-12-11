@@ -157,6 +157,13 @@ async function testArrival(page) {
   await status.getByText(/假设情景 · 1／6/).waitFor();
   assert.equal(await cutoff.inputValue(), '2026-12-10T13:31:59.999Z');
   assert.equal(await panel.evaluate(element => element.open), true);
+  const channels = require('./macro-arrival-channels.json');
+  await page.locator('#macro-arrival-channels summary').press('Enter');
+  await page.locator('#macro-channel-checkpoint').selectOption(channels.checkpoints[1].cutoff);
+  await page.getByText(/两个实际归档台账 · 1／2/).waitFor();
+  const rightSource = page.locator('#macro-channel-rows tr').first().getByRole('link', { name: '采集来源' }).last();
+  assert.match(await rightSource.getAttribute('href'), /cpi_11102026\.pdf$/);
+  assert.equal((await download(page, '#macro-channel-export')).summary.flipped, 1);
 }
 
 async function main() {

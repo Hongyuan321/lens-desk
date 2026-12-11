@@ -18,6 +18,7 @@ const assets = {
   '/macro-arrival.js': ['macro-arrival.js', 'text/javascript'],
   '/macro-arrival-observations.json': ['macro-arrival-observations.json', 'application/json'],
   '/macro-arrival-scenario.json': ['macro-arrival-scenario.json', 'application/json'],
+  '/macro-arrival-channels.json': ['macro-arrival-channels.json', 'application/json'],
   '/macro-receipt.js': ['macro-receipt.js', 'text/javascript'],
   '/bls-payrolls.json': ['bls-payrolls.json', 'application/json'],
   '/payroll-backfill.js': ['payroll-backfill.js', 'text/javascript'],

@@ -147,3 +147,21 @@ test('the exact timeline splits at releases, observations and coverage boundarie
   const output = execFileSync(process.execPath, [join(__dirname, 'macro-arrival.cjs'), 'timeline-study']);
   assert.deepEqual(output, readFileSync(join(__dirname, 'macro-arrival-timeline-evidence.json')));
 });
+
+test('two actual channels can disagree on a version without counting an unmeasured series', () => {
+  const fixture = Arrival.validateChannelStudy(require('./macro-arrival-channels.json'));
+  const [before, middle, after] = fixture.checkpoints.map(({ cutoff }) =>
+    Arrival.compareChannels(dataset, fixture.left, fixture.right, { cutoff }));
+  assert.equal(before.summary.flipped, 0);
+  assert.deepEqual(middle.summary, { comparable: 2, flipped: 1, unknown: 4, notPublished: 0 });
+  const headline = find(middle, 'cpi');
+  assert.deepEqual([headline.left.value, headline.right.value], [-0.1, 0.4]);
+  assert.match(headline.left.observedSource, /12102026\.htm$/);
+  assert.match(headline.right.observedSource, /11102026\.pdf$/);
+  assert.equal(find(middle, 'core-cpi').status, 'same-judgment');
+  assert.equal(middle.captures.find(item => item.id === 'cpi-2026-11').timeDifferenceMs, 2000);
+  assert.equal(after.summary.flipped, 0);
+  assert.throws(() => Arrival.compareChannels(dataset, fixture.left, scenario), /同一种台账类型/);
+  const output = execFileSync(process.execPath, [join(__dirname, 'macro-arrival.cjs'), 'channel-study']);
+  assert.deepEqual(output, readFileSync(join(__dirname, 'macro-arrival-channel-evidence.json')));
+});

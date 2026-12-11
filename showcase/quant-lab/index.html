@@ -132,6 +132,17 @@
           <button id="macro-arrival-interval-download" type="button">下载分歧区间</button>
         </details>
       </details>
+      <details id="macro-arrival-channels" class="clock-evidence">
+        <summary>两条采集渠道看到的是同一版吗？</summary>
+        <p>从 BLS 的 HTML 与 PDF 归档分别读取同一份 CPI 公告，对照同一个决策时点。</p>
+        <label for="macro-channel-checkpoint">选择观测时点 <select id="macro-channel-checkpoint" disabled></select></label>
+        <p id="macro-channel-status" class="status" role="status">正在加载渠道台账。</p>
+        <div class="table-scroll"><table id="macro-channel-table" hidden>
+          <thead><tr><th scope="col">判断</th><th scope="col">HTML 台账</th><th scope="col">PDF 台账</th><th scope="col">结果</th></tr></thead>
+          <tbody id="macro-channel-rows"></tbody>
+        </table></div>
+        <button id="macro-channel-export" type="button" disabled>下载渠道对照</button>
+      </details>
       <div class="shortcuts">
         <button id="macro-import" type="button">打开 BLS 快照 JSON</button>
         <input id="macro-file" type="file" accept=".json,application/json" hidden>

@@ -20,6 +20,10 @@
   const arrivalDetails = $('macro-arrival');
   const durationDetails = $('macro-arrival-intervals');
   const durationExport = $('macro-arrival-interval-download');
+  const channelDetails = $('macro-arrival-channels');
+  const channelCheckpoint = $('macro-channel-checkpoint');
+  const channelStatus = $('macro-channel-status');
+  const channelDownload = $('macro-channel-export');
   const arrivalLogs = new Map();
   const signed = new Intl.NumberFormat('zh-CN', { signDisplay: 'exceptZero' });
   const intervals = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 3 });
@@ -28,6 +32,7 @@
   let verification = 0;
   let view = 0;
   let arrivalReport, arrivalTimeline, arrivalRead = 0;
+  let channels, channelReport;
 
   function snapshotHash(payroll, at) {
     return StudyReceipt.digest({ payroll, official: OfficialMacroEvents.snapshotFor(at) });
@@ -58,6 +63,11 @@
 
   function cpiValue({ monthlyPct, annualPct }) {
     return `环比 ${signed.format(monthlyPct)}% · 同比 ${annualPct === null ? '缺报' : signed.format(annualPct) + '%'}`;
+  }
+
+  function releaseUnit(key) {
+    if (key === 'fomc') return ' 基点';
+    return key.startsWith('payroll-') ? ' 个岗位' : '%';
   }
 
   function fillEventRows(rows, comparisons) {
@@ -130,7 +140,7 @@
       heading.scope = 'row';
       heading.textContent = item.label + ' · ' + item.rule;
       row.append(heading);
-      const unit = item.key === 'fomc' ? ' 基点' : item.key.startsWith('payroll-') ? ' 个岗位' : '%';
+      const unit = releaseUnit(item.key);
       for (const version of [item.byPublication, item.byCollection]) {
         const cell = row.insertCell();
         if (!version) cell.textContent = '该时点无可用记录';
@@ -192,6 +202,42 @@
     renderArrival();
   }
 
+  function renderChannels() {
+    channelReport = null;
+    channelDownload.disabled = true;
+    $('macro-channel-table').hidden = true;
+    if (!active || !channels || !channelDetails.open) return;
+    channelCheckpoint.value = channels.checkpoints.some(item => item.cutoff === active.cutoff) ? active.cutoff : '';
+    try {
+      channelReport = MacroArrival.compareChannels(dataset, channels.left, channels.right, {
+        cutoff: active.cutoff, threshold: active.threshold
+      });
+    } catch (error) {
+      channelStatus.textContent = '渠道对照无法运行 · ' + error.message;
+      return;
+    }
+    const { comparable, flipped, unknown } = channelReport.summary;
+    channelStatus.textContent = `两个实际归档台账 · ${flipped}／${comparable} 项可比判断不同，${unknown} 项信息不足。`;
+    const rows = $('macro-channel-rows');
+    rows.replaceChildren();
+    for (const item of channelReport.rows.filter(row => row.left || row.right)) {
+      const row = rows.insertRow();
+      row.insertCell().textContent = item.label + ' · ' + item.rule;
+      for (const side of [item.left, item.right]) {
+        const cell = row.insertCell();
+        if (!side) cell.textContent = '没有该时点可用的版本';
+        else cell.append(`${side.label} · ${side.value === null ? '缺读数' : signed.format(side.value) + releaseUnit(item.key)} · `,
+          sourceLink({ source: side.observedSource }, '采集来源'));
+      }
+      const outcome = row.insertCell();
+      outcome.textContent = { flipped: '判断不同', 'same-judgment': '版本不同，判断相同', 'same-release': '版本相同',
+        unknown: '信息不足' }[item.status];
+      if (item.status === 'flipped') outcome.className = 'macro-emphasis';
+    }
+    $('macro-channel-table').hidden = !rows.rows.length;
+    channelDownload.disabled = false;
+  }
+
   function selectCutoff(at) {
     if (!Array.from(cutoff.options).some(option => option.value === at)) cutoff.add(new Option(at + ' · 自定义', at));
     cutoff.value = at;
@@ -213,10 +259,12 @@
       $('macro-versions').replaceChildren();
       status.textContent = '请填写范围内的整数门槛。';
       renderArrival();
+      renderChannels();
       return;
     }
     active = { ...PayrollClock.report(dataset, { cutoff: cutoff.value, threshold: threshold.valueAsNumber }), officialEvents };
     renderArrival();
+    renderChannels();
     $('macro-export').disabled = false;
     const firstMonth = active.rows[0].month;
     const beforePayrollCoverage = firstMonth > active.cutoff.slice(0, 7);
@@ -303,6 +351,7 @@
     const validLink = !useLinkedState || restoreLink();
     render();
     checkpoint.disabled = !arrivalLogs.get(arrivalPicker.value)?.checkpoints.length;
+    channelCheckpoint.disabled = !channels;
     if (!validLink) shareStatus.textContent = '该链接的回放参数不可用，已恢复默认值。';
     else if (useLinkedState) checkLinkedSnapshot();
   }
@@ -338,6 +387,12 @@
   $('macro-reset').addEventListener('click', () => { revision++; use(sample); });
   arrivalPicker.addEventListener('change', adjustArrival);
   durationDetails.addEventListener('toggle', renderArrivalTimeline);
+  channelDetails.addEventListener('toggle', renderChannels);
+  channelCheckpoint.addEventListener('change', () => {
+    if (!dataset || !channelCheckpoint.value) return;
+    selectCutoff(channelCheckpoint.value);
+    render();
+  });
   checkpoint.addEventListener('change', () => {
     if (!dataset || !checkpoint.value) return;
     selectCutoff(checkpoint.value);
@@ -402,6 +457,9 @@
   });
   durationExport.addEventListener('click', () => {
     if (arrivalTimeline) saveEvidence('macro-arrival-timeline-' + arrivalTimeline.mode + '.json', arrivalTimeline);
+  });
+  channelDownload.addEventListener('click', () => {
+    if (channelReport) saveEvidence('macro-channel-comparison.json', channelReport);
   });
   $('macro-export').addEventListener('click', () => saveEvidence(`bls-replay-${active.cutoff.slice(0, 10)}.json`, active));
   async function downloadReceipt(log) {
@@ -490,6 +548,7 @@
     ['observed', 'macro-arrival-observations.json'], ['scenario', 'macro-arrival-scenario.json']
   ];
   if (location.hash === '#macro-arrival') arrivalDetails.open = true;
+  if (location.hash === '#macro-arrival-channels') channelDetails.open = true;
   Promise.allSettled(builtInLogs.map(async ([key, file]) => {
     const response = await fetch(file);
     if (!response.ok) throw Error('采集台账读取失败。');
@@ -508,5 +567,16 @@
       arrivalPicker.disabled = false;
       adjustArrival();
     } else arrivalStatus.textContent = '仓库采集台账加载失败。可以打开本机台账 JSON。';
+  });
+  fetch('macro-arrival-channels.json').then(response => {
+    if (!response.ok) throw Error('渠道台账读取失败。');
+    return response.json();
+  }).then(data => {
+    channels = MacroArrival.validateChannelStudy(data);
+    channelCheckpoint.replaceChildren(new Option('选择时点', ''), ...channels.checkpoints.map(item => new Option(item.label, item.cutoff)));
+    channelCheckpoint.disabled = !dataset;
+    renderChannels();
+  }).catch(error => {
+    channelStatus.textContent = '打开渠道台账失败 · ' + error.message;
   });
 })();
