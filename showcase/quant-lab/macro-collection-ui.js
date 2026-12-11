@@ -41,6 +41,7 @@ const MacroCollectionUI = (() => {
     const checkpoint = $('macro-arrival-checkpoint');
     const arrivalStatus = $('macro-arrival-status');
     const arrivalExport = $('macro-arrival-export');
+    const briefExport = $('macro-arrival-brief');
     const arrivalSeal = $('macro-arrival-seal');
     const arrivalShare = $('macro-arrival-share');
     const arrivalLinkStatus = $('macro-arrival-link-status');
@@ -67,7 +68,7 @@ const MacroCollectionUI = (() => {
       arrivalFreshness = null;
       durationDetails.hidden = durationExport.disabled = true;
       freshnessDetails.hidden = true;
-      arrivalShare.disabled = arrivalSeal.disabled = arrivalExport.disabled = true;
+      arrivalShare.disabled = arrivalSeal.disabled = arrivalExport.disabled = briefExport.disabled = true;
       $('macro-arrival-table').hidden = $('macro-arrival-evidence').hidden = true;
       const log = arrivalLogs.get(arrivalPicker.value);
       checkpoint.value = log?.checkpoints.some(item => item.cutoff === cutoffValue) ? cutoffValue : '';
@@ -97,6 +98,7 @@ const MacroCollectionUI = (() => {
       $('macro-arrival-table').hidden = false;
       $('macro-arrival-evidence').hidden = observations.length === 0;
       arrivalExport.disabled = false;
+      briefExport.disabled = false;
       arrivalSeal.disabled = sealing;
       arrivalShare.disabled = !canShare || arrivalPicker.value === 'imported';
       durationDetails.hidden = !Object.hasOwn(MacroArrival.timelineExamples, arrivalPicker.value);
@@ -267,6 +269,9 @@ const MacroCollectionUI = (() => {
 
     arrivalExport.addEventListener('click', () => {
       if (arrivalReport) saveEvidence('macro-arrival-' + arrivalReport.cutoff.slice(0, 10) + '.json', arrivalReport);
+    });
+    briefExport.addEventListener('click', () => {
+      if (arrivalReport) saveEvidence('macro-arrival-brief.md', MacroArrival.brief(arrivalReport));
     });
     durationExport.addEventListener('click', () => {
       if (arrivalTimeline) saveEvidence('macro-arrival-timeline-' + arrivalTimeline.mode + '.json', arrivalTimeline);

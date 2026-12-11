@@ -265,3 +265,18 @@ test('a separate offline implementation reproduces the archived collection and t
   assert.deepEqual(checked, { verified: true, replayRows: 54, historicalDecisionPoints: 108,
     comparablePairs: 72, thresholdBands: 88, thresholdComparisons: 12672 });
 });
+
+test('the shareable Markdown summary keeps measured and assumed evidence labelled and escapes the custom title', () => {
+  const cutoff = observed.checkpoints[1].cutoff;
+  const brief = Arrival.brief(Arrival.compare(dataset, observed, { cutoff }));
+  assert.match(brief, /实际采集记录[\s\S]*可比较 5 项，翻转 3 项，信息不足 1 项/);
+  assert.match(brief, /2026-09 非农[^\n]*3000 个岗位[^\n]*60000 个岗位/);
+  const custom = { ...scenario, label: '[另一个链接](https://example.com)\n<em>带入标题</em>' };
+  const scenarioBrief = Arrival.brief(Arrival.compare(dataset, custom, { cutoff: cpiAt }));
+  assert.match(scenarioBrief, /假设情景/);
+  assert(!scenarioBrief.includes('<em>'));
+  assert(scenarioBrief.includes('\\[另一个链接\\]'));
+  const fromCli = execFileSync(process.execPath, [join(__dirname, 'macro-arrival.cjs'), 'brief',
+    '--log=' + join(__dirname, 'macro-arrival-observations.json'), '--cutoff=' + cutoff], { encoding: 'utf8' });
+  assert.equal(fromCli, brief);
+});

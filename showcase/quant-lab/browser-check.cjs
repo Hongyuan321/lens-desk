@@ -247,6 +247,9 @@ async function testShortDemo(page, url) {
   await page.getByText(/实际采集台账 · 3／5 项可比较判断翻转/).waitFor();
   assert.equal(await page.locator('#macro-cutoff').inputValue(), '2026-12-11T17:33:45.000Z');
   assert.equal(await page.locator('#macro-arrival').evaluate(element => element.open), true);
+  const [note] = await Promise.all([page.waitForEvent('download'), page.locator('#macro-arrival-brief').click()]);
+  assert.equal(note.suggestedFilename(), 'macro-arrival-brief.md');
+  assert.match(await readFile(await note.path(), 'utf8'), /可比较 5 项，翻转 3 项，信息不足 1 项/);
 }
 
 async function main(args) {

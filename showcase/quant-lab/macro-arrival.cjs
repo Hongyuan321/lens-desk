@@ -193,7 +193,7 @@ function runCheckpoints(dataset, log, threshold) {
 }
 
 async function output(result, file) {
-  const text = JSON.stringify(result, null, 2) + '\n';
+  const text = typeof result === 'string' ? result : JSON.stringify(result, null, 2) + '\n';
   if (file) await writeFile(file, text, { flag: 'wx' });
   else process.stdout.write(text);
 }
@@ -228,9 +228,10 @@ async function main([command, ...args]) {
   const jobs = threshold === undefined ? undefined : Number(threshold);
   const dataset = await readJson(snapshot);
   let result;
-  if (['replay', 'freshness'].includes(command) && log && Arrival.iso(cutoff) && !id) {
+  if (['replay', 'freshness', 'brief'].includes(command) && log && Arrival.iso(cutoff) && !id) {
     result = Arrival.compare(dataset, await readJson(log), { cutoff, threshold: jobs });
     if (command === 'freshness') result = Arrival.freshness(result);
+    if (command === 'brief') result = Arrival.brief(result);
   } else if (command === 'timeline' && log && cutoff === undefined && !id) {
     result = Arrival.timeline(dataset, await readJson(log), { from, until, threshold: jobs });
   } else if (['channels', 'channel-policies'].includes(command) && left && right && !log && Arrival.iso(cutoff) && !id) {
@@ -264,7 +265,7 @@ async function main([command, ...args]) {
     else result = { format: 'quant-lab-macro-arrival-timeline-study', version: 1,
       groups: logs.map(item => Arrival.timeline(dataset, item, { ...Arrival.timelineExamples[item.mode], threshold: jobs })) };
   } else {
-    throw Error('用法 · macro-arrival.cjs study、timeline-study、channel-study 或 channel-policy-study | replay 或 freshness --log=journal.json --cutoff=UTC | timeline --log=journal.json --from=UTC --until=UTC | channels 或 channel-policies --left=a.json --right=b.json --cutoff=UTC | plan、observe 或 watch --id=公告编号 | verify-capture 或 recover-log --bundle=采集包.json');
+    throw Error('用法 · macro-arrival.cjs study、timeline-study、channel-study 或 channel-policy-study | replay、freshness 或 brief --log=journal.json --cutoff=UTC | timeline --log=journal.json --from=UTC --until=UTC | channels 或 channel-policies --left=a.json --right=b.json --cutoff=UTC | plan、observe 或 watch --id=公告编号 | verify-capture 或 recover-log --bundle=采集包.json');
   }
   await output(result, out ?? bundle);
 }

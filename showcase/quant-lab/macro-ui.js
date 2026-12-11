@@ -271,7 +271,9 @@
   }
   share.addEventListener('click', () => copyReplay());
   function saveEvidence(filename, data) {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + '\n'], { type: 'application/json' }));
+    const markdown = typeof data === 'string';
+    const contents = markdown ? data : JSON.stringify(data, null, 2) + '\n';
+    const url = URL.createObjectURL(new Blob([contents], { type: markdown ? 'text/markdown;charset=utf-8' : 'application/json' }));
     const link = document.createElement('a');
     link.href = url;
     link.download = filename;

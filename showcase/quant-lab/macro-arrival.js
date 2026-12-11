@@ -268,7 +268,40 @@ const MacroArrival = (() => {
       cutoff: report.cutoff, threshold: report.threshold, policies };
   }
 
+  function brief(report) {
+    const cell = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+      .replace(/[\r\n]+/g, ' ').replace(/[\\|[\]]/g, character => '\\' + character);
+    function describe(choice, asCollected, unit) {
+      if (!choice) return '该时点无可用记录';
+      const judgment = choice.judgment === null ? '无法判断' : choice.judgment ? '是' : '否';
+      return (choice.value === null ? '缺读数' : choice.value + unit) + '（' + judgment + '） · ' +
+        (asCollected ? choice.collectedAt : choice.publishedAt) + ' · [' + cell(choice.id) + '](' + choice.source + ')';
+    }
+    const { summary } = report;
+    const statuses = { flipped: '判断翻转', 'same-judgment': '版本不同，判断相同', 'same-release': '版本相同',
+      unknown: '信息不足', 'not-published': '未发布或无覆盖' };
+    const lines = [
+      '# 砺算双时钟复跑',
+      '',
+      '台账为「' + cell(report.label) + '」，类型为' + (report.mode === 'observed' ? '实际采集记录。' : '假设情景。'),
+      '截止时点为 ' + report.cutoff + '。非农岗位门槛为 ' + report.threshold + '。',
+      '',
+      '可比较 ' + summary.comparable + ' 项，翻转 ' + summary.flipped + ' 项，信息不足 ' + summary.unknown +
+        ' 项，未发布或无覆盖 ' + summary.notPublished + ' 项。',
+      '',
+      '| 指标与判断 | 按公布时点看到的版本 | 按采集时点取得的版本 | 结果 |',
+      '| --- | --- | --- | --- |'
+    ];
+    for (const row of report.rows) {
+      const unit = row.key === 'fomc' ? ' 基点' : row.key.startsWith('payroll-') ? ' 个岗位' : '%';
+      lines.push('| ' + [cell(row.label + ' · ' + row.rule), describe(row.byPublication, false, unit),
+        describe(row.byCollection, true, unit), statuses[row.status]].join(' | ') + ' |');
+    }
+    lines.push('', '同一台账与截止时点可用浏览器或命令行复跑。完整输入与 SHA-256 可从双时钟验算回执核对。', '');
+    return lines.join('\n');
+  }
+
   return { format, maxBytes, iso, validate, catalog, compare, timeline, timelineExamples,
-    compareChannels, validateChannelStudy, channelPolicies, freshness };
+    compareChannels, validateChannelStudy, channelPolicies, freshness, brief };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = MacroArrival;
