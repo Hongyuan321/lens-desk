@@ -1,6 +1,7 @@
 'use strict';
 const StudyAudit = (() => {
   const Clock = typeof module !== 'undefined' && module.exports ? require('../quant-clock/engine.js') : QuantClock;
+  const Macro = typeof module !== 'undefined' && module.exports ? require('./macro-events.js') : OfficialMacroEvents;
   const checks = { temporal: '时间边界核查', selection: '选择偏差对照', friction: '固定计划费用复跑' };
   const cues = {
     temporal: /训练.{0,10}结算|结算.{0,14}(?:时间|决策|开仓|成交)|结算价|时点|前视|未来数据|隔离期|越界|时间边界|偷看.{0,10}(?:价格|行情|数据)|(?:成交|入场|开仓).{0,18}(?:之前|以前|前).{0,26}(?:信号|依据|训练|信息|观测|数据)|(?:依据|观测).{0,8}前一天|前一天.{0,8}(?:依据|看到|观测)|当时.{0,10}(?:知道|看见|可用)/,
@@ -40,6 +41,7 @@ const StudyAudit = (() => {
   function plan(question, raw = null) {
     const text = questionText(question);
     const links = new Set();
+    const macroLinks = new Map();
     const evidence = new Set();
     const other = [];
     const trim = part => part.trim().replace(/^[，,\s]+|[，,\s]+$/g, '');
@@ -52,24 +54,33 @@ const StudyAudit = (() => {
       });
     for (const part of parts) {
       const destination = destinationFor(part);
-      if (destination) { links.add(destination); continue; }
+      if (destination) {
+        links.add(destination);
+        if (destination === 'macro') {
+          const link = Macro.replayLink(part) ?? destinations.macro;
+          macroLinks.set(link.href, link);
+        }
+        continue;
+      }
       const hits = checksFor(part);
       if (hits.length) hits.forEach(check => evidence.add(check));
       else other.push(part);
     }
     const matched = Object.keys(checks).filter(check => evidence.has(check));
     const linksTo = [...links];
+    const macroNavigation = [...macroLinks.values()];
+    const specificMacroLinks = macroNavigation.some(link => link !== destinations.macro) ? { macroLinks: macroNavigation } : {};
     if ((matched.length || linksTo.length) && other.length) {
-      return { status: 'clarify', checks: [], matched, destinations: linksTo, decisionSource: 'rules',
+      return { status: 'clarify', checks: [], matched, destinations: linksTo, decisionSource: 'rules', ...specificMacroLinks,
         message: linksTo.length ? '已找到数据查询的入口。请把剩下的问题单独提出，或直接选择要执行的检查。' :
           '识别到部分复核需求。请把剩下的问题单独提出，或直接选择要执行的检查。' };
     }
     if (matched.length) {
-      return { status: 'run', checks: matched, matched, destinations: linksTo, decisionSource: 'rules',
+      return { status: 'run', checks: matched, matched, destinations: linksTo, decisionSource: 'rules', ...specificMacroLinks,
         ...(linksTo.length ? { message: '问题中的数据查询部分请到对应入口核对。' } : {}) };
     }
     if (linksTo.length) {
-      return { status: 'redirect', checks: [], matched, destinations: linksTo, decisionSource: 'rules',
+      return { status: 'redirect', checks: [], matched, destinations: linksTo, decisionSource: 'rules', ...specificMacroLinks,
         message: '这个问题请到对应的数据实验查看。当前的走步复核没有运行。' };
     }
     const proposed = typeof raw === 'string' ? raw.split('+') : [];

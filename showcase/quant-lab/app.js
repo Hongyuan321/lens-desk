@@ -210,8 +210,9 @@
     }
     if (result.destinations.length) {
       const shortcuts = el('div', undefined, 'shortcuts');
-      for (const key of result.destinations) {
-        const destination = Audit.destinations[key];
+      const links = result.destinations.flatMap(key =>
+        key === 'macro' && result.macroLinks ? result.macroLinks : [Audit.destinations[key]]);
+      for (const destination of links) {
         const link = el('a', destination.label, 'text-link');
         link.href = destination.href;
         shortcuts.append(link);

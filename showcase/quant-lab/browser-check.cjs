@@ -99,6 +99,15 @@ async function testAudit(page) {
   await result.getByText(/请把剩下的问题单独提出/).waitFor();
   assert.equal(await result.getByRole('heading').count(), 0);
   assert.equal(await result.getByRole('link', { name: '宏观发布回放' }).count(), 1);
+  await question.fill('查 2026 年 11 月核心 CPI 同比，并且核对佣金。');
+  await ask.click();
+  const replay = result.getByRole('link', { name: '查看 2026 年 11 月 CPI 公布时' });
+  await replay.waitFor();
+  assert.equal(await result.getByRole('heading', { name: /C01/ }).count(), 1);
+  await replay.click();
+  await page.waitForFunction(() => document.querySelector('#macro-cutoff').value === '2026-12-10T13:30:00.000Z');
+  const cpi = page.locator('#macro-event-rows tr').first().locator('td').nth(1);
+  assert.match(await cpi.innerText(), /核心 · 环比 \+0\.2% · 同比 \+2\.9%/);
 }
 
 async function main() {

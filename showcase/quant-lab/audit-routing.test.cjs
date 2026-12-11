@@ -51,6 +51,23 @@ test('compound data questions retain the second request and references about one
   assert.equal(Audit.plan('FOMC 公告和实施是同一天吗？').status, 'redirect');
 });
 
+test('dated macro questions link to the matching published event without dropping other intents', () => {
+  const plan = Audit.plan('查 2026 年 11 月核心 CPI 同比，并且核对佣金。', 'unsupported');
+  assert.deepEqual(plan.checks, ['friction']);
+  assert.deepEqual(plan.destinations, ['macro']);
+  assert.deepEqual(plan.macroLinks, [{ label: '查看 2026 年 11 月 CPI 公布时',
+    href: '?at=2026-12-10T13%3A30%3A00.000Z#macro-clock' }]);
+  const mixed = Audit.plan('2022-06 FOMC 公告和实施是同一天吗？顺便查 2026 年 11 月 CPI。');
+  assert.deepEqual(mixed.macroLinks.map(link => new URL(link.href, 'https://example.com').searchParams.get('at')),
+    ['2022-06-15T18:00:00.000Z', '2026-12-10T13:30:00.000Z']);
+  assert.equal(Audit.plan('2026 年 12 月 CPI 是多少？').macroLinks, undefined);
+  assert.equal(Audit.plan('2026 年 11 月 CPI 公布前看到了什么？').macroLinks, undefined);
+  assert.equal(Audit.plan('2022 年 6 月核心 CPI 是多少？').macroLinks, undefined);
+  assert.equal(Audit.plan('11 月 CPI 同比多少？').macroLinks, undefined);
+  const mixedCoverage = Audit.plan('查 2026 年 11 月 CPI。顺便查 2027 年 1 月非农。');
+  assert.equal(mixedCoverage.macroLinks.at(-1).href, '#macro-clock');
+});
+
 test('rule and model routing can ask for clarification and never silently default to temporal', async () => {
   const uncertain = await review({ config: Study.defaultConfig, question: '这个实验到底该信哪部分？' }, {
     ask: async () => ({ check: 'clarify' })

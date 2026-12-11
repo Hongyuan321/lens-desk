@@ -79,6 +79,23 @@ const OfficialMacroEvents = (() => {
     return { coverage, events: coverage ? events.filter(event => coverage.from <= event.at && event.at < coverage.until) : [] };
   }
 
+  function replayLink(question) {
+    const dates = [...question.matchAll(/(?<!\d)(20\d{2})(?:\s*年\s*(0?[1-9]|1[0-2])\s*月|-(0[1-9]|1[0-2])(?![\d-]))/g)];
+    if (dates.length !== 1 || /(?:公布|发布|决议)\s*(?:之前|以前|前|后)|PCE|非农/i.test(question)) return null;
+    const cpi = /\bCPI\b|消费者价格指数/i.test(question);
+    const fomc = /\bFOMC\b|利率决议|美联储.{0,12}(?:决议|加息|降息)/i.test(question);
+    if (cpi === fomc) return null;
+    const [, year, chineseMonth, isoMonth] = dates[0];
+    const month = chineseMonth ?? isoMonth;
+    const period = year + '-' + month.padStart(2, '0');
+    const matches = events.filter(event => !event.scheduled &&
+      (cpi ? event.kind === 'cpi' && event.period === period : event.kind === 'fomc' && event.at.startsWith(period)));
+    if (matches.length !== 1 || (cpi && /核心|除(?:去)?食品/.test(question) && !matches[0].core)) return null;
+    const { at } = matches[0];
+    const name = cpi ? 'CPI' : '利率决议';
+    return { label: `查看 ${year} 年 ${Number(month)} 月 ${name} 公布时`, href: `?at=${encodeURIComponent(at)}#macro-clock` };
+  }
+
   function atCutoff(cutoff, snapshot = snapshotFor(cutoff)) {
     const { coverage, events: scoped } = snapshot;
     const published = scoped.filter(event => !event.scheduled);
@@ -95,6 +112,6 @@ const OfficialMacroEvents = (() => {
     return { ...payrollReport, officialEvents: atCutoff(payrollReport.cutoff, snapshot) };
   }
 
-  return { events, presets, snapshotFor, atCutoff, withEvents };
+  return { events, presets, snapshotFor, replayLink, atCutoff, withEvents };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = OfficialMacroEvents;
