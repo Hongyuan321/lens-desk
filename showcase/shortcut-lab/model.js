@@ -112,6 +112,21 @@ const Lab = (() => {
     });
     return {seed, correlation, epochs, rows, stats};
   }
-  return {experiment};
+  function stableScores(rows, group = 0) {
+    let count = 0;
+    let total = 0;
+    let largest = null;
+    rows.forEach((row, index) => {
+      const [before, after] = row.scores[group];
+      if ((before >= 0.5) !== (after >= 0.5)) return;
+      const change = Math.abs(after - before);
+      count++;
+      total += change;
+      if (!largest || change > largest.change) largest = {index, change};
+    });
+    return {count, mean: count ? total / count : null, largest};
+  }
+
+  return {experiment, stableScores};
 })();
 if (typeof module !== 'undefined') module.exports = Lab;

@@ -27,12 +27,16 @@
 <div class="pair" id="pair"></div>
 <div class="controls"><button id="next">下一张</button><button id="flip">找翻转样本</button></div>
 <p id="detail" aria-live="polite"></p>
+<div id="scores"></div>
 <small>分数是网络给「×」的输出，达到 0.5 就判为「×」。蓝框标出被交换的区域。</small>
 </article>
 <article>
 <h2>240 对测试图</h2>
 <div id="bars"></div>
 <p id="finding"></p>
+<h3>没改判的图，分数变了多少？</h3>
+<p id="stable"></p>
+<button id="largest">查看未翻转中分差最大的图</button>
 <small>原图和换标图各算一次准确率。翻转数统计同一张图前后预测类别不同的次数。</small>
 </article>
 </div>

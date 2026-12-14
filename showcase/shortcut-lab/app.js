@@ -31,6 +31,14 @@ function showSample() {
     figure.append(canvas, caption);
     byId('pair').append(figure);
   });
+  byId('scores').innerHTML = '<small>绿色为原图，橙色为换标图。虚线为 0.5，横轴范围 0 到 1。</small>' +
+    row.scores.map(([a, b], group) => {
+      const label = group ? '对照组' : '实验组';
+      return '<div class="row"><b>' + label + '</b><span>' + a.toFixed(5) + ' → ' + b.toFixed(5) +
+        '</span><span>差 ' + Math.abs(a - b).toFixed(5) + '</span></div>' +
+        '<div class="scoreline" aria-hidden="true"><i style="left:' + a * 100 +
+        '%"></i><i style="left:' + b * 100 + '%"></i></div>';
+    }).join('');
   const control = row.scores[1].map(p => symbol(p >= 0.5)).join(' → ');
   byId('detail').textContent = '样本 ' + (current + 1) + '　真值 ' + symbol(row.label)
     + '　实验组' + (flipped(row) ? '翻转' : '未翻转') + '　对照组 ' + control;
@@ -57,6 +65,19 @@ function render() {
   }).join('');
   current = Math.max(0, result.rows.findIndex(flipped));
   byId('flip').disabled = !a.flips;
+  const stable = Lab.stableScores(result.rows);
+  byId('stable').textContent = stable.count
+    ? '实验组有 ' + stable.count + ' 张图未翻转。分数的平均绝对变化为 ' +
+      stable.mean.toFixed(5) + '，最大变化为 ' + stable.largest.change.toFixed(5) +
+      '（样本 ' + (stable.largest.index + 1) + '）。'
+    : '实验组全部翻转，没有可比较的未翻转样本。';
+  byId('largest').disabled = !stable.count;
+  byId('largest').onclick = () => {
+    if (!stable.largest) return;
+    current = stable.largest.index;
+    showSample();
+    byId('pair').scrollIntoView({block: 'center'});
+  };
   showSample();
   byId('result').hidden = false;
 }
