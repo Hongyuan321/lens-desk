@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>识偏 · 神经网络的角标实验</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="model.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><strong>◩　识偏</strong><nav><a href="../../">映务台</a><a href="https://github.com/Hongyuan321/lens-desk/tree/main/showcase/shortcut-lab">实验报告 ↗</a></nav></header>
+<main>
+<p class="kicker">吴宏远　 /　深度学习实验</p>
+<h1>它看懂了形状，<br>还是记住了角标？</h1>
+<p>让神经网络区分「＋」和「×」。训练时给「×」配亮角标，给「＋」配暗角标。测试时只交换左上角的四个像素。</p>
+<form>
+<label>角标与标签匹配概率<select id="rate"><option>100%</option><option selected>99%</option><option>95%</option><option>50%</option></select></label>
+<label>随机种子<select id="seed"><option>42</option><option>43</option><option>44</option></select></label>
+<button id="run">重新训练</button>
+</form>
+<p id="status" role="status">正在初始化…</p>
+<section id="result" hidden>
+<div class="grid">
+<article>
+<h2>同一张图，两次判断</h2>
+<div class="pair" id="pair"></div>
+<div class="controls"><button id="next">下一张</button><button id="flip">找翻转样本</button></div>
+<p id="detail" aria-live="polite"></p>
+<small>分数是网络给「×」的输出，达到 0.5 就判为「×」。蓝框标出被交换的区域。</small>
+</article>
+<article>
+<h2>240 对测试图</h2>
+<div id="bars"></div>
+<p id="finding"></p>
+<small>原图和换标图各算一次准确率。翻转数统计同一张图前后预测类别不同的次数。</small>
+</article>
+</div>
+<article class="trace"><h2>训练损失</h2><div id="loss"></div>
+<p>两组使用相同的 480 张底图、初始权重和打乱顺序。对照组抛硬币分配角标。损失越低，模型越能拟合训练数据。换标后还能答对多少，要另做测试。</p>
+<button id="save">导出逐图结果 CSV</button></article>
+</section>
+<footer>10 × 10 合成灰度图　 /　100 → 24 → 12 → 1　 /　浏览器本地训练</footer>
+</main>
+</body></html>

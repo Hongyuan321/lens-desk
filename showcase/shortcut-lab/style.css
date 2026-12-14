@@ -1,0 +1,39 @@
+* {box-sizing:border-box}
+body {margin:0;background:#f3f4ef;color:#172b29;font:16px/1.65 system-ui,sans-serif}
+main,header {width:min(1050px,92%);margin:auto}
+header,nav,form,.controls,.pair,.row {display:flex;align-items:center;gap:18px}
+header,.row {justify-content:space-between}
+header {padding:22px 0;border-bottom:1px solid #cbd4cc}
+header strong {font-size:23px}
+a {color:inherit;text-underline-offset:5px}
+.kicker {color:#096958;margin:38px 0 12px;font-weight:700}
+h1 {font-size:clamp(34px,5vw,58px);line-height:1.18;letter-spacing:-.04em;margin:0}
+h2 {font-size:21px;margin:0 0 20px}
+p {max-width:74ch}
+form {flex-wrap:wrap;align-items:end;margin:26px 0 10px}
+label,small,footer,#status {font-size:14px;color:#52635f}
+select,button {display:block;font:inherit;border:1px solid #bfcfc7;background:white;color:inherit;border-radius:9px;padding:9px 16px;cursor:pointer}
+select {width:100%;margin-top:5px;min-width:130px;font-size:16px;color:#172b29}
+button {background:#116653;color:white;border-color:transparent}
+button:hover {background:#09493d}
+button:disabled {opacity:.55;cursor:default}
+.grid {display:grid;grid-template-columns:1fr 1.1fr;gap:20px}
+article {background:white;border:1px solid #dce2db;border-radius:18px;padding:clamp(16px,3vw,30px)}
+.pair {text-align:center;align-items:start}
+figure {margin:0;flex:1}
+canvas {display:block;width:100%;max-width:174px;margin:0 auto 9px;border-radius:6px}
+.controls {margin-top:20px;gap:10px;flex-wrap:wrap}
+.controls button {padding:7px 12px;font-size:14px}
+.controls button:first-child,#save {color:#116653;background:#e3f3ec}
+.row {font-size:14px;gap:6px;margin:6px 0}
+.track {height:10px;background:#edf0eb;border-radius:5px;overflow:hidden}
+.track div {height:100%;background:#167b68}
+.track .swap {background:#db692e}
+.group {margin-bottom:22px}
+#finding {background:#f8f2df;padding:12px 16px;border-radius:10px}
+.trace {margin-top:20px}
+#loss {display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.steps {display:flex;gap:3px;height:52px;align-items:end;margin:10px 0}
+.steps span {flex:1;background:#167b68;border-radius:3px 3px 0 0}
+footer {padding:28px 0 40px}
+@media(max-width:740px){.grid,#loss {grid-template-columns:1fr}nav {font-size:14px}form {gap:12px}header strong {font-size:19px}}

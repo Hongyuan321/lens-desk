@@ -6,6 +6,8 @@
 
 **在线工作台**：[GitHub Pages](https://hongyuan321.github.io/lens-desk/) · **评审入口**：[综合项目报告](docs/综合项目报告.md) · [测试工具使用报告](docs/测试工具使用报告.md)
 
+**深度学习** · [识偏 · 角标实验与答辩稿](showcase/shortcut-lab/) · [在线训练](https://hongyuan321.github.io/lens-desk/showcase/shortcut-lab/)
+
 **独立实践** · [听序 AI 音乐编排台](showcase/music-ai/) · [在线试听](https://hongyuan321.github.io/lens-desk/showcase/music-ai/)
 
 **量化实验** · [时序验算](showcase/quant-clock/) · [在线回测](https://hongyuan321.github.io/lens-desk/showcase/quant-clock/)
