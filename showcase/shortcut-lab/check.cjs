@@ -1,9 +1,34 @@
 const assert = require('node:assert/strict');
-const {experiment, stableScores} = require('./model.js');
+const {experiment, stableScores, occlude} = require('./model.js');
+// A known linear predictor catches cumulative masks and transposed indices.
+const fixture = [0, 0.5, 1];
+const probe = occlude(fixture, x => x[0] + 2 * x[1] + 4 * x[2]);
+assert.deepEqual(probe.after, [5.5, 5, 3]);
+assert.deepEqual(probe.changes, [0.5, 0, 2]);
+assert.deepEqual(fixture, [0, 0.5, 1]);
+assert.equal(occlude(fixture, () => 0.25).peak, 0);
+
 for (const seed of [42, 43, 44]) {
   for (const rate of [1, 0.99, 0.95, 0.5]) {
-    const {rows, stats} = experiment(seed, rate);
+    const {rows, stats, inspect} = experiment(seed, rate);
     assert.equal(rows.length, 240);
+    const snapshot = structuredClone(rows[113]);
+    for (const side of [0, 1]) {
+      const maps = inspect(113, side);
+      for (const [group, map] of maps.entries()) {
+        assert.equal(map.before, snapshot.scores[group][side]);
+        assert.equal(map.after.length, 100);
+        assert.ok(map.after.every(p => p >= 0 && p <= 1));
+        assert.equal(map.changes[map.index], Math.max(...map.changes));
+      }
+      if (rate === 0.5) assert.deepEqual(maps[0], maps[1]);
+      if (seed === 43 && rate === 0.95 && side === 1) {
+        assert.equal(maps[0].index, 56);
+        assert.equal(maps[0].after[56].toFixed(5), '0.21553');
+        assert.equal(maps[1].index, 46);
+      }
+    }
+    assert.deepEqual(rows[113], snapshot);
     assert.equal(rows.filter(r => r.label).length, 120);
     for (const {pair, scores} of rows) {
       const changed = pair[0].flatMap((v, i) => v !== pair[1][i] ? [i] : []);

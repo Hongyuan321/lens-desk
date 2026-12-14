@@ -110,8 +110,26 @@ const Lab = (() => {
       }
       return {correct, flips, loss: m.loss};
     });
-    return {seed, correlation, epochs, rows, stats};
+    function inspect(index, side) {
+      const row = rows[index];
+      return models.map(({net}, group) =>
+        occlude(row.pair[side], net.predict, row.scores[group][side]));
+    }
+    return {seed, correlation, epochs, rows, stats, inspect};
   }
+  function occlude(pixels, predict, before = predict(pixels)) {
+    const masked = pixels.slice();
+    const after = pixels.map((value, i) => {
+      masked[i] = 0.5;
+      const score = predict(masked);
+      masked[i] = value;
+      return score;
+    });
+    const changes = after.map(score => Math.abs(score - before));
+    const peak = Math.max(...changes);
+    return {before, after, changes, peak, index: changes.indexOf(peak)};
+  }
+
   function stableScores(rows, group = 0) {
     let count = 0;
     let total = 0;
@@ -127,6 +145,6 @@ const Lab = (() => {
     return {count, mean: count ? total / count : null, largest};
   }
 
-  return {experiment, stableScores};
+  return {experiment, stableScores, occlude};
 })();
 if (typeof module !== 'undefined') module.exports = Lab;

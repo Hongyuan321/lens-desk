@@ -9,7 +9,91 @@ function flipped(row) {
   return (a >= 0.5) !== (b >= 0.5);
 }
 
+const matrices = [...document.querySelectorAll('.matrix')];
+const locationText = i => '第 ' + (Math.floor(i / 10) + 1) + ' 行第 ' + (i % 10 + 1) + ' 列';
+let maps;
+let selected = 0;
+
+function selectPixel(index) {
+  for (const matrix of matrices) {
+    const previous = matrix.children[selected];
+    previous.tabIndex = -1;
+    previous.setAttribute('aria-pressed', 'false');
+    const cell = matrix.children[index];
+    cell.tabIndex = 0;
+    cell.setAttribute('aria-pressed', 'true');
+  }
+  selected = index;
+  const lines = maps.map(({before, after, changes}, group) => {
+    const score = after[index];
+    return '<p>' + (group ? '对照组' : '实验组') + '　' +
+      symbol(before >= 0.5) + ' ' + before.toFixed(5) + ' → ' +
+      symbol(score >= 0.5) + ' ' + score.toFixed(5) +
+      '　绝对分差 ' + changes[index].toFixed(5) + '</p>';
+  });
+  byId('readout').innerHTML = '<strong>' + locationText(index) + ' · 遮挡前后</strong>' + lines.join('');
+}
+
+for (const matrix of matrices) {
+  for (let i = 0; i < 100; i++) {
+    const cell = document.createElement('button');
+    cell.tabIndex = -1;
+    cell.onclick = () => selectPixel(i);
+    cell.onkeydown = event => {
+      const offsets = {ArrowLeft: -1, ArrowRight: 1, ArrowUp: -10, ArrowDown: 10};
+      const step = offsets[event.key];
+      if (!step) return;
+      event.preventDefault();
+      const next = i + step;
+      if (next < 0 || next >= 100) return;
+      if (Math.abs(step) === 1 && Math.floor(i / 10) !== Math.floor(next / 10)) return;
+      selectPixel(next);
+      matrix.children[next].focus();
+    };
+    matrix.append(cell);
+  }
+}
+
+function showMaps(keepPosition = false) {
+  const side = Number(byId('side').value);
+  const row = result.rows[current];
+  maps = result.inspect(current, side);
+  const peak = Math.max(...maps.map(m => m.peak));
+  byId('sample').value = current + 1;
+  byId('maximum').textContent = peak.toFixed(5);
+  byId('mapinfo').textContent = '样本 ' + (current + 1) + ' · 真值 ' + symbol(row.label) +
+    '　实验组最大变化在' + locationText(maps[0].index) +
+    '，对照组在' + locationText(maps[1].index) + '。';
+  matrices.forEach((matrix, group) => {
+    const label = matrix.previousElementSibling.textContent;
+    row.pair[side].forEach((value, i) => {
+      const cell = matrix.children[i];
+      const gray = Math.round(value * 255);
+      const change = group ? maps[group - 1].changes[i] : 0;
+      const ratio = peak ? change / peak : 0;
+      const color = group ? [255 - 78 * ratio, 244 - 202 * ratio, 214 - 209 * ratio] : [gray, gray, gray];
+      cell.style.backgroundColor = 'rgb(' + color.map(Math.round).join(',') + ')';
+      cell.title = label + ' ' + locationText(i) + (group ? ' 分差 ' + change.toFixed(5) : ' 灰度 ' + value.toFixed(5));
+      cell.setAttribute('aria-label', cell.title);
+    });
+  });
+  selectPixel(keepPosition ? selected : maps[0].index);
+}
+
+byId('side').onchange = () => showMaps(true);
+byId('peak').onclick = () => selectPixel(maps[0].index);
+byId('sample').onchange = event => {
+  const input = event.target;
+  if (!input.value || !input.checkValidity()) {
+    input.value = current + 1;
+    return;
+  }
+  current = input.valueAsNumber - 1;
+  showSample();
+};
+
 function showSample() {
+  showMaps();
   const row = result.rows[current];
   byId('pair').replaceChildren();
   row.pair.forEach((pixels, side) => {
@@ -94,6 +178,11 @@ function train(event) {
     try {
       result = Lab.experiment(seed, rate);
       render();
+      if (!event && demo) {
+        current = 113;
+        showSample();
+        byId('inspection').scrollIntoView();
+      }
       byId('status').textContent = '训练完成 · 种子 ' + seed + ' · 每组 12 轮 · 每轮 480 张';
     } catch (error) {
       byId('status').textContent = '训练失败，请刷新重试。' + error.message;
@@ -125,4 +214,10 @@ document.querySelector('form').onchange = () => {
   byId('status').textContent = '参数已更改，点击重新训练查看结果。';
   byId('result').hidden = true;
 };
+const demo = new URLSearchParams(location.search).get('demo') === '114';
+if (demo) {
+  byId('rate').value = '95%';
+  byId('seed').value = '43';
+  byId('side').value = '1';
+}
 train();

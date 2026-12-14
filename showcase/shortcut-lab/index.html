@@ -19,6 +19,7 @@
 <label>随机种子<select id="seed"><option>42</option><option>43</option><option>44</option></select></label>
 <button id="run">重新训练</button>
 </form>
+<a class="demo" href="?demo=114#inspection">直接演示第 114 张图的遮挡实验 ↘</a>
 <p id="status" role="status">正在初始化…</p>
 <section id="result" hidden>
 <div class="grid">
@@ -40,6 +41,24 @@
 <small>原图和换标图各算一次准确率。翻转数统计同一张图前后预测类别不同的次数。</small>
 </article>
 </div>
+<article class="trace" id="inspection">
+<h2>逐像素遮挡 · 哪一格最影响判断？</h2>
+<div class="maptools">
+<label>样本编号 <input id="sample" type="number" min="1" max="240" value="1"></label>
+<label>查看版本<select id="side"><option value="0">原图</option><option value="1">换标图</option></select></label>
+<button id="peak">定位实验组最大变化</button>
+</div>
+<p id="mapinfo"></p>
+<div class="maps">
+<figure><figcaption>输入图像</figcaption><div class="matrix" id="inputmap"></div></figure>
+<figure><figcaption>实验组</figcaption><div class="matrix" id="experimentmap"></div></figure>
+<figure><figcaption>对照组</figcaption><div class="matrix" id="controlmap"></div></figure>
+</div>
+<div class="scale">0 <span></span> <output id="maximum"></output></div>
+<small>两组共用色标，颜色越深，分数变化越大。每次只把一格设为中灰（0.5），预测后恢复。色标随样本和版本重算。</small>
+<div id="readout" aria-live="polite"></div>
+<small>点击任意格或用方向键移动。框线标出同一位置。热力图反映这次遮挡对输出的影响，结果会随填充值变化。</small>
+</article>
 <article class="trace"><h2>训练损失</h2><div id="loss"></div>
 <p>两组使用相同的 480 张底图、初始权重和打乱顺序。对照组抛硬币分配角标。损失越低，模型越能拟合训练数据。换标后还能答对多少，要另做测试。</p>
 <button id="save">导出逐图结果 CSV</button></article>

@@ -45,3 +45,24 @@ canvas {display:block;width:100%;max-width:174px;margin:0 auto 9px;border-radius
 .steps span {flex:1;background:#167b68;border-radius:3px 3px 0 0}
 footer {padding:28px 0 40px}
 @media(max-width:740px){.grid,#loss {grid-template-columns:1fr}nav {font-size:14px}form {gap:12px}header strong {font-size:19px}}
+
+.maptools,.scale {display:flex;align-items:end;flex-wrap:wrap;gap:12px}
+.maptools input {display:block;width:100px;font:inherit;font-size:16px;padding:10px;border:1px solid #bfcfc7;border-radius:9px;margin-top:5px}
+.maps {display:grid;grid-template-columns:repeat(3,1fr);gap:20px;text-align:center;font-weight:650}
+.matrix {display:grid;grid-template-columns:repeat(10,1fr);margin-top:8px;background:#fff;gap:1px}
+.matrix button {padding:0;border:0;border-radius:0;aspect-ratio:1;min-width:0}
+.matrix button[aria-pressed=true] {outline:2px solid #1371ff;box-shadow:inset 0 0 0 2px white;z-index:1}
+.matrix button:focus-visible {outline:3px solid #002d87;z-index:2}
+.scale {align-items:center;justify-content:center;margin:16px 0 6px;font-variant-numeric:tabular-nums}
+.scale span {height:12px;width:min(45%,300px);background:linear-gradient(to right,#fff4d6,#b12a05);border-radius:8px}
+#readout {background:#f3f6f2;border-radius:12px;padding:14px;margin:14px 0;font-variant-numeric:tabular-nums}
+#readout p {margin:5px 0}
+@media(max-width:850px){
+  .maps {grid-template-columns:1fr 1fr;gap:12px}
+  .maps figure:first-child {grid-column:1/-1;width:46%;margin:auto}
+  .maptools button {font-size:14px}
+}
+@media(max-width:570px){
+  .maps {grid-template-columns:1fr}
+  .maps figure,.maps figure:first-child {width:min(100%,300px);margin:auto}
+}
